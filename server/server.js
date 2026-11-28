@@ -1,5 +1,6 @@
 const express = require("express");
 
+const cloudinary = require("cloudinary").v2;
 const { Client, Pool } = require("pg");
 const dotenv = require("dotenv");
 const cors = require("cors");
@@ -11,9 +12,16 @@ const path = require("path");
 const fs = require("fs");
 const passport = require("passport");
 const { randomBytes } = require("crypto");
+const cluster = require("cluster");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 
 dotenv.config({ path: "../.env" });
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 const dbConfig = process.env.DATABASE_URL
   ? { connectionString: process.env.DATABASE_URL }
@@ -126,6 +134,20 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed"));
+    }
+  },
+});
+
+const productUpload = multer({
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 5 * 1024 * 1024,
   },
@@ -2472,6 +2494,271 @@ app.get("/api/admin/dashboard", async (req, res) => {
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "fuck u" });
+  }
+});
+
+app.post("/api/admin/products", productUpload.any(), async (req, res) => {
+  let client;
+
+  const accountId = req.session.accountId;
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin' 
+    `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res.status(403).json({ message: "not allowed to add products" });
+    }
+
+    const uploadedImages = [];
+
+    for (const file of req.files) {
+      const uploadResult = await new Promise((resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream({ folder: "products" }, (error, result) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve(result);
+            }
+          })
+          .end(file.buffer);
+      });
+
+      const parts = file.fieldname.split("_");
+
+      uploadedImages.push({
+        colorName: parts[0],
+        side: parts[1],
+        url: uploadResult.secure_url,
+      });
+    }
+
+    const {
+      name,
+      price,
+      oldPrice,
+      shortDescription,
+      category,
+      subCategory,
+      description,
+
+      material,
+      fit,
+      gender,
+      season,
+      care,
+      country,
+      features,
+      tags,
+      styles,
+    } = req.body;
+
+    const colors = JSON.parse(req.body.colors);
+
+    console.log(colors);
+    console.log(req.body);
+    console.log(req.files);
+
+    client = await sessionPool.connect();
+
+    await client.query(`BEGIN`);
+
+    const productResult = await client.query(
+      `
+          INSERT INTO products
+          (name, price, old_price, short_description, category, subcategory, rating, reviews_count, description)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          RETURNING id
+      `,
+      [
+        name,
+        price,
+        oldPrice,
+        shortDescription,
+        category,
+        subCategory,
+        0,
+        0,
+        description,
+      ],
+    );
+
+    const sizeIds = {};
+
+    for (const size of colors[0].sizes) {
+      const sizeResult = await client.query(
+        `
+            INSERT INTO product_sizes (product_id, size)
+            VALUES ($1, $2)
+            RETURNING id
+        `,
+        [productResult.rows[0].id, size.size],
+      );
+
+      sizeIds[size.size] = sizeResult.rows[0].id;
+    }
+
+    for (const color of colors) {
+      const colorsResult = await client.query(
+        `
+          INSERT INTO product_colors (product_id, name, value)
+          VALUES ($1, $2, $3)
+          RETURNING id
+      `,
+        [productResult.rows[0].id, color.name, color.value],
+      );
+
+      for (const colorSize of color.sizes) {
+        await client.query(
+          `
+              INSERT INTO product_inventory (color_id, size_id, quantity)
+              VALUES ($1, $2, $3)
+          `,
+          [
+            colorsResult.rows[0].id,
+            sizeIds[colorSize.size],
+            Number(colorSize.quantity),
+          ],
+        );
+      }
+
+      const colorImages = uploadedImages.filter(
+        (image) => image.colorName === color.name,
+      );
+
+      for (const image of colorImages) {
+        await client.query(
+          `
+              INSERT INTO product_images (color_id, side, image_url)
+              VALUES ($1, $2, $3)
+          `,
+          [colorsResult.rows[0].id, image.side, image.url],
+        );
+      }
+    }
+
+    await client.query(
+      `
+          INSERT INTO product_details
+          (product_id, material, fit, gender, season, care, country)
+          VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `,
+      [productResult.rows[0].id, material, fit, gender, season, care, country],
+    );
+
+    const formattedFeatures = features
+      .split(",")
+      .map((f) => f.trim())
+      .filter((f) => f !== "");
+
+    for (let i = 0; i < formattedFeatures.length; i++) {
+      await client.query(
+        `
+            INSERT INTO product_features (product_id, feature, feature_order)
+            VALUES ($1, $2, $3)
+        `,
+        [productResult.rows[0].id, formattedFeatures[i], i + 1],
+      );
+    }
+
+    const tagParts = tags.split(",");
+    const formattedTags = tagParts.map((t) => t.trim());
+
+    for (const tag of formattedTags) {
+      const tagsResult = await client.query(
+        `
+          SELECT id FROM tags
+          WHERE name = $1
+      `,
+        [tag],
+      );
+
+      let tagId;
+
+      if (tagsResult.rows.length > 0) {
+        tagId = tagsResult.rows[0].id;
+      } else {
+        const tagIdResult = await client.query(
+          `
+              INSERT INTO tags (name)
+              VALUES ($1)
+              RETURNING id
+          `,
+          [tag],
+        );
+
+        tagId = tagIdResult.rows[0].id;
+      }
+
+      await client.query(
+        `
+            INSERT INTO product_tags (product_id, tag_id)
+            VALUES ($1, $2)
+        `,
+        [productResult.rows[0].id, tagId],
+      );
+    }
+
+    const stylesParts = styles.split(",");
+    const foramttedStyles = stylesParts.map((s) => s.trim());
+
+    for (const style of foramttedStyles) {
+      const styleResult = await client.query(
+        `
+            SELECT id FROM styles
+            WHERE name = $1
+        `,
+        [style],
+      );
+
+      let styleId;
+
+      if (styleResult.rows.length > 0) {
+        styleId = styleResult.rows[0].id;
+      } else {
+        const styleIdResult = await client.query(
+          `
+            INSERT INTO styles (name)
+            VALUES ($1)
+            RETURNING id
+        `,
+          [style],
+        );
+
+        styleId = styleIdResult.rows[0].id;
+      }
+
+      await client.query(
+        `
+            INSERT INTO product_styles (product_id, style_id)
+            VALUES ($1, $2)
+        `,
+        [productResult.rows[0].id, styleId],
+      );
+    }
+
+    await client.query(`COMMIT`);
+
+    const pId = productResult.rows[0].id;
+
+    return res.status(201).json({ message: "succesful", pId });
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+    console.error(error);
+    return res.status(500).json({ message: "failed to load product" });
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 });
 

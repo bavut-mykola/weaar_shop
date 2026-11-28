@@ -1,6 +1,6 @@
 @use "variables" as *;
 
-.app-shell:has(> .app-content > .admin-page) {
+.app-shell.app-shell--admin {
   padding-top: 0;
 }
 

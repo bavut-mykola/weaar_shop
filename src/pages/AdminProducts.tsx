@@ -1,9 +1,34 @@
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "../styles/adminDashboard.scss";
 import "../styles/adminProducts.scss";
+import { API_URL } from "../api";
 
 export default function AdminProducts() {
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    async function checkAdmin() {
+      try {
+        const res = await fetch(`${API_URL}/api/admin/check`, {
+          credentials: "include",
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setIsAdmin(data.isAdmin === true);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    checkAdmin();
+  }, []);
+
   const [productName, setProductName] = useState<string>("");
   const [price, setPrice] = useState<string>("");
   const [oldPrice, setOldPrice] = useState<string>("");
@@ -20,6 +45,9 @@ export default function AdminProducts() {
   const [features, setFeatures] = useState<string>("");
   const [tags, setTags] = useState<string>("");
   const [styles, setStyles] = useState<string>("");
+
+  const frontRef = useRef<HTMLInputElement>(null);
+  const backRef = useRef<HTMLInputElement>(null);
 
   type Size = {
     size: string;
@@ -93,6 +121,14 @@ export default function AdminProducts() {
         },
       ],
     });
+
+    if (frontRef.current) {
+      frontRef.current.value = "";
+    }
+
+    if (backRef.current) {
+      backRef.current.value = "";
+    }
   }
 
   function updateQuantity(
@@ -123,6 +159,56 @@ export default function AdminProducts() {
     });
 
     setColors(updatedColors);
+  }
+
+  async function addProduct() {
+    const formData = new FormData();
+
+    formData.append("name", productName);
+    formData.append("price", price);
+    formData.append("oldPrice", oldPrice);
+    formData.append("category", category);
+    formData.append("subCategory", subCategory);
+    formData.append("shortDescription", shortDescription);
+    formData.append("description", fullDescription);
+    formData.append("colors", JSON.stringify(colors));
+
+    formData.append("material", material);
+    formData.append("fit", fit);
+    formData.append("gender", gender);
+    formData.append("season", season);
+    formData.append("care", care);
+    formData.append("country", country);
+    formData.append("features", features);
+    formData.append("tags", tags);
+    formData.append("styles", styles);
+
+    for (const color of colors) {
+      if (color.front) {
+        formData.append(`${color.name}_front`, color.front);
+      }
+      if (color.back) {
+        formData.append(`${color.name}_back`, color.back);
+      }
+    }
+
+    console.log(Array.from(formData.entries()));
+
+    try {
+      const res = await fetch(`${API_URL}/api/admin/products`, {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+    } catch (error) {}
+  }
+
+  if (isLoading) {
+    return <p>loading</p>;
+  }
+
+  if (!isAdmin) {
+    return <p>Acces denied</p>;
   }
 
   return (
@@ -313,6 +399,7 @@ export default function AdminProducts() {
                   <input
                     type="file"
                     accept="image/*"
+                    ref={frontRef}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
 
@@ -330,6 +417,7 @@ export default function AdminProducts() {
                   <input
                     type="file"
                     accept="image/*"
+                    ref={backRef}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
 
@@ -547,7 +635,9 @@ export default function AdminProducts() {
 
         <footer className="admin-products-actions">
           <button type="button">Cancel</button>
-          <button type="button">Save product</button>
+          <button type="button" onClick={addProduct}>
+            Save product
+          </button>
         </footer>
       </main>
     </div>

@@ -54,6 +54,8 @@ function App() {
 
   const location = useLocation();
   const isAdminDashboard = useMatch("/adminDashboard");
+  const isAdminProducts = useMatch("/adminProducts");
+  const isAdminPage = isAdminDashboard || isAdminProducts;
   const navigate = useNavigate();
 
   function handleContactOpen() {
@@ -181,8 +183,8 @@ function App() {
   }
 
   return (
-    <div className="app-shell">
-      {!isAdminDashboard && (
+    <div className={isAdminPage ? "app-shell app-shell--admin" : "app-shell"}>
+      {!isAdminPage && (
         <Navbar
           cartCount={cartCount}
           isAuthenticated={isAuthenticated}
@@ -328,7 +330,7 @@ function App() {
           />
         </Routes>
       </main>
-      {!isAdminDashboard && <Footer language={language} />}
+      {!isAdminPage && <Footer language={language} />}
     </div>
   );
 }
