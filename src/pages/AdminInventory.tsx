@@ -246,7 +246,7 @@ function AdminInventory() {
                   <h3>{product.name}</h3>
                 </div>
                 <div className="admin-inventory__stock">
-                  <table aria-label={`Stock for ${product.name}`}>
+                  <table role="table" aria-label={`Stock for ${product.name}`}>
                     <thead>
                       <tr>
                         <th scope="col">Color</th>
@@ -257,10 +257,10 @@ function AdminInventory() {
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {product.colors.map((color) => (
-                        <tr key={color.id}>
-                          <th scope="row">
+                        <tr key={color.id} role="row">
+                          <th scope="row" role="rowheader">
                             <span className="admin-inventory__color">
                               <span
                                 aria-hidden="true"
@@ -270,7 +270,13 @@ function AdminInventory() {
                             </span>
                           </th>
                           {sizes.map((size) => (
-                            <td key={size}>
+                            <td key={size} role="cell">
+                              <span
+                                className="admin-inventory__size"
+                                aria-hidden="true"
+                              >
+                                {size}
+                              </span>
                               <input
                                 className="admin-inventory__quantity"
                                 type="number"
