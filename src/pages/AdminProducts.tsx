@@ -95,6 +95,44 @@ export default function AdminProducts() {
       }
       return;
     }
+
+    if (
+      colors.some(
+        (color) =>
+          color.name.toLocaleLowerCase().trim() ===
+          newColor.name.toLocaleLowerCase().trim(),
+      )
+    ) {
+      return;
+    }
+
+    if (!/^#[0-9A-Fa-f]{6}$/.test(newColor.value)) {
+      return;
+    }
+
+    if (newColor.front === null || newColor.back === null) {
+      return;
+    }
+
+    if (
+      newColor.front.size > 5 * 1024 * 1024 ||
+      newColor.back.size > 5 * 1024 * 1024
+    ) {
+      return;
+    }
+
+    for (const color of colors) {
+      for (const size of color.sizes) {
+        if (
+          Number(size.quantity) < 0 ||
+          !Number.isInteger(Number(size.quantity)) ||
+          size.quantity.trim() === ""
+        ) {
+          return;
+        }
+      }
+    }
+
     setColors([...colors, newColor]);
 
     setNewColor({
@@ -161,7 +199,41 @@ export default function AdminProducts() {
     setColors(updatedColors);
   }
 
+  const requiredInputs = [
+    productName,
+    price,
+    category,
+    subCategory,
+    shortDescription,
+    fullDescription,
+    material,
+    fit,
+    gender,
+    season,
+    care,
+    country,
+    features,
+    tags,
+    styles,
+  ];
+
   async function addProduct() {
+    if (requiredInputs.some((input) => input.trim() === "")) {
+      return;
+    }
+
+    if (Number(price) <= 0) {
+      return;
+    }
+
+    if (Number(oldPrice) <= Number(price)) {
+      return;
+    }
+
+    if (colors.length < 1) {
+      return;
+    }
+
     const formData = new FormData();
 
     formData.append("name", productName);

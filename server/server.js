@@ -2516,6 +2516,62 @@ app.post("/api/admin/products", productUpload.any(), async (req, res) => {
       return res.status(403).json({ message: "not allowed to add products" });
     }
 
+    const {
+      name,
+      price,
+      oldPrice,
+      shortDescription,
+      category,
+      subCategory,
+      description,
+
+      material,
+      fit,
+      gender,
+      season,
+      care,
+      country,
+      features,
+      tags,
+      styles,
+    } = req.body;
+
+    const colors = JSON.parse(req.body.colors);
+
+    const requiredInputs = [
+      productName,
+      price,
+      category,
+      subCategory,
+      shortDescription,
+      description,
+      material,
+      fit,
+      gender,
+      season,
+      care,
+      country,
+      features,
+      tags,
+      styles,
+    ];
+
+    if (requiredInputs.some((input) => input.trim() === "")) {
+      return;
+    }
+
+    if (Number(price) <= 0) {
+      return;
+    }
+
+    if (Number(oldPrice) <= Number(price)) {
+      return;
+    }
+
+    if (colors.length < 1) {
+      return;
+    }
+
     const uploadedImages = [];
 
     for (const file of req.files) {
@@ -2539,28 +2595,6 @@ app.post("/api/admin/products", productUpload.any(), async (req, res) => {
         url: uploadResult.secure_url,
       });
     }
-
-    const {
-      name,
-      price,
-      oldPrice,
-      shortDescription,
-      category,
-      subCategory,
-      description,
-
-      material,
-      fit,
-      gender,
-      season,
-      care,
-      country,
-      features,
-      tags,
-      styles,
-    } = req.body;
-
-    const colors = JSON.parse(req.body.colors);
 
     console.log(colors);
     console.log(req.body);
