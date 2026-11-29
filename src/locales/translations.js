@@ -14,7 +14,8 @@ export const translations = {
   en: {
     spotlight: {
       title: "The Peak Collection",
-      description: "The absolute peak of our design. The most powerful and carefully crafted pieces by WEA.R",
+      description:
+        "The absolute peak of our design. The most powerful and carefully crafted pieces by WEA.R",
       browseProduct: "Browse Product",
     },
     orderHistory: {
@@ -40,7 +41,7 @@ export const translations = {
       loading: "Loading",
       tryAgain: "Try again",
       backHome: "Back to home",
-      continueShopping: "Continue Shopping",
+      continueShopping: "Start Shopping",
       seeProduct: "See product",
       unavailable: "Unavailable",
       quantity: "Quantity",
@@ -299,7 +300,8 @@ export const translations = {
         "Have a question about a product or your order? Use the contact information in the footer to get in touch. Include the product name or, if you’ve already placed an order, your order reference to help us understand your question.",
     },
     checkout: {
-      demoWarning: "W.EAR is a demonstration website created for educational purposes. No real payments are processed. Please use fictional payment details and do not enter your actual card information.",
+      demoWarning:
+        "W.EAR is a demonstration website created for educational purposes. No real payments are processed. Please use fictional payment details and do not enter your actual card information.",
       demoTitle: "Demo Checkout",
       title: "CHECKOUT",
       intro: "Complete your details to place your order.",
@@ -750,18 +752,25 @@ export const translations = {
   uk: {
     spotlight: {
       title: "Колекція Peak",
-      description: "Вершина нашого дизайну. Найвиразніші та ретельно продумані речі від WEA.R.",
+      description:
+        "Вершина нашого дизайну. Найвиразніші та ретельно продумані речі від WEA.R.",
       browseProduct: "Переглянути товар",
     },
     orderHistory: {
       title: "Історія замовлень",
-      description: "Переглядайте та відстежуйте свої попередні замовлення в WEAR.",
+      description:
+        "Переглядайте та відстежуйте свої попередні замовлення в WEAR.",
       loading: "Завантаження замовлень…",
       empty: "Ви ще не зробили жодного замовлення.",
       order: (id) => `Замовлення № WEAR-${id}`,
       viewOrder: (id) => `Переглянути замовлення № WEAR-${id}`,
       itemCount: (count) => {
-        const forms = { one: "товар", few: "товари", many: "товарів", other: "товару" };
+        const forms = {
+          one: "товар",
+          few: "товари",
+          many: "товарів",
+          other: "товару",
+        };
         return `${count} ${forms[ukrainianPluralRules.select(count)]}`;
       },
     },
@@ -779,7 +788,7 @@ export const translations = {
       loading: "Завантаження",
       tryAgain: "Спробувати ще раз",
       backHome: "На головну",
-      continueShopping: "Продовжити покупки",
+      continueShopping: "Розпочати покупки",
       seeProduct: "Переглянути товар",
       unavailable: "Недоступно",
       quantity: "Кількість",
@@ -1049,7 +1058,8 @@ export const translations = {
         "Маєте запитання про товар або замовлення? Скористайтеся контактами внизу сторінки. Вкажіть назву товару або номер уже оформленого замовлення, щоб ми могли краще зрозуміти ваше запитання.",
     },
     checkout: {
-      demoWarning: "W.EAR — демонстраційний сайт, створений для навчання. Справжні платежі не проводяться. Використовуйте вигадані платіжні дані й не вводьте дані своєї картки.",
+      demoWarning:
+        "W.EAR — демонстраційний сайт, створений для навчання. Справжні платежі не проводяться. Використовуйте вигадані платіжні дані й не вводьте дані своєї картки.",
       demoTitle: "Демонстраційне оформлення замовлення",
       title: "ОФОРМЛЕННЯ ЗАМОВЛЕННЯ",
       intro: "Заповніть дані для оформлення замовлення.",
@@ -1213,7 +1223,8 @@ export const translations = {
       unitLabel: "Одиниця вимірювання",
       cm: "см",
       in: "дюйми",
-      measurements: (category, unit) => `Виміри в ${unit} для категорії «${category}»`,
+      measurements: (category, unit) =>
+        `Виміри в ${unit} для категорії «${category}»`,
       centimetres: "сантиметрах",
       inches: "дюймах",
       size: "Розмір",
@@ -1515,11 +1526,20 @@ function indexDisplayText(english, ukrainian) {
 indexDisplayText(translations.en, translations.uk);
 // These strings come from form and API responses in both source languages.
 const errorTranslations = new Map([
-  ["Enter your name, review, and a star rating.", "Вкажіть ім’я, напишіть відгук і поставте оцінку."],
+  [
+    "Enter your name, review, and a star rating.",
+    "Вкажіть ім’я, напишіть відгук і поставте оцінку.",
+  ],
   ["Failed to send your review", "Не вдалося надіслати відгук."],
   ["Failed to leave a review", "Не вдалося залишити відгук."],
-  ["You have already reviewed this product", "Ви вже залишили відгук про цей товар."],
-  ["User or guest identification is missing", "Не вдалося ідентифікувати користувача або гостя."],
+  [
+    "You have already reviewed this product",
+    "Ви вже залишили відгук про цей товар.",
+  ],
+  [
+    "User or guest identification is missing",
+    "Не вдалося ідентифікувати користувача або гостя.",
+  ],
   ["Invalid id", "Недійсний ідентифікатор товару."],
   ["invalid user name", "Введіть ім’я завдовжки до 50 символів."],
   ["invalid review text", "Введіть текст відгуку."],
@@ -1527,14 +1547,29 @@ const errorTranslations = new Map([
   ["no product found", "Товар не знайдено."],
   ["Enter your email and password", "Введіть email і пароль"],
   ["Please enter a valid email address", "Введіть коректний email"],
-  ["Password must contain 8 to 128 characters", "Пароль має містити від 8 до 128 символів"],
-  ["An account with this email already exists.", "Акаунт із таким email уже існує"],
-  ["Account created successfully, but automatic login failed. Please log in manually.", "Обліковий запис створено, але автоматичний вхід не вдався. Увійдіть вручну."],
-  ["Server error. Please try again later.", "Помилка сервера. Спробуйте пізніше"],
+  [
+    "Password must contain 8 to 128 characters",
+    "Пароль має містити від 8 до 128 символів",
+  ],
+  [
+    "An account with this email already exists.",
+    "Акаунт із таким email уже існує",
+  ],
+  [
+    "Account created successfully, but automatic login failed. Please log in manually.",
+    "Обліковий запис створено, але автоматичний вхід не вдався. Увійдіть вручну.",
+  ],
+  [
+    "Server error. Please try again later.",
+    "Помилка сервера. Спробуйте пізніше",
+  ],
   ["Invalid email or password", "Неправильна електронна пошта або пароль."],
   ["Login failed", "Не вдалося увійти."],
   ["Invalid request origin", "Недійсне джерело запиту."],
-  ["Google sign-in is not configured yet.", "Вхід через Google ще не налаштовано."],
+  [
+    "Google sign-in is not configured yet.",
+    "Вхід через Google ще не налаштовано.",
+  ],
   ["Invalid delivery method", "Недійсний спосіб доставки."],
   ["Branch number is required", "Вкажіть номер відділення."],
   ["address is required", "Вкажіть адресу доставки."],
