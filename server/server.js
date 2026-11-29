@@ -322,7 +322,7 @@ async function removeExpiredCartItems() {
     );
 
     for (const item of cartItemsResult.rows) {
-      const updaatedQuantityResult = await client.query(
+      const updatedQuantityResult = await client.query(
         `
             UPDATE product_inventory
             SET quantity = quantity + $1
@@ -2789,6 +2789,200 @@ app.post("/api/admin/products", productUpload.any(), async (req, res) => {
     }
     console.error(error);
     return res.status(500).json({ message: "failed to load product" });
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
+});
+
+app.get("/api/admin/inventory", async (req, res) => {
+  const accountId = req.session?.accountId;
+
+  if (!accountId) return res.status(401).json({ message: "user not found" });
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin' 
+    `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res.status(403).json({ message: "not allowed to add products" });
+    }
+
+    const productsResult = await sessionPool.query(
+      `
+         SELECT products.id, products.name, product_inventory.quantity, product_images.image_url,
+         product_colors.name AS color, product_sizes.size, product_colors.value,
+         product_colors.id AS color_id, product_sizes.id AS size_id
+         FROM products
+         JOIN product_colors ON product_colors.product_id = products.id
+         JOIN product_sizes ON product_sizes.product_id = products.id
+         JOIN product_inventory 
+         ON product_inventory.color_id = product_colors.id
+         AND product_inventory.size_id = product_sizes.id
+         LEFT JOIN product_images
+         ON product_images.color_id = product_colors.id
+         AND product_images.side = 'front'
+         ORDER BY products.id
+      `,
+    );
+
+    const groupedProducts = [];
+
+    for (const p of productsResult.rows) {
+      let existingProduct = groupedProducts.find(
+        (product) => product.id === p.id,
+      );
+
+      if (!existingProduct) {
+        existingProduct = {
+          id: p.id,
+          name: p.name,
+          image_url: p.image_url,
+          colors: [],
+        };
+
+        groupedProducts.push(existingProduct);
+      }
+
+      let existingColor = existingProduct.colors.find(
+        (color) => color.id === p.color_id,
+      );
+
+      if (!existingColor) {
+        existingColor = {
+          id: p.color_id,
+          name: p.color,
+          value: p.value,
+          sizes: [],
+        };
+
+        existingProduct.colors.push(existingColor);
+      }
+
+      existingColor.sizes.push({
+        id: p.size_id,
+        size: p.size,
+        quantity: p.quantity,
+      });
+    }
+
+    return res.json(groupedProducts);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to fetch inventory" });
+  }
+});
+
+app.patch("/api/admin/inventory/:productId", async (req, res) => {
+  const accountId = req.session?.accountId;
+
+  if (!accountId) {
+    return res.status(401).json({ message: "no user" });
+  }
+
+  let client;
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin' 
+    `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res
+        .status(403)
+        .json({ message: "You do not have permission to update inventory" });
+    }
+
+    const { changes } = req.body;
+    if (!Array.isArray(changes) || changes.length === 0) {
+      return res.status(400).json({ message: "bad request" });
+    }
+
+    for (const c of changes) {
+      if (
+        c === null ||
+        typeof c !== "object" ||
+        !Number.isInteger(c.colorId) ||
+        c.colorId <= 0 ||
+        !Number.isInteger(c.sizeId) ||
+        c.sizeId <= 0 ||
+        !Number.isInteger(c.oldQuantity) ||
+        c.oldQuantity < 0 ||
+        !Number.isInteger(c.quantity) ||
+        c.quantity < 0
+      ) {
+        return res.status(400).json({ message: "invalid data" });
+      }
+    }
+
+    const productId = Number(req.params.productId);
+
+    if (!Number.isInteger(productId) || !productId || Number(productId) < 0) {
+      return res
+        .status(400)
+        .json({ message: "product nor found or invalid id" });
+    }
+
+    client = await sessionPool.connect();
+
+    await client.query(`BEGIN`);
+
+    for (const c of changes) {
+      const idsResult = await client.query(
+        `
+          SELECT i.quantity FROM product_inventory AS i
+          JOIN product_colors AS c ON i.color_id = c.id
+          JOIN product_sizes AS s ON i.size_id = s.id
+          WHERE i.color_id = $1
+          AND i.size_id = $2
+          AND c.product_id = $3
+          AND s.product_id = $3
+          FOR UPDATE OF i
+      `,
+        [c.colorId, c.sizeId, productId],
+      );
+
+      if (idsResult.rows.length === 0) {
+        await client.query(`ROLLBACK`);
+        return res.status(404).json({ message: "not found" });
+      }
+
+      if (c.oldQuantity !== idsResult.rows[0].quantity) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({ message: "conflict with quantity" });
+      }
+
+      await client.query(
+        `
+            UPDATE product_inventory AS i
+            SET quantity = $1
+            WHERE i.color_id = $2
+            AND i.size_id = $3
+        `,
+        [c.quantity, c.colorId, c.sizeId],
+      );
+    }
+
+    await client.query(`COMMIT`);
+
+    return res.status(200).json({ message: "Inventory updated successfully" });
+  } catch (error) {
+    if (client) {
+      await client.query(`ROLLBACK`);
+    }
+    return res.status(500).json({ message: "server error" });
   } finally {
     if (client) {
       client.release();

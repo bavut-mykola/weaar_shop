@@ -1,0 +1,251 @@
+@use "variables" as *;
+
+.admin-page.admin-inventory {
+  grid-template-columns: minmax(160px, 15.7%) minmax(0, 1fr);
+
+  .admin-menu li {
+    padding: 0;
+    justify-content: center;
+  }
+
+  .admin-menu li:has(a) a {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .admin-menu li:not(:has(a)) {
+    cursor: default;
+    transition: none;
+
+    &:not([aria-current]):hover {
+      background: transparent;
+      color: inherit;
+    }
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-inventory__content {
+  min-width: 0;
+  padding: 16px clamp(16px, 1.6vw, 40px) 24px;
+}
+
+.admin-inventory__heading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid $color-gray-line;
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0;
+    color: $color-gray-text;
+  }
+}
+
+.admin-inventory__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 400;
+  }
+}
+
+.admin-inventory__search {
+  position: relative;
+  width: min(100%, 280px);
+
+  &::before,
+  &::after {
+    position: absolute;
+    pointer-events: none;
+    content: "";
+  }
+
+  &::before {
+    top: 10px;
+    left: 14px;
+    width: 12px;
+    height: 12px;
+    border: 1px solid $color-gray-text;
+    border-radius: 50%;
+  }
+
+  &::after {
+    top: 23px;
+    left: 24px;
+    width: 7px;
+    height: 1px;
+    background: $color-gray-text;
+    transform: rotate(45deg);
+  }
+
+  input {
+    width: 100%;
+    padding: 8px 12px 8px 42px;
+    border: 1px solid $color-gray;
+    border-radius: 3px;
+    background: $color-white;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.admin-inventory__list {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-inventory__card {
+  display: grid;
+  grid-template-columns: minmax(64px, 11%) minmax(110px, 19%) minmax(0, 1fr) auto;
+  align-items: stretch;
+  padding: 18px 0;
+  border: 1px solid $color-gray;
+  border-radius: 3px;
+}
+
+.admin-inventory__image,
+.admin-inventory__product {
+  display: flex;
+  justify-content: center;
+  padding: 0 clamp(8px, 1.2vw, 24px);
+}
+
+.admin-inventory__image {
+  align-items: center;
+
+  img {
+    width: 100%;
+    height: clamp(88px, 9.5vw, 200px);
+    object-fit: contain;
+  }
+}
+
+.admin-inventory__product {
+  border-left: 1px solid $color-gray-line;
+  flex-direction: column;
+  gap: 8px;
+
+  strong {
+    font-size: 16px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+}
+
+.admin-inventory__stock {
+  align-self: center;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0 clamp(12px, 1.6vw, 32px);
+  border-left: 1px solid $color-gray-line;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 6px 8px;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  tbody tr {
+    border-top: 1px solid $color-gray-line;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+}
+
+.admin-inventory__color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  > span {
+    flex: 0 0 18px;
+    height: 18px;
+    border: 1px solid $color-gray-line;
+    border-radius: 3px;
+  }
+}
+
+.admin-inventory__quantity {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-width: 28px;
+  padding: 6px 8px;
+  border: 1px solid $color-gray-line;
+  border-radius: 3px;
+}
+
+.admin-inventory__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 clamp(12px, 1.6vw, 32px);
+  border-left: 1px solid $color-gray-line;
+
+  button {
+    padding: 10px 14px;
+    border: 1px solid $color-black;
+    background: $color-black;
+    color: $color-white;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+
+    &:hover {
+      background-color: $color-white;
+      color: $color-black;
+    }
+  }
+}
+
+@media (max-width: 850px) {
+  .admin-inventory__card {
+    grid-template-columns: minmax(64px, 18%) minmax(0, 1fr);
+  }
+
+  .admin-inventory__stock,
+  .admin-inventory__actions {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+    border-left: 0;
+  }
+}

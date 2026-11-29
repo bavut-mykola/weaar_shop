@@ -1,0 +1,313 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { API_URL } from "../api";
+import "../styles/adminDashboard.scss";
+import "../styles/adminInventory.scss";
+
+type Product = {
+  id: number;
+  name: string;
+  image_url: string | null;
+  colors: {
+    id: number;
+    name: string;
+    value: string;
+    sizes: { size: string; quantity: number; id: number }[];
+  }[];
+};
+
+type InventoryChange = {
+  colorId: number;
+  sizeId: number;
+  oldQuantity: number;
+  quantity: number;
+};
+
+function AdminInventory() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [originalProducts, setOriginalProducts] = useState<Product[]>([]);
+
+  const [search, setSearch] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function loadProducts() {
+    try {
+      const response = await fetch(`${API_URL}/api/admin/inventory`, {
+        credentials: "include",
+      });
+      if (response.status === 401 || response.status === 403) {
+        setError("Access denied");
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const catalog: Product[] = await response.json();
+
+      setProducts(catalog);
+      setOriginalProducts(catalog);
+    } catch {
+      setError("Failed to load inventory");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  if (isLoading) return <p role="status">Loading inventory…</p>;
+  if (error) return <p role="alert">{error}</p>;
+
+  const query = search.trim().toLowerCase();
+  const visibleProducts = products.filter(
+    ({ name, id }) =>
+      name.toLowerCase().includes(query) || id.toString().includes(query),
+  );
+
+  function updateQuantity(
+    productId: number,
+    colorId: number,
+    sizeId: number,
+    quantity: number,
+  ) {
+    const updatedProducts = products.map((product) => {
+      if (product.id !== productId) {
+        return product;
+      }
+
+      return {
+        ...product,
+        colors: product.colors.map((color) => {
+          if (color.id !== colorId) {
+            return color;
+          }
+
+          return {
+            ...color,
+            sizes: color.sizes.map((size) => {
+              if (size.id !== sizeId) {
+                return size;
+              }
+
+              return {
+                ...size,
+                quantity: quantity,
+              };
+            }),
+          };
+        }),
+      };
+    });
+
+    setProducts(updatedProducts);
+  }
+
+  async function saveChanges(productId: number) {
+    const currentProduct = products.find((p) => p.id === productId);
+    const originalProduct = originalProducts.find((p) => p.id === productId);
+
+    if (!currentProduct || !originalProduct) return;
+
+    const changes: InventoryChange[] = [];
+
+    for (const c of currentProduct.colors) {
+      const originalColor = originalProduct.colors.find(
+        (color) => color.id === c.id,
+      );
+
+      if (!originalColor) return;
+
+      for (const s of c.sizes) {
+        const originalSize = originalColor.sizes.find(
+          (size) => size.id === s.id,
+        );
+
+        if (!originalSize) return;
+
+        if (s.quantity !== originalSize.quantity) {
+          changes.push({
+            colorId: c.id,
+            sizeId: s.id,
+            oldQuantity: originalSize.quantity,
+            quantity: s.quantity,
+          });
+        }
+      }
+    }
+
+    if (changes.length === 0) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/admin/inventory/${productId}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ changes }),
+      });
+
+      if (!res.ok) {
+        throw new Error("some fuckin error");
+      }
+
+      setOriginalProducts(
+        originalProducts.map((p) => {
+          if (p.id === productId) {
+            return currentProduct;
+          } else {
+            return p;
+          }
+        }),
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  return (
+    <div className="admin-page admin-inventory">
+      <aside className="admin-sidebar" aria-label="Admin panel">
+        <header className="admin-brand">
+          <h1>
+            <Link to="/">WEAR</Link>
+          </h1>
+          <p>Admin Panel</p>
+        </header>
+        <section>
+          <h2 className="admin-section-label">Page</h2>
+          <ul className="admin-menu">
+            <li aria-current="page">Inventory</li>
+          </ul>
+        </section>
+        <section>
+          <h2 className="admin-section-label">Functionality</h2>
+          <ul className="admin-menu">
+            <li>
+              <Link to="/adminDashboard">Dashboard</Link>
+            </li>
+            <li>
+              <Link to="/adminProducts">Products</Link>
+            </li>
+            <li>Orders</li>
+            <li>Customers</li>
+            <li>Reviews</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section
+        className="admin-inventory__content"
+        aria-labelledby="inventory-heading"
+      >
+        <header className="admin-inventory__heading">
+          <h1 id="inventory-heading">Inventory</h1>
+          <p>Manage product stock and availability</p>
+        </header>
+
+        <div className="admin-inventory__toolbar">
+          <h2>All products ({products.length})</h2>
+          <label className="admin-inventory__search">
+            <input
+              type="search"
+              aria-label="Search by name"
+              placeholder="Search by name"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+        </div>
+
+        <div className="admin-inventory__list">
+          {visibleProducts.length === 0 && <p>No products found.</p>}
+          {visibleProducts.map((product) => {
+            const sizes = [
+              ...new Set(
+                product.colors.flatMap((color) =>
+                  color.sizes.map(({ size }) => size),
+                ),
+              ),
+            ];
+
+            return (
+              <article className="admin-inventory__card" key={product.id}>
+                <div className="admin-inventory__image">
+                  {product.image_url && (
+                    <img src={product.image_url} alt="" loading="lazy" />
+                  )}
+                </div>
+                <div className="admin-inventory__product">
+                  <strong>ID: {product.id}</strong>
+                  <h3>{product.name}</h3>
+                </div>
+                <div className="admin-inventory__stock">
+                  <table aria-label={`Stock for ${product.name}`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Color</th>
+                        {sizes.map((size) => (
+                          <th key={size} scope="col">
+                            {size}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {product.colors.map((color) => (
+                        <tr key={color.id}>
+                          <th scope="row">
+                            <span className="admin-inventory__color">
+                              <span
+                                aria-hidden="true"
+                                style={{ backgroundColor: color.value }}
+                              />
+                              {color.name}
+                            </span>
+                          </th>
+                          {sizes.map((size) => (
+                            <td key={size}>
+                              <input
+                                className="admin-inventory__quantity"
+                                type="number"
+                                aria-label={`${color.name}, ${size} stock`}
+                                defaultValue={
+                                  color.sizes.find(
+                                    (entry) => entry.size === size,
+                                  )?.quantity
+                                }
+                                placeholder="—"
+                                onChange={(e) => {
+                                  const size_id = color.sizes.find(
+                                    (entry) => entry.size === size,
+                                  )?.id;
+
+                                  if (!size_id) return;
+                                  updateQuantity(
+                                    product.id,
+                                    color.id,
+                                    size_id,
+                                    Number(e.target.value),
+                                  );
+                                }}
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="admin-inventory__actions">
+                  <button type="button" onClick={() => saveChanges(product.id)}>
+                    Save changes
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default AdminInventory;

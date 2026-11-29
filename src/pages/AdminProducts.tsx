@@ -307,12 +307,38 @@ export default function AdminProducts() {
           <h2 className="admin-section-label">Functionality</h2>
           <ul className="admin-menu">
             <li>
-              <img src="" alt="" />
-              Dashboard
+              <Link
+                to="/adminDashboard"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "inherit",
+                  flex: 1,
+                  alignSelf: "stretch",
+                  color: "inherit",
+                  textDecoration: "none",
+                }}
+              >
+                <img src="" alt="" />
+                Dashboard
+              </Link>
             </li>
             <li>
-              <img src="" alt="" />
-              Inventory
+              <Link
+                to="/adminInventory"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "inherit",
+                  flex: 1,
+                  alignSelf: "stretch",
+                  color: "inherit",
+                  textDecoration: "none",
+                }}
+              >
+                <img src="" alt="" />
+                Inventory
+              </Link>
             </li>
             <li>
               <img src="" alt="" />
