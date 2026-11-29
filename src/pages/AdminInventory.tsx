@@ -146,6 +146,12 @@ function AdminInventory() {
         body: JSON.stringify({ changes }),
       });
 
+      if (res.status === 409) {
+        alert(
+          "Stock has changed since you opened this page. Please refresh and try again.",
+        );
+      }
+
       if (!res.ok) {
         throw new Error("some fuckin error");
       }
