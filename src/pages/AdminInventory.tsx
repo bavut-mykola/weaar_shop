@@ -31,6 +31,8 @@ function AdminInventory() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [isSending, setIsSending] = useState<boolean>(false);
+
   async function loadProducts() {
     try {
       const response = await fetch(`${API_URL}/api/admin/inventory`, {
@@ -139,6 +141,8 @@ function AdminInventory() {
     if (changes.length === 0) return;
 
     try {
+      setIsSending(true);
+
       const res = await fetch(`${API_URL}/api/admin/inventory/${productId}`, {
         method: "PATCH",
         credentials: "include",
@@ -167,6 +171,8 @@ function AdminInventory() {
       );
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsSending(false);
     }
   }
 
@@ -309,7 +315,11 @@ function AdminInventory() {
                   </table>
                 </div>
                 <div className="admin-inventory__actions">
-                  <button type="button" onClick={() => saveChanges(product.id)}>
+                  <button
+                    type="button"
+                    onClick={() => saveChanges(product.id)}
+                    disabled={isSending}
+                  >
                     Save changes
                   </button>
                 </div>
