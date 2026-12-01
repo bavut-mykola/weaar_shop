@@ -110,6 +110,19 @@
   }
 }
 
+.admin-page:not(.admin-orders, .admin-inventory) .admin-menu,
+.admin-products .admin-menu {
+  li,
+  li > a {
+    justify-content: center;
+  }
+
+  img[src=""],
+  img:not([src]) {
+    display: none;
+  }
+}
+
 .admin-dashboard {
   padding: 24px clamp(12px, 2.4vw, 36px);
 }

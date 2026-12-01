@@ -290,18 +290,18 @@ export default function AdminDashboard() {
                   aria-labelledby="admin-quick-actions-title"
                 >
                   <h3 id="admin-quick-actions-title">Quick Actions</h3>
-                  <button type="button">
+                  <Link to="/adminProducts">
                     <img src="" alt="" />
                     Add New Product
-                  </button>
+                  </Link>
                   <Link to="/adminOrders">
                     <img src="" alt="" />
                     View Orders
                   </Link>
-                  <button type="button">
+                  <Link to="/adminInventory">
                     <img src="" alt="" />
                     Manage Inventory
-                  </button>
+                  </Link>
                   <button type="button">
                     <img src="" alt="" />
                     View Customers
