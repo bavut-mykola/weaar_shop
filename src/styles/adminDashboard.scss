@@ -245,7 +245,8 @@
     margin-bottom: 6px;
   }
 
-  button {
+  button,
+  a {
     display: flex;
     align-items: center;
     gap: 18px;
@@ -256,6 +257,7 @@
     color: $color-black;
     font: inherit;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
     transition: background-color 150ms ease, color 150ms ease;
 

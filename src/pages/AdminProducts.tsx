@@ -341,8 +341,21 @@ export default function AdminProducts() {
               </Link>
             </li>
             <li>
-              <img src="" alt="" />
-              Orders
+              <Link
+                to="/adminOrders"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "inherit",
+                  flex: 1,
+                  alignSelf: "stretch",
+                  color: "inherit",
+                  textDecoration: "none",
+                }}
+              >
+                <img src="" alt="" />
+                Orders
+              </Link>
             </li>
             <li>
               <img src="" alt="" />

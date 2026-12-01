@@ -200,7 +200,9 @@ function AdminInventory() {
             <li>
               <Link to="/adminProducts">Products</Link>
             </li>
-            <li>Orders</li>
+            <li>
+              <Link to="/adminOrders">Orders</Link>
+            </li>
             <li>Customers</li>
             <li>Reviews</li>
           </ul>

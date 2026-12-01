@@ -2990,6 +2990,123 @@ app.patch("/api/admin/inventory/:productId", async (req, res) => {
   }
 });
 
+app.get("/api/admin/orders", async (req, res) => {
+  const accountId = req.session?.accountId;
+
+  if (!accountId) return res.status(401).json({ message: "no user" });
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin' 
+    `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res
+        .status(403)
+        .json({ message: "You do not have permission to update inventory" });
+    }
+
+    let { limit, page } = req.query;
+
+    if (!limit) limit = 10;
+    if (!page) page = 1;
+
+    limit = Number(limit);
+    page = Number(page);
+
+    if (
+      !Number.isInteger(limit) ||
+      !Number.isInteger(page) ||
+      limit < 1 ||
+      page < 1
+    ) {
+      return res.status(400).json({ message: "invalid data" });
+    }
+
+    const offset = (page - 1) * limit;
+
+    const ordersResult = await sessionPool.query(
+      `
+          SELECT 
+          o.id, o.total_price, o.created_at, item.quantity, o.email, 
+          o.phone, o.address, o.city, item.product_name, item.color,
+          item.size, item.unit_price, i.image_url
+          FROM
+          (
+            SELECT * FROM orders
+            ORDER BY created_at DESC
+            LIMIT $1
+            OFFSET $2
+          ) AS o
+          JOIN order_items AS item ON item.order_id = o.id
+          LEFT JOIN product_colors AS c 
+          ON c.product_id = item.product_id 
+          AND c.name = item.color
+          LEFT JOIN product_images as i
+          ON i.color_id = c.id
+          AND i.side = 'front'
+          ORDER BY created_at DESC
+      `,
+      [limit, offset],
+    );
+
+    if (ordersResult.rows.length === 0) {
+      return res.status(404).json({ message: "no orders found" });
+    }
+
+    const orderCountResult = await sessionPool.query(
+      `
+          SELECT COUNT(*) FROM orders
+      `,
+    );
+
+    console.log(orderCountResult.rows);
+
+    const totalOrders = Number(orderCountResult.rows[0].count);
+    const totalPages = Math.ceil(totalOrders / limit);
+
+    const groupedOrders = [];
+
+    for (const o of ordersResult.rows) {
+      let existingOrder = groupedOrders.find((order) => order.id === o.id);
+
+      if (!existingOrder) {
+        existingOrder = {
+          id: o.id,
+          total_price: o.total_price,
+          created_at: o.created_at,
+          email: o.email,
+          phone: o.phone,
+          address: o.address,
+          city: o.city,
+          items: [],
+        };
+        groupedOrders.push(existingOrder);
+      }
+
+      existingOrder.items.push({
+        product_name: o.product_name,
+        color: o.color,
+        size: o.size,
+        quantity: o.quantity,
+        unit_price: o.unit_price,
+        image_url: o.image_url,
+      });
+    }
+
+    return res
+      .status(200)
+      .json({ orders: groupedOrders, totalOrders, totalPages });
+  } catch (error) {
+    return res.status(500).json({ message: "some error" });
+  }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {

@@ -176,8 +176,21 @@ export default function AdminDashboard() {
                     </Link>
                   </li>
                   <li>
-                    <img src="" alt="" />
-                    Orders
+                    <Link
+                      to="/adminOrders"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "inherit",
+                        flex: 1,
+                        alignSelf: "stretch",
+                        color: "inherit",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <img src="" alt="" />
+                      Orders
+                    </Link>
                   </li>
                   <li>
                     <img src="" alt="" />
@@ -281,10 +294,10 @@ export default function AdminDashboard() {
                     <img src="" alt="" />
                     Add New Product
                   </button>
-                  <button type="button">
+                  <Link to="/adminOrders">
                     <img src="" alt="" />
                     View Orders
-                  </button>
+                  </Link>
                   <button type="button">
                     <img src="" alt="" />
                     Manage Inventory

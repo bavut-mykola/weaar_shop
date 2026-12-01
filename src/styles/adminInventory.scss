@@ -115,7 +115,9 @@
 
 .admin-inventory__card {
   display: grid;
-  grid-template-columns: minmax(64px, 11%) minmax(110px, 19%) minmax(0, 1fr) auto;
+  grid-template-columns:
+    minmax(64px, 11%) minmax(110px, 19%) minmax(0, 1fr)
+    auto;
   align-items: stretch;
   padding: 18px 0;
   border: 1px solid $color-gray;
@@ -232,11 +234,17 @@
     font: inherit;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
 
     &:hover {
       background-color: $color-white;
       color: $color-black;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
     }
   }
 }
