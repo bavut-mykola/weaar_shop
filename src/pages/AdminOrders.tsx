@@ -23,13 +23,7 @@ type Order = {
   phone: string;
 };
 
-const priceFormat = new Intl.NumberFormat("en-UA", {
-  style: "currency",
-  currency: "UAH",
-  minimumFractionDigits: 0,
-});
-
-const orderDetailsPriceFormat = new Intl.NumberFormat("en-US", {
+const priceFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   minimumFractionDigits: 0,
@@ -323,9 +317,7 @@ function AdminOrders() {
                         </div>
 
                         <span className="admin-orders__item-price">
-                          {orderDetailsPriceFormat.format(
-                            Number(item.unit_price),
-                          )}
+                          {priceFormat.format(Number(item.unit_price))}
                         </span>
                       </div>
                     ))}
@@ -347,9 +339,7 @@ function AdminOrders() {
                     <div className="admin-orders__summary-row">
                       <span>Total amount</span>
                       <span>
-                        {orderDetailsPriceFormat.format(
-                          Number(selectedOrder.total_price),
-                        )}
+                        {priceFormat.format(Number(selectedOrder.total_price))}
                       </span>
                     </div>
                   </section>
