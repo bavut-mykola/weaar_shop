@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../api";
 import "../styles/adminDashboard.scss";
@@ -20,6 +20,12 @@ type CustomerPage = {
   totalPages: number;
 };
 
+type UserOrder = {
+  id: number;
+  total_price: number;
+  created_at: string;
+};
+
 const pageSize = 5;
 const priceFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -29,6 +35,9 @@ const priceFormat = new Intl.NumberFormat("en-US", {
 const dateFormat = new Intl.DateTimeFormat("uk-UA", {
   dateStyle: "short",
   timeStyle: "short",
+});
+const orderDateFormat = new Intl.DateTimeFormat("uk-UA", {
+  dateStyle: "short",
 });
 const adminLinks = [
   ["Dashboard", "/adminDashboard"],
@@ -41,18 +50,6 @@ function formatRole(role: string) {
   return role === "admin" ? "Admin" : "Customer";
 }
 
-async function fetchCustomerPage(page: number): Promise<CustomerPage | null> {
-  const response = await fetch(
-    `${API_URL}/api/admin/customers?page=${page}&limit=${pageSize}`,
-    { credentials: "include" },
-  );
-
-  if (response.status === 401 || response.status === 403) return null;
-  if (!response.ok) throw new Error("Failed to load customers.");
-
-  return response.json();
-}
-
 function AdminCustomers() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<CustomerPage>({
@@ -61,41 +58,92 @@ function AdminCustomers() {
     totalPages: 0,
   });
   const [status, setStatus] = useState("Loading customers…");
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-  const requestId = useRef(0);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
+    null,
+  );
+  const [showDeleteButtons, setShowDeleteButtons] = useState(false);
 
-  const loadCustomers = useCallback(() => {
-    const id = ++requestId.current;
+  async function loadCustomers(page: number) {
+    try {
+      const response = await fetch(
+        `${API_URL}/api/admin/customers?page=${page}&limit=${pageSize}`,
+        { credentials: "include" },
+      );
 
-    fetchCustomerPage(page).then(
-      (result) => {
-        if (id !== requestId.current) return;
+      if (response.status === 401 || response.status === 403) {
+        setStatus("Access denied.");
+        return;
+      }
+      if (!response.ok) throw new Error();
 
-        if (!result) {
-          setStatus("Access denied.");
-          return;
-        }
-
-        setData(result);
-        setStatus(result.accounts.length ? "" : "No customers found.");
-      },
-      () => {
-        if (id === requestId.current) setStatus("Failed to load customers.");
-      },
-    );
-  }, [page]);
+      const result: CustomerPage = await response.json();
+      setData(result);
+      setStatus(result.accounts.length ? "" : "No customers found.");
+    } catch {
+      setStatus("Failed to load customers.");
+    }
+  }
 
   useEffect(() => {
-    loadCustomers();
-  }, [loadCustomers]);
+    loadCustomers(page);
+  }, [page]);
 
   function changePage(nextPage: number) {
     if (nextPage === page) return;
 
-    requestId.current += 1;
     setPage(nextPage);
     setStatus("Loading customers…");
     setSelectedCustomer(null);
+  }
+
+  const [userOrders, setUserOrders] = useState<UserOrder[]>([]);
+
+  async function loadUserOrders(userId: number) {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/admin/customer_orders?accountId=${userId}`,
+        {
+          credentials: "include",
+        },
+      );
+
+      if (!res.ok) {
+        throw new Error("could not load user orders");
+      }
+
+      const result = await res.json();
+
+      setUserOrders(result.userOrders);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async function deleteAccount(accountId: number) {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/admin/customers?accountId=${accountId}`,
+        {
+          credentials: "include",
+          method: "DELETE",
+        },
+      );
+
+      if (!res.ok) {
+        throw new Error("Could not delete account.");
+      }
+
+      setSelectedCustomer(null);
+      setShowDeleteButtons(false);
+
+      if (data.accounts.length === 1 && page > 1) {
+        changePage(page - 1);
+      } else {
+        await loadCustomers(page);
+      }
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   const { accounts, totalAccounts, totalPages } = data;
@@ -105,7 +153,9 @@ function AdminCustomers() {
     <div className="admin-page admin-orders admin-customers">
       <aside className="admin-sidebar" aria-label="Admin panel">
         <header className="admin-brand">
-          <h1><Link to="/">WEAR</Link></h1>
+          <h1>
+            <Link to="/">WEAR</Link>
+          </h1>
           <p>Admin Panel</p>
         </header>
         <section>
@@ -118,7 +168,9 @@ function AdminCustomers() {
           <h2 className="admin-section-label">Functionality</h2>
           <ul className="admin-menu">
             {adminLinks.map(([label, path]) => (
-              <li key={path}><Link to={path}>{label}</Link></li>
+              <li key={path}>
+                <Link to={path}>{label}</Link>
+              </li>
             ))}
             <li>Reviews</li>
           </ul>
@@ -144,45 +196,73 @@ function AdminCustomers() {
                 </tr>
               </thead>
               <tbody>
-                {!status && accounts.map((customer) => (
-                  <tr
-                    key={customer.id}
-                    className={selectedCustomer?.id === customer.id ? "active-order" : undefined}
-                    onClick={() => setSelectedCustomer(customer)}
-                  >
-                    <th scope="row">
-                      <button
-                        type="button"
-                        className="admin-customers__select"
-                        aria-controls="customer-details"
-                        aria-pressed={selectedCustomer?.id === customer.id}
-                      >
-                        {customer.email}
-                      </button>
-                    </th>
-                    <td>{formatRole(customer.role)}</td>
-                    <td>
-                      <span className="admin-orders__mobile-items-label">Orders: </span>
-                      {customer.total_orders}
-                    </td>
-                    <td>{priceFormat.format(Number(customer.total_spent))}</td>
-                    <td>{dateFormat.format(new Date(customer.created_at))}</td>
-                  </tr>
-                ))}
+                {!status &&
+                  accounts.map((customer) => (
+                    <tr
+                      key={customer.id}
+                      className={
+                        selectedCustomer?.id === customer.id
+                          ? "active-order"
+                          : undefined
+                      }
+                      onClick={() => {
+                        setShowDeleteButtons(false);
+                        setUserOrders([]);
+                        setSelectedCustomer(customer);
+                        loadUserOrders(customer.id);
+                      }}
+                    >
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className="admin-customers__select"
+                          aria-controls="customer-details"
+                          aria-pressed={selectedCustomer?.id === customer.id}
+                        >
+                          {customer.email}
+                        </button>
+                      </th>
+                      <td>{formatRole(customer.role)}</td>
+                      <td>
+                        <span className="admin-orders__mobile-items-label">
+                          Orders:{" "}
+                        </span>
+                        {customer.total_orders}
+                      </td>
+                      <td>
+                        {priceFormat.format(Number(customer.total_spent))}
+                      </td>
+                      <td>
+                        {dateFormat.format(new Date(customer.created_at))}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
             {status && <p role="status">{status}</p>}
 
             {totalPages > 0 && (
-              <nav className="admin-orders__pagination" aria-label="Customer pages">
+              <nav
+                className="admin-orders__pagination"
+                aria-label="Customer pages"
+              >
                 {!status && (
                   <span>
-                    Showing {firstCustomer}–{firstCustomer + accounts.length - 1} of {totalAccounts}
+                    Showing {firstCustomer}–
+                    {firstCustomer + accounts.length - 1} of {totalAccounts}
                   </span>
                 )}
                 <div className="admin-orders__pagination-buttons">
-                  <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => changePage(page - 1)}>
-                    <span className="admin-orders__chevron" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    disabled={page === 1}
+                    onClick={() => changePage(page - 1)}
+                  >
+                    <span
+                      className="admin-orders__chevron"
+                      aria-hidden="true"
+                    />
                   </button>
                   {Array.from({ length: totalPages }, (_, index) => {
                     const pageNumber = index + 1;
@@ -197,18 +277,33 @@ function AdminCustomers() {
                       </button>
                     );
                   })}
-                  <button type="button" aria-label="Next page" disabled={page >= totalPages} onClick={() => changePage(page + 1)}>
-                    <span className="admin-orders__chevron" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    disabled={page >= totalPages}
+                    onClick={() => changePage(page + 1)}
+                  >
+                    <span
+                      className="admin-orders__chevron"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </nav>
             )}
           </div>
 
-          <aside className="admin-orders__details" id="customer-details" aria-labelledby="customer-details-heading">
+          <aside
+            className="admin-orders__details"
+            id="customer-details"
+            aria-labelledby="customer-details-heading"
+          >
             <h3 id="customer-details-heading">Customer Details</h3>
             {selectedCustomer ? (
-              <section className="admin-customers__selected" aria-label="Selected customer">
+              <section
+                className="admin-customers__selected"
+                aria-label="Selected customer"
+              >
                 <h4>{selectedCustomer.email}</h4>
                 <p>ID: #{String(selectedCustomer.id).padStart(4, "0")}</p>
                 <dl>
@@ -217,10 +312,57 @@ function AdminCustomers() {
                   <dt>Orders:</dt>
                   <dd>{selectedCustomer.total_orders}</dd>
                   <dt>Total Spent:</dt>
-                  <dd>{priceFormat.format(Number(selectedCustomer.total_spent))}</dd>
+                  <dd>
+                    {priceFormat.format(Number(selectedCustomer.total_spent))}
+                  </dd>
                   <dt>Registered:</dt>
-                  <dd>{dateFormat.format(new Date(selectedCustomer.created_at))}</dd>
+                  <dd>
+                    {dateFormat.format(new Date(selectedCustomer.created_at))}
+                  </dd>
                 </dl>
+
+                {userOrders.length > 0 && (
+                  <section className="admin-customers__recent-orders">
+                    <h5>Recent Orders</h5>
+                    <ul>
+                      {userOrders.map((order) => (
+                        <li key={order.id}>
+                          <span>#{String(order.id).padStart(4, "0")}</span>
+                          <span>
+                            {priceFormat.format(Number(order.total_price))}
+                          </span>
+                          <span>
+                            {orderDateFormat.format(new Date(order.created_at))}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                <button
+                  type="button"
+                  className="admin-customers__delete-account"
+                  aria-expanded={showDeleteButtons}
+                  onClick={() => setShowDeleteButtons(true)}
+                >
+                  Delete Account
+                </button>
+                {showDeleteButtons && (
+                  <div className="admin-customers__delete-actions">
+                    <button
+                      type="button"
+                      onClick={() => setShowDeleteButtons(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteAccount(selectedCustomer.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
               </section>
             ) : (
               <div>

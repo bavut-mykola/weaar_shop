@@ -58,6 +58,61 @@
     }
   }
 
+  .admin-customers__recent-orders {
+    margin-top: 12px;
+
+    h5 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid $color-gray-line;
+    }
+
+    li > :last-child {
+      text-align: right;
+    }
+  }
+
+  .admin-customers__delete-account {
+    margin-top: 28px;
+  }
+
+  .admin-customers__delete-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .admin-customers__delete-account,
+  .admin-customers__delete-actions button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid $color-black;
+    background: $color-white;
+    color: $color-black;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: $color-black;
+      color: $color-white;
+    }
+  }
+
   @media (max-width: 600px) {
     .admin-orders__table tbody th {
       grid-column: 1 / -1;

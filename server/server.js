@@ -3179,6 +3179,99 @@ app.get("/api/admin/customers", async (req, res) => {
   }
 });
 
+app.get("/api/admin/customer_orders", async (req, res) => {
+  const { accountId } = req.query;
+
+  if (!accountId) return res.status(400).json({ message: "no user found" });
+  try {
+    const ordersResult = await sessionPool.query(
+      `
+          SELECT o.id, o.total_price, o.created_at
+          FROM orders AS o
+          WHERE o.user_id = $1
+      `,
+      [accountId],
+    );
+
+    if (ordersResult.rows.length === 0) {
+      return res.status(404).json({ message: "no orders found" });
+    }
+
+    return res.status(200).json({ userOrders: ordersResult.rows });
+  } catch (error) {
+    return res.status(500).json({ message: "some error" });
+  }
+});
+
+app.delete("/api/admin/customers", async (req, res) => {
+  const { accountId } = req.query;
+  const user_id = req.session.accountId;
+
+  if (!accountId) return res.status(400).json({ message: "no user found" });
+
+  let client;
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin'
+    `,
+      [user_id],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res
+        .status(403)
+        .json({ message: "You do not have permission to delete accounts" });
+    }
+
+    client = await sessionPool.connect();
+
+    await client.query(`BEGIN`);
+
+    const deleteResult = await client.query(
+      `
+          DELETE FROM accounts
+          WHERE id = $1
+          AND role != 'admin'
+          RETURNING id
+      `,
+      [accountId],
+    );
+
+    if (deleteResult.rowCount === 0) {
+      await client.query(`ROLLBACK`);
+      return res.status(404).json({ message: "could not delete account" });
+    }
+
+    await client.query(
+      `
+          DELETE FROM session
+          WHERE sess->>'accountId' = $1
+      `,
+      [deleteResult.rows[0].id],
+    );
+
+    await client.query(`COMMIT`);
+
+    return res.status(200).json({ message: "succesfully deleted account" });
+  } catch (error) {
+    if (client) {
+      try {
+        await client.query(`ROLLBACK`);
+      } catch {
+        client.release(true);
+        client = undefined;
+      }
+    }
+    return res.status(500).json({ message: "some error" });
+  } finally {
+    if (client) client.release();
+  }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
