@@ -1,0 +1,70 @@
+@use "variables" as *;
+
+.admin-customers {
+  .admin-orders__table tbody tr {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-within {
+      background: $color-background;
+    }
+  }
+
+  .admin-orders__table .admin-customers__select {
+    display: inline;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: anywhere;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .admin-orders__pagination {
+    margin-top: 36px;
+  }
+
+  .admin-orders__pagination-buttons {
+    flex-wrap: wrap;
+  }
+
+  .admin-customers__selected {
+    padding-inline: 4px;
+
+    h4 {
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px 16px;
+      margin: 16px 0 0;
+      padding-block: 16px;
+      border-block: 1px solid $color-gray-line;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .admin-orders__table tbody th {
+      grid-column: 1 / -1;
+    }
+
+    .admin-orders__table tbody td:nth-child(2) {
+      grid-area: auto;
+    }
+  }
+}

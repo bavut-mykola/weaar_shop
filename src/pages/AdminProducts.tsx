@@ -358,8 +358,21 @@ export default function AdminProducts() {
               </Link>
             </li>
             <li>
-              <img src="" alt="" />
-              Customers
+              <Link
+                to="/adminCustomers"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "inherit",
+                  flex: 1,
+                  alignSelf: "stretch",
+                  color: "inherit",
+                  textDecoration: "none",
+                }}
+              >
+                <img src="" alt="" />
+                Customers
+              </Link>
             </li>
             <li>
               <img src="" alt="" />

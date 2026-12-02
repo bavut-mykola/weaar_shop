@@ -3107,6 +3107,78 @@ app.get("/api/admin/orders", async (req, res) => {
   }
 });
 
+app.get("/api/admin/customers", async (req, res) => {
+  const accountId = req.session?.accountId;
+
+  if (!accountId) return res.status(401).json({ message: "no user" });
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin' 
+    `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res
+        .status(403)
+        .json({ message: "You do not have permission to update inventory" });
+    }
+
+    let { limit, page } = req.query;
+
+    if (!limit) limit = 10;
+    if (!page) page = 1;
+
+    limit = Number(limit);
+    page = Number(page);
+
+    if (
+      !Number.isInteger(limit) ||
+      !Number.isInteger(page) ||
+      limit < 1 ||
+      page < 1
+    ) {
+      return res.status(400).json({ message: "invalid data" });
+    }
+
+    const offset = (page - 1) * limit;
+
+    const customersResult = await sessionPool.query(
+      `
+          SELECT a.id, a.email, a.role, a.created_at,
+          COUNT(o.id) AS total_orders,
+          COALESCE(SUM(o.total_price), 0) AS total_spent
+          FROM accounts AS a
+          LEFT JOIN orders AS o 
+          ON a.id = o.user_id
+          GROUP BY a.id
+          ORDER BY a.created_at DESC
+          LIMIT $1 OFFSET $2
+      `,
+      [limit, offset],
+    );
+
+    const accountsResult = await sessionPool.query(
+      `
+          SELECT COUNT(id) FROM accounts
+      `,
+    );
+
+    const totalAccounts = Number(accountsResult.rows[0].count);
+    const totalPages = Math.ceil(totalAccounts / limit);
+
+    return res
+      .status(200)
+      .json({ accounts: customersResult.rows, totalAccounts, totalPages });
+  } catch (error) {
+    return res.status(500).json({ message: "some error" });
+  }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
