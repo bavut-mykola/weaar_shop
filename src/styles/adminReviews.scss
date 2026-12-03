@@ -1,0 +1,83 @@
+@use "variables" as *;
+
+.admin-reviews {
+  .admin-orders__table .admin-reviews__select {
+    display: inline;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .admin-orders__pagination-buttons {
+    flex-wrap: wrap;
+  }
+
+  .admin-reviews__page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .admin-orders__details h4,
+  .admin-reviews__info dd {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-reviews__info {
+    margin: 16px 0;
+    padding-block: 16px;
+    border-top: 1px solid $color-gray-line;
+
+    dd {
+      margin: 6px 0 0;
+      white-space: pre-wrap;
+    }
+
+    dd + dt {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid $color-gray-line;
+    }
+  }
+
+  .admin-reviews__actions {
+    margin-top: auto;
+
+    div {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid $color-black;
+      background: $color-white;
+      color: $color-black;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: $color-black;
+        color: $color-white;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    .admin-orders__table tbody th {
+      grid-column: 1 / -1;
+    }
+
+    .admin-orders__table tbody td:nth-child(2) {
+      grid-area: auto;
+    }
+  }
+}

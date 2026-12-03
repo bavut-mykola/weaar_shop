@@ -91,6 +91,18 @@ function AdminOrders() {
     loadOrders();
   }, [page]);
 
+  const pageNumbers = [
+    ...new Set([
+      1,
+      Math.max(2, page - 1),
+      Math.max(3, page),
+      Math.max(4, page + 1),
+      totalPages,
+    ]),
+  ]
+    .filter((pageNumber) => pageNumber <= totalPages)
+    .sort((a, b) => a - b);
+
   return (
     <div className="admin-page admin-orders">
       <aside className="admin-sidebar" aria-label="Admin panel">
@@ -121,7 +133,9 @@ function AdminOrders() {
             <li>
               <Link to="/adminCustomers">Customers</Link>
             </li>
-            <li>Reviews</li>
+            <li>
+              <Link to="/adminReviews">Reviews</Link>
+            </li>
           </ul>
         </section>
       </aside>
@@ -200,20 +214,20 @@ function AdminOrders() {
                 >
                   <span className="admin-orders__chevron" aria-hidden="true" />
                 </button>
-                {Array.from({ length: totalPages }, (_, index) => {
-                  const pageNumber = index + 1;
-
-                  return (
+                {pageNumbers.map((pageNumber, index) => (
+                  <span key={pageNumber}>
+                    {index > 0 && pageNumber - pageNumbers[index - 1] > 1 && (
+                      <span aria-hidden="true">…</span>
+                    )}
                     <button
-                      key={pageNumber}
                       type="button"
                       aria-current={pageNumber === page ? "page" : undefined}
                       onClick={() => setPage(pageNumber)}
                     >
                       {pageNumber}
                     </button>
-                  );
-                })}
+                  </span>
+                ))}
                 <button
                   type="button"
                   aria-label="Next page"

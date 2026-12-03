@@ -27,6 +27,7 @@ import AdminProducts from "./pages/AdminProducts";
 import AdminInventory from "./pages/AdminInventory";
 import AdminOrders from "./pages/AdminOrders";
 import AdminCustomers from "./pages/AdminCustomers";
+import AdminReviews from "./pages/AdminReviews";
 import { contactInfo } from "./data/contactInfo";
 
 import { Route, Routes, useLocation, useMatch, useNavigate } from "react-router-dom";
@@ -61,9 +62,10 @@ function App() {
   const isAdminInventory = useMatch("/adminInventory");
   const isAdminOrders = useMatch("/adminOrders");
   const isAdminCustomers = useMatch("/adminCustomers");
+  const isAdminReviews = useMatch("/adminReviews");
   const isAdminPage =
     isAdminDashboard || isAdminProducts || isAdminInventory ||
-    isAdminOrders || isAdminCustomers;
+    isAdminOrders || isAdminCustomers || isAdminReviews;
   const navigate = useNavigate();
 
   function handleContactOpen() {
@@ -248,6 +250,7 @@ function App() {
           <Route path="/adminInventory" element={<AdminInventory />} />
           <Route path="/adminOrders" element={<AdminOrders />} />
           <Route path="/adminCustomers" element={<AdminCustomers />} />
+          <Route path="/adminReviews" element={<AdminReviews />} />
           <Route path="/" element={<Home language={language} />} />
           <Route path="/about" element={<About language={language} />} />
           <Route path="/support" element={<Support language={language} />} />

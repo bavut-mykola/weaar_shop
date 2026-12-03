@@ -210,8 +210,21 @@ export default function AdminDashboard() {
                     </Link>
                   </li>
                   <li>
-                    <img src="" alt="" />
-                    Reviews
+                    <Link
+                      to="/adminReviews"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "inherit",
+                        flex: 1,
+                        alignSelf: "stretch",
+                        color: "inherit",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <img src="" alt="" />
+                      Reviews
+                    </Link>
                   </li>
                 </ul>
               </section>

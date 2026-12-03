@@ -3272,6 +3272,79 @@ app.delete("/api/admin/customers", async (req, res) => {
   }
 });
 
+app.get("/api/admin/reviews", async (req, res) => {
+  const accountId = req.session?.accountId;
+
+  if (!accountId) return res.status(401).json({ message: "no user" });
+
+  try {
+    const adminResult = await sessionPool.query(
+      `
+        SELECT * FROM accounts
+        WHERE id = $1
+        AND role = 'admin' 
+    `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res
+        .status(403)
+        .json({ message: "You do not have permission to view reviews" });
+    }
+
+    let { limit, page } = req.query;
+
+    if (!limit) limit = 10;
+    if (!page) page = 1;
+
+    limit = Number(limit);
+    page = Number(page);
+
+    if (
+      !Number.isInteger(limit) ||
+      !Number.isInteger(page) ||
+      limit < 1 ||
+      page < 1
+    ) {
+      return res.status(400).json({ message: "invalid data" });
+    }
+
+    const offset = (page - 1) * limit;
+
+    const reviewsResult = await sessionPool.query(
+      `
+          SELECT 
+          id, product_id, author_name,
+          review_text, rating, created_at
+          FROM product_reviews
+          ORDER BY created_at DESC, id DESC
+          LIMIT $1 OFFSET $2
+      `,
+      [limit, offset],
+    );
+
+    if (reviewsResult.rows.length === 0) {
+      return res.status(404).json({ message: "no reviews found" });
+    }
+
+    const reviewsCount = await sessionPool.query(
+      `
+          SELECT COUNT(*) FROM product_reviews
+      `,
+    );
+
+    const totalReviews = Number(reviewsCount.rows[0].count);
+    const totalPages = Math.ceil(totalReviews / limit);
+
+    return res
+      .status(200)
+      .json({ reviews: reviewsResult.rows, totalReviews, totalPages });
+  } catch {
+    return res.status(500).json({ message: "Failed to fetch reviews" });
+  }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {

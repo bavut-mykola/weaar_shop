@@ -44,6 +44,7 @@ const adminLinks = [
   ["Products", "/adminProducts"],
   ["Inventory", "/adminInventory"],
   ["Orders", "/adminOrders"],
+  ["Reviews", "/adminReviews"],
 ];
 
 function formatRole(role: string) {
@@ -149,6 +150,18 @@ function AdminCustomers() {
   const { accounts, totalAccounts, totalPages } = data;
   const firstCustomer = (page - 1) * pageSize + 1;
 
+  const pageNumbers = [
+    ...new Set([
+      1,
+      Math.max(2, page - 1),
+      Math.max(3, page),
+      Math.max(4, page + 1),
+      totalPages,
+    ]),
+  ]
+    .filter((pageNumber) => pageNumber <= totalPages)
+    .sort((a, b) => a - b);
+
   return (
     <div className="admin-page admin-orders admin-customers">
       <aside className="admin-sidebar" aria-label="Admin panel">
@@ -172,7 +185,6 @@ function AdminCustomers() {
                 <Link to={path}>{label}</Link>
               </li>
             ))}
-            <li>Reviews</li>
           </ul>
         </section>
       </aside>
@@ -264,19 +276,20 @@ function AdminCustomers() {
                       aria-hidden="true"
                     />
                   </button>
-                  {Array.from({ length: totalPages }, (_, index) => {
-                    const pageNumber = index + 1;
-                    return (
+                  {pageNumbers.map((pageNumber, index) => (
+                    <span key={pageNumber}>
+                      {index > 0 && pageNumber - pageNumbers[index - 1] > 1 && (
+                        <span aria-hidden="true">…</span>
+                      )}
                       <button
-                        key={pageNumber}
                         type="button"
                         aria-current={pageNumber === page ? "page" : undefined}
                         onClick={() => changePage(pageNumber)}
                       >
                         {pageNumber}
                       </button>
-                    );
-                  })}
+                    </span>
+                  ))}
                   <button
                     type="button"
                     aria-label="Next page"
