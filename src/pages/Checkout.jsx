@@ -785,11 +785,11 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <img
                     className="checkout-product-thumbnail"
                     src={p.image}
-                    alt={p.name}
+                    alt={translateProductText(p.name, language)}
                   />
                 </div>
                 <div className="checkout-product-details">
-                  <h3 className="checkout-product-name">{p.name}</h3>
+                  <h3 className="checkout-product-name">{translateProductText(p.name, language)}</h3>
                   <p className="checkout-product-variant">{`${translateProductText(p.color, language)} - ${p.size}`}</p>
                 </div>
                 <span className="checkout-product-quantity">{text.checkout.itemQuantity(p.quantity)}</span>

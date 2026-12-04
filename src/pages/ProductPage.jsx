@@ -76,6 +76,7 @@ function ProductPage({ refreshCart, language }) {
     return () => window.clearTimeout(timeoutId);
   }, [cartAddedNotice]);
 
+  const productName = translateProductText(product?.name, language);
   const activeColor = selectedColor ?? product?.colors?.[0];
   const frontImage = activeColor?.images?.front;
   const backImage = activeColor?.images?.back;
@@ -120,9 +121,8 @@ function ProductPage({ refreshCart, language }) {
 
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(
-          result.error || `Cart request failed: ${response.status}`,
-        );
+        setAddError(result.error || translations.en.product.addError);
+        return;
       }
 
       setProduct((currentProduct) => {
@@ -149,11 +149,7 @@ function ProductPage({ refreshCart, language }) {
       }
     } catch (error) {
       console.error("Error adding product to cart:", error);
-      setAddError(
-        error instanceof Error && error.message
-          ? error.message
-          : "Unable to add this product to your cart. Please try again.",
-      );
+      setAddError(translations.en.product.addError);
     } finally {
       setIsBeingAdded(false);
     }
@@ -301,7 +297,7 @@ function ProductPage({ refreshCart, language }) {
               {frontImage && (
                 <img
                   src={frontImage}
-                  alt={text.product.frontImageAlt(product.name)}
+                  alt={text.product.frontImageAlt(productName)}
                   className={`image ${selectedImage === "front" ? "active-image" : ""}`}
                   onClick={() => setSelectedImage("front")}
                 />
@@ -309,7 +305,7 @@ function ProductPage({ refreshCart, language }) {
               {backImage && (
                 <img
                   src={backImage}
-                  alt={text.product.backImageAlt(product.name)}
+                  alt={text.product.backImageAlt(productName)}
                   className={`image ${selectedImage === "back" ? "active-image" : ""}`}
                   onClick={() => setSelectedImage("back")}
                 />
@@ -321,8 +317,8 @@ function ProductPage({ refreshCart, language }) {
                   src={mainImage}
                   alt={
                     selectedImage === "front"
-                      ? text.product.frontImageAlt(product.name)
-                      : text.product.backImageAlt(product.name)
+                      ? text.product.frontImageAlt(productName)
+                      : text.product.backImageAlt(productName)
                   }
                   className="selected-img"
                 />
@@ -332,7 +328,7 @@ function ProductPage({ refreshCart, language }) {
 
           <div className="product-actions-box">
             <div className="product-info">
-              <h2 className="product-name">{product.name}</h2>
+              <h2 className="product-name">{productName}</h2>
               <div className="rating-box">
                 <div className="rating-stars">
                   {[0, 1, 2, 3, 4].map((index) => {
@@ -597,12 +593,12 @@ function ProductPage({ refreshCart, language }) {
                 >
                   <img
                     src={product.images?.front}
-                    alt={product.name}
+                    alt={translateProductText(product.name, language)}
                     loading="lazy"
                     className="product-recommendation-image"
                   />
                 </Link>
-                <h3>{product.name}</h3>
+                <h3>{translateProductText(product.name, language)}</h3>
                 <div
                   className="product-recommendation-rating"
                   aria-label={text.common.rating(product.rating)}

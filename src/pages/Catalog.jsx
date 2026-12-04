@@ -1,3 +1,4 @@
+import { translateProductText } from "../locales/productTranslations";
 import { useState, useEffect, useRef, useEffectEvent, act } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
@@ -622,19 +623,19 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                             >
                               <img
                                 src={p.images.front}
-                                alt={p.name}
+                                alt={translateProductText(p.name, language)}
                                 className="front-img"
                               />
                               <img
                                 src={p.images.back}
-                                alt={p.name}
+                                alt={translateProductText(p.name, language)}
                                 className="back-img"
                               />
                             </Link>
                           </div>
 
                           <div className="product-inf">
-                            <h3 className="product-name">{p.name}</h3>
+                            <h3 className="product-name">{translateProductText(p.name, language)}</h3>
                             <div className="rating-box">
                               <div className="rating-stars">
                                 {[0, 1, 2, 3, 4].map((index) => {

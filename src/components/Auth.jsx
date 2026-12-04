@@ -120,7 +120,8 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
       }
 
       if (!response.ok) {
-        throw new Error(result.message);
+        setServerError(result.message || translations.en.common.genericError);
+        return;
       }
 
       setIsAuthenticated(true);
@@ -135,7 +136,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
       setPassword("");
     } catch (error) {
       console.log(error);
-      setServerError(error.message);
+      setServerError(translations.en.common.genericError);
     } finally {
       setIsSubmiting(false);
     }
@@ -170,11 +171,13 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.message || "Unable to start Google sign-in");
+        setServerError(result.message || translations.en.auth.googleStartError);
+        setIsLoadingToGoogle(false);
+        return;
       }
       window.location.href = `${API_URL}/api/auth/google?token=${encodeURIComponent(result.token)}`;
-    } catch (error) {
-      setServerError(error.message);
+    } catch {
+      setServerError(translations.en.auth.googleStartError);
       setIsLoadingToGoogle(false);
     }
   };
@@ -190,8 +193,8 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                 {googleError === "account_exists"
                   ? text.auth.accountExists
                   : googleError === "google_unavailable"
-                    ? "Google sign-in is not configured yet. Please use email and password."
-                    : "Google sign-in failed. Please try again or use email and password."}
+                    ? text.auth.googleUnavailable
+                    : text.auth.googleFailed}
               </p>
 
               <button
@@ -216,17 +219,17 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
               {
                 id: 1,
                 type: "email",
-                text: "Email",
+                text: text.auth.email,
               },
               {
                 id: 2,
                 type: "password",
-                text: "Password",
+                text: text.auth.password,
               },
             ].map((a) => (
               <div className="form-inputs-box" key={a.id}>
                 <div className="input-box">
-                  <label htmlFor={`form-${a.type}`}>{translateDisplay(a.text, language)}</label>
+                  <label htmlFor={`form-${a.type}`}>{a.text}</label>
                   <input
                     id={`form-${a.type}`}
                     type={
@@ -323,7 +326,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                       {isEmptyField.emptyEmail
                         ? text.auth.emailEmpty
                         : isWrongField.wrongEmail
-                          ? "Please enter a valid email address."
+                          ? text.auth.emailInvalid
                           : ""}
                     </p>
                   </div>
@@ -333,7 +336,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                       {isEmptyField.emptyPassword
                         ? text.auth.passwordEmpty
                         : isWrongField.wrongPassword
-                          ? "Password must contains from 8 to 128 symbols"
+                          ? text.auth.passwordLength
                           : ""}
                     </p>
                   </div>
@@ -352,8 +355,8 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                 {isSubmiting
                   ? text.auth.sending
                   : isCreatingAccount
-                    ? "Create an account"
-                    : "Log in"}
+                    ? text.auth.createAccount
+                    : text.auth.logIn}
               </button>
               <button
                 className="google-btn"
@@ -399,8 +402,8 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
             <div className="form-bottom-box">
               <p className="form-bottom-text">
                 {isCreatingAccount
-                  ? "Already have an account ?"
-                  : "Don’t have an account ?"}
+                  ? text.auth.hasAccount
+                  : text.auth.noAccount}
                 <button
                   type="button"
                   className="auth-mode-toggle"

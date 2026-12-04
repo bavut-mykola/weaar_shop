@@ -1,3 +1,4 @@
+import { translateProductText } from "../locales/productTranslations";
 import { translations, translateDisplay } from "../locales/translations";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Fuse from "fuse.js";
@@ -451,18 +452,18 @@ function SearchResult({ language }) {
                       >
                         <img
                           src={product.images?.front || ""}
-                          alt={product.name}
+                          alt={translateProductText(product.name, language)}
                           className="front-img"
                         />
                         <img
                           src={product.images?.back || ""}
-                          alt={product.name}
+                          alt={translateProductText(product.name, language)}
                           className="back-img"
                         />
                       </Link>
                     </div>
                     <div className="product-inf">
-                      <h3 className="product-name">{product.name}</h3>
+                      <h3 className="product-name">{translateProductText(product.name, language)}</h3>
                       <div className="rating-box">
                         <div className="rating-stars">
                           {[0, 1, 2, 3, 4].map((index) => {

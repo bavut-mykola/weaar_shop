@@ -53,12 +53,12 @@ function Spotlight({ language }: { language: "en" | "uk" }) {
             <div className="product-image-box">
               <img
                 src={p.colors[selectedColor[p.productId] ?? 0]?.spotlightImage}
-                alt={p.name}
+                alt={translateProductText(p.name, language)}
               />
             </div>
             <div className="product-info-main">
               <div className="info-box-top">
-                <p>{p.name}</p>
+                <p>{translateProductText(p.name, language)}</p>
                 <p>${p.price}</p>
               </div>
               <div className="info-box-bottom">

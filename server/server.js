@@ -3103,7 +3103,7 @@ app.get("/api/admin/orders", async (req, res) => {
       .status(200)
       .json({ orders: groupedOrders, totalOrders, totalPages });
   } catch (error) {
-    return res.status(500).json({ message: "some error" });
+    return res.status(500).json({ message: "failed to load orders" });
   }
 });
 
@@ -3175,7 +3175,7 @@ app.get("/api/admin/customers", async (req, res) => {
       .status(200)
       .json({ accounts: customersResult.rows, totalAccounts, totalPages });
   } catch (error) {
-    return res.status(500).json({ message: "some error" });
+    return res.status(500).json({ message: "failed to load users" });
   }
 });
 
@@ -3199,7 +3199,7 @@ app.get("/api/admin/customer_orders", async (req, res) => {
 
     return res.status(200).json({ userOrders: ordersResult.rows });
   } catch (error) {
-    return res.status(500).json({ message: "some error" });
+    return res.status(500).json({ message: "failed to load orders" });
   }
 });
 
@@ -3266,7 +3266,7 @@ app.delete("/api/admin/customers", async (req, res) => {
         client = undefined;
       }
     }
-    return res.status(500).json({ message: "some error" });
+    return res.status(500).json({ message: "Failed to delete account" });
   } finally {
     if (client) client.release();
   }
@@ -3342,6 +3342,120 @@ app.get("/api/admin/reviews", async (req, res) => {
       .json({ reviews: reviewsResult.rows, totalReviews, totalPages });
   } catch {
     return res.status(500).json({ message: "Failed to fetch reviews" });
+  }
+});
+
+app.delete("/api/admin/reviews", async (req, res) => {
+  const accountId = req.session?.accountId;
+
+  const { reviewId } = req.query;
+
+  if (!accountId) return res.status(401).json({ message: "no user found" });
+
+  if (
+    typeof reviewId !== "string" ||
+    !/^\d+$/.test(reviewId) ||
+    Number(reviewId) < 1 ||
+    Number(reviewId) > 2147483647
+  ) {
+    return res.status(400).json({ message: "Invalid review ID" });
+  }
+
+  let client;
+  try {
+    const adminResult = await sessionPool.query(
+      `
+          SELECT * FROM accounts
+          WHERE id = $1
+          AND role = 'admin'
+      `,
+      [accountId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res.status(403).json({ message: "not allowed to delete reviews" });
+    }
+
+    client = await sessionPool.connect();
+
+    await client.query(`BEGIN`);
+
+    const productResult = await client.query(
+      `
+          SELECT products.id
+          FROM products
+          JOIN product_reviews ON product_reviews.product_id = products.id
+          WHERE product_reviews.id = $1
+          FOR UPDATE OF products
+      `,
+      [reviewId],
+    );
+
+    if (productResult.rowCount === 0) {
+      await client.query(`ROLLBACK`);
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    const productId = productResult.rows[0].id;
+    const deleteResult = await client.query(
+      `
+          DELETE FROM product_reviews
+          WHERE id = $1 AND product_id = $2
+      `,
+      [reviewId, productId],
+    );
+
+    if (deleteResult.rowCount === 0) {
+      await client.query(`ROLLBACK`);
+
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    const averageReviewResult = await client.query(
+      `
+          SELECT COUNT(*) AS total_reviews, AVG(rating) AS average_rating
+          FROM product_reviews
+          WHERE product_id = $1
+      `,
+      [productId],
+    );
+
+    const averageRating = Number(
+      Number(averageReviewResult.rows[0].average_rating).toFixed(1),
+    );
+    const totalReviews = Number(averageReviewResult.rows[0].total_reviews);
+
+    const updatedProductRating = await client.query(
+      `
+          UPDATE products
+          SET rating = $1, reviews_count = $2
+          WHERE id = $3
+      `,
+      [averageRating, totalReviews, productId],
+    );
+
+    if (updatedProductRating.rowCount !== 1) {
+      throw new Error("Failed to update product rating");
+    }
+
+    await client.query(`COMMIT`);
+
+    return res.status(204).end();
+  } catch (error) {
+    if (client) {
+      try {
+        await client.query(`ROLLBACK`);
+      } catch {
+        client.release(true);
+        client = undefined;
+      }
+    }
+
+    return res.status(500).json({ message: "Failed to delete review" });
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 });
 

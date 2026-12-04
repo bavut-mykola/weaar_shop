@@ -1,3 +1,4 @@
+import { translateProductText } from "../locales/productTranslations";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { translations } from "../locales/translations";
@@ -137,7 +138,7 @@ export default function HomeCollection({ products, language }) {
         ref={carouselRef}
         onScroll={handleScroll}
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription={text.homeCollection.carousel}
         aria-label={text.homeCollection.products}
         tabIndex={0}
         onKeyDown={(event) => {
@@ -156,13 +157,13 @@ export default function HomeCollection({ products, language }) {
             className={`home-collection__card${index === active ? " is-active" : ""}`}
             key={index}
             role="group"
-            aria-roledescription="slide"
+            aria-roledescription={text.homeCollection.slide}
             aria-label={text.homeCollection.slidePosition(index + 1, visibleProducts.length)}
           >
             <Link to={`/catalog/product/${product.id}`}>
               <img
                 src={product.images.front}
-                alt={product.name}
+                alt={translateProductText(product.name, language)}
                 loading="eager"
               />
             </Link>

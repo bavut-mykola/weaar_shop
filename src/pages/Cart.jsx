@@ -279,14 +279,14 @@ function Cart({ refreshCart, language }) {
                         {p.image && (
                           <img
                             src={p.image}
-                            alt={p.name}
+                            alt={translateProductText(p.name, language)}
                             className="product-cart-image"
                           />
                         )}
                       </div>
                       <div className="product-cart-info-box">
                         <div className="product-cart-info-top">
-                          <h2 className="product-cart-name">{p.name}</h2>
+                          <h2 className="product-cart-name">{translateProductText(p.name, language)}</h2>
                           <p className="product-cart-size">
                             <span>{text.cart.size}</span>{" "}
                             {sizesVariables[p.size]}
@@ -481,12 +481,12 @@ function Cart({ refreshCart, language }) {
                     >
                       <img
                         src={product.images?.front}
-                        alt={product.name}
+                        alt={translateProductText(product.name, language)}
                         loading="lazy"
                         className="cart-recommendation-image"
                       />
                     </Link>
-                    <h3>{product.name}</h3>
+                    <h3>{translateProductText(product.name, language)}</h3>
                     <div
                       className="cart-recommendation-rating"
                       aria-label={text.common.rating(product.rating)}

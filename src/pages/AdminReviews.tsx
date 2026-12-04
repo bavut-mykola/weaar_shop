@@ -99,6 +99,32 @@ function AdminReviews() {
     .filter((pageNumber) => pageNumber <= totalPages)
     .sort((a, b) => a - b);
 
+  async function deleteReview(reviewId: number) {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/admin/reviews?reviewId=${reviewId}`,
+        {
+          credentials: "include",
+          method: "DELETE",
+        },
+      );
+
+      if (!res.ok) {
+        throw new Error("could not delete a review");
+      }
+
+      if (data.reviews.length === 1 && page > 1) {
+        changePage(page - 1);
+      } else {
+        await loadReviews(page);
+      }
+
+      setSelectedReview(null);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   return (
     <div className="admin-page admin-orders admin-reviews">
       <aside className="admin-sidebar" aria-label="Admin panel">
@@ -272,7 +298,12 @@ function AdminReviews() {
                       >
                         Cancel
                       </button>
-                      <button type="button">Delete</button>
+                      <button
+                        type="button"
+                        onClick={() => deleteReview(selectedReview.id)}
+                      >
+                        Delete
+                      </button>
                     </div>
                   )}
                 </section>

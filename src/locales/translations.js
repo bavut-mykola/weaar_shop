@@ -201,6 +201,8 @@ export const translations = {
       shopCategory: (category) => `Shop ${category}`,
     },
     homeCollection: {
+      carousel: "carousel",
+      slide: "slide",
       products: "Collection products",
       chooseSlide: "Choose collection slide",
       pause: "Pause slideshow",
@@ -959,6 +961,8 @@ export const translations = {
       shopCategory: (category) => `Переглянути категорію «${category}»`,
     },
     homeCollection: {
+      carousel: "карусель",
+      slide: "слайд",
       products: "Товари колекції",
       chooseSlide: "Вибрати слайд колекції",
       pause: "Призупинити слайд-шоу",
@@ -1526,6 +1530,7 @@ function indexDisplayText(english, ukrainian) {
 indexDisplayText(translations.en, translations.uk);
 // These strings come from form and API responses in both source languages.
 const errorTranslations = new Map([
+  ["Your cart is empty", "Ваш кошик порожній"],
   [
     "Enter your name, review, and a star rating.",
     "Вкажіть ім’я, напишіть відгук і поставте оцінку.",
