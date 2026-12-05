@@ -4,7 +4,7 @@
 .product-recommendations {
   margin: 0 clamp(20px, 6vw, 108px) 48px;
   padding-top: 28px;
-  border-top: 1px solid #cecece;
+  border-top: 1px solid var(--color-control-border);
   font-family: $font-main;
 }
 
@@ -218,6 +218,7 @@
   transition: background-color 0.3s ease;
 
   img {
+    filter: invert(var(--icon-invert));
     width: 60%;
     height: auto;
   }
@@ -231,7 +232,7 @@
     background: $color-black;
 
     img {
-      filter: invert(1);
+      filter: invert(calc(1 - var(--icon-invert)));
     }
   }
 
@@ -254,12 +255,12 @@
   gap: clamp(24px, 4vw, 64px);
   margin: 32px clamp(20px, 6vw, 108px) 40px;
   padding-top: 28px;
-  border-top: 1px solid #cecece;
+  border-top: 1px solid var(--color-control-border);
   font-family: $font-main;
 
   h2 {
     margin: 0 0 8px;
-    color: #202223;
+    color: light-dark(#202223, var(--color-black));
     font-size: 18px;
     font-weight: 600;
     line-height: 1.3;
@@ -294,7 +295,7 @@
 .skeleton-cart-title,
 .skeleton-cart-products,
 .skeleton-cart-summary {
-  background: #e5e5e5;
+  background: light-dark(#e5e5e5, var(--color-gray));
 }
 
 .skeleton-cart-title {
@@ -406,7 +407,7 @@
   min-height: 146px;
   padding: 0 0 22px;
   margin-bottom: 20px;
-  border-bottom: 1px solid #d9d9d9;
+  border-bottom: 1px solid light-dark(#d9d9d9, var(--color-divider-dark));
   box-sizing: border-box;
 }
 
@@ -415,7 +416,7 @@
   height: 120px;
   overflow: hidden;
   border-radius: 0;
-  background: #e9e7e7;
+  background: light-dark(#e9e7e7, var(--color-background));
 }
 
 .product-cart-image {
@@ -631,7 +632,7 @@
   justify-content: space-between;
   margin-top: 22px;
   padding-top: 12px;
-  border-top: 1px solid #d9d9d9;
+  border-top: 1px solid light-dark(#d9d9d9, var(--color-divider-dark));
   font-size: $font-size-16;
 }
 

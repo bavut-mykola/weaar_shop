@@ -19,7 +19,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: clamp(20px, 2.2vw, 40px);
-  background: #f7f6f5;
+  background: light-dark(#f7f6f5, var(--color-background));
 
   &__intro {
     padding: clamp(32px, 5vw, 90px) clamp(20px, 3vw, 54px);
@@ -71,7 +71,7 @@
     span {
       display: table;
       padding: 0 0.16em 0.08em 0;
-      background: #f7f6f5;
+      background: light-dark(#f7f6f5, var(--color-background));
     }
 
     span + span {
@@ -91,7 +91,7 @@
     margin-top: 30px;
     padding-bottom: 5px;
     border-bottom: 1px solid currentColor;
-    color: #333;
+    color: light-dark(#333, var(--color-gray-text));
     text-decoration: none;
 
     &:hover {

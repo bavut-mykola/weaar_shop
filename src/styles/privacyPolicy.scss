@@ -7,7 +7,7 @@
 
   h1 {
     margin: 0 0 30px;
-    color: #333;
+    color: light-dark(#333, var(--color-gray-text));
     font-size: clamp(26px, 2.2vw, 40px);
     font-weight: 700;
     line-height: 1.2;

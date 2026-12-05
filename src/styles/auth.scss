@@ -9,13 +9,17 @@
   height: 100dvh;
   overflow: hidden;
   background: $color-white;
-  color: #000;
+  color: light-dark(#000, var(--color-black));
   font-family: $font-main;
 }
 
 .auth-brand-panel {
   position: relative;
-  background: #fff url("/auth_page_bg.png") center / cover no-repeat;
+  background: var(--color-surface) url("/auth_page_bg.png") center / cover no-repeat;
+
+  [data-theme="dark"] & {
+    background-image: url("/auth_dark_bg.png");
+  }
 
   &::after {
     content: "";
@@ -23,7 +27,7 @@
     inset: 0 -64px 0 auto;
     width: 64px;
     pointer-events: none;
-    background: linear-gradient(to right, #efefef 0%, #f8f8f8 40%, $color-white 100%);
+    background: linear-gradient(to right, light-dark(#efefef, var(--color-background)) 0%, light-dark(#f8f8f8, #262626) 40%, $color-white 100%);
   }
 }
 
@@ -76,17 +80,17 @@
   height: 48px;
   padding: 0 16px;
   box-sizing: border-box;
-  border: 1px solid #a4a4a4;
+  border: 1px solid light-dark(#a4a4a4, var(--color-gray-line));
   border-radius: 0;
   outline: none;
-  background: #fff;
-  color: #000;
+  background: var(--color-surface);
+  color: light-dark(#000, var(--color-black));
   font: inherit;
   font-size: 14px;
   transition: border-color 0.18s ease;
 
-  &::placeholder { color: #b0b0b0; opacity: 1; }
-  &:focus { border-color: #000; }
+  &::placeholder { color: light-dark(#b0b0b0, var(--color-gray-text)); opacity: 1; }
+  &:focus { border-color: light-dark(#000, var(--color-black)); }
 }
 
 #form-password { padding-right: 60px; }
@@ -94,7 +98,7 @@
 .form-error {
   margin: 8px 0 0;
   font-size: 14px;
-  color: #c62828;
+  color: light-dark(#c62828, var(--color-error-dark));
   &:empty { display: none; }
 }
 
@@ -116,7 +120,7 @@
   display: block;
   width: 22px;
   height: 22px;
-  filter: brightness(0);
+  filter: brightness(0) invert(var(--icon-invert));
 }
 
 .form-buttons-box {
@@ -131,7 +135,7 @@
   min-height: 46px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 1px solid #151515;
+  border: 1px solid light-dark(#151515, var(--color-black));
   border-radius: 0;
   font-family: inherit;
   cursor: pointer;
@@ -140,10 +144,10 @@
 }
 
 .account-btn {
-  background: #151515;
-  color: #fff;
+  background: light-dark(#151515, var(--color-black));
+  color: light-dark(#fff, var(--color-white));
   font-size: 18px;
-  &:hover:not(:disabled) { background: #fff; color: #151515; }
+  &:hover:not(:disabled) { background: var(--color-surface); color: light-dark(#151515, var(--color-black)); }
 }
 
 .google-btn {
@@ -155,10 +159,10 @@
     flex-shrink: 0;
     transform: translateY(-2px);
   }
-  background: #fff;
-  color: #000;
+  background: var(--color-surface);
+  color: light-dark(#000, var(--color-black));
   font-size: 16px;
-  &:hover:not(:disabled) { background: #151515; color: #fff; }
+  &:hover:not(:disabled) { background: light-dark(#151515, var(--color-black)); color: light-dark(#fff, var(--color-white)); }
 }
 
 .form-bottom-box { margin-top: 20px; }
@@ -169,7 +173,7 @@
   justify-content: center;
   gap: 16px;
   margin: 0;
-  color: #000;
+  color: light-dark(#000, var(--color-black));
   font-size: 13px;
   line-height: 24px;
 }
@@ -178,7 +182,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #000;
+  color: light-dark(#000, var(--color-black));
   font: inherit;
   font-size: 16px;
   white-space: nowrap;
@@ -191,22 +195,22 @@
   justify-content: center;
   gap: 16px;
   margin-top: 24px;
-  color: #a4a4a4;
+  color: light-dark(#a4a4a4, var(--color-gray-text));
   font-size: 16px;
   line-height: 32px;
   text-decoration: none;
-  img { width: 26px; height: 26px; filter: brightness(0); opacity: 0.36; }
+  img { width: 26px; height: 26px; filter: brightness(0) invert(var(--icon-invert)); opacity: 0.36; }
 }
 
 .auth-mode-toggle:hover, .back-to-home-box:hover {
-  color: #555;
+  color: light-dark(#555, var(--color-gray-text));
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 
 .main-form-box button:focus-visible,
 .back-to-home-box:focus-visible {
-  outline: 2px solid #151515;
+  outline: 2px solid light-dark(#151515, var(--color-black));
   outline-offset: 5px;
 }
 
@@ -234,7 +238,7 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background: rgba($color-black, 0.28);
+  background: rgba(#0a0a0a, 0.28);
   backdrop-filter: blur(7px);
 }
 
@@ -248,7 +252,7 @@
   border: $border-width solid $color-gray-line;
   border-radius: $radius-card;
   background: $color-white;
-  box-shadow: 0 18px 50px rgba($color-black, 0.2);
+  box-shadow: 0 18px 50px rgba(#0a0a0a, 0.2);
 }
 
 .google-error-menu h3 {

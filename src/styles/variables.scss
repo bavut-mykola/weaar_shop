@@ -2,21 +2,21 @@
 // Colors
 // =========================
 
-$color-white: #fcfcfc;
-$color-black: #0a0a0a;
-$color-background: #f0f0f0;
-$color-gray: #d9d9d9;
-$color-gray-button: #dedede;
-$color-gray-text: #6e6e6e;
-$color-gray-line: #9a9999;
+$color-white: var(--color-white);
+$color-black: var(--color-black);
+$color-background: var(--color-background);
+$color-gray: var(--color-gray);
+$color-gray-button: var(--color-gray-button);
+$color-gray-text: var(--color-gray-text);
+$color-gray-line: var(--color-gray-line);
 $auth-bg-color: #151515;
 
-$color-rating: #383434;
+$color-rating: light-dark(#383434, #e0e0e0);
 $color-top-product: #3d06bf;
 $color-featured: #fe0505;
 $color-review: #02ff6c;
-$color-discount: #ff0000;
-$color-discount-light: #332727;
+$color-discount: light-dark(#ff0000, var(--color-error-dark));
+$color-discount-light: light-dark(#332727, #d3a9a9);
 
 // =========================
 // Fonts

@@ -40,7 +40,7 @@
 }
 
 .active-order {
-  background: #f2f2f2;
+  background: light-dark(#f2f2f2, var(--color-background));
 }
 
 .admin-orders__table,
@@ -89,6 +89,7 @@
   }
 
   img {
+    filter: invert(var(--icon-invert));
     width: 18px;
     height: 18px;
   }
@@ -246,6 +247,7 @@
   }
 
   img {
+    filter: invert(var(--icon-invert));
     width: 72px;
     height: 72px;
     padding: 12px;
@@ -308,8 +310,8 @@ html:has(.admin-orders__details > .admin-orders__selected-order) {
   padding: clamp(20px, 1.9vw, 32px);
   border: 0;
   border-left: 1px solid $color-background;
-  background: #fff;
-  box-shadow: -4px 0 12px -6px rgba($color-black, 0.16);
+  background: var(--color-surface);
+  box-shadow: -4px 0 12px -6px rgba(#0a0a0a, 0.16);
 
   @media (max-width: 960px) {
     position: fixed;

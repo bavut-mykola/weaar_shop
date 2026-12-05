@@ -4,7 +4,7 @@
   max-width: 1800px;
   margin: 0 auto;
   padding: clamp(36px, 6vw, 96px) clamp(20px, 4vw, 72px) clamp(48px, 7vw, 112px);
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-divider);
   background: $color-white;
   color: $color-black;
   font-family: Arial, sans-serif;
@@ -38,13 +38,13 @@
       letter-spacing: -0.045em;
       text-transform: uppercase;
     }
-    p { border-left: 1px solid #999; padding-left: clamp(24px, 5vw, 80px); color: #484848; }
+    p { border-left: 1px solid light-dark(#999, var(--color-gray-line)); padding-left: clamp(24px, 5vw, 80px); color: light-dark(#484848, var(--color-gray-text)); }
   }
   &__categories {
     display: flex;
     gap: clamp(16px, 3vw, 48px);
     margin-top: clamp(40px, 6vw, 90px);
-    border-bottom: 1px solid #888;
+    border-bottom: 1px solid light-dark(#888, var(--color-gray-line));
     overflow-x: auto;
     button {
       flex-shrink: 0;
@@ -56,7 +56,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       &[aria-pressed="true"] { border-bottom-color: $color-black; font-weight: 700; }
-      &:hover { background: #f5f5f5; }
+      &:hover { background: light-dark(#f5f5f5, var(--color-background)); }
     }
   }
   &__chart { margin-top: clamp(40px, 5vw, 76px); }
@@ -87,19 +87,19 @@
     min-width: 540px;
     border-collapse: collapse;
     text-align: center;
-    th, td { padding: 14px 20px; border-bottom: 1px solid #aaa; }
+    th, td { padding: 14px 20px; border-bottom: 1px solid light-dark(#aaa, var(--color-gray-line)); }
     thead th { padding-bottom: 20px; font-size: 0.85em; letter-spacing: 0.18em; text-transform: uppercase; }
     tr > :first-child { text-align: left; }
     tbody th { letter-spacing: 0.08em; }
   }
-  &__note { margin-top: 18px !important; color: #777; font-size: 0.8em; }
+  &__note { margin-top: 18px !important; color: light-dark(#777, var(--color-gray-text)); font-size: 0.8em; }
   &__advice {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     gap: clamp(28px, 4vw, 64px);
     margin-top: clamp(48px, 7vw, 100px);
-    > div + div { border-left: 1px solid #999; padding-left: clamp(24px, 4vw, 64px); }
-    p { margin-top: 28px; color: #555; }
+    > div + div { border-left: 1px solid light-dark(#999, var(--color-gray-line)); padding-left: clamp(24px, 4vw, 64px); }
+    p { margin-top: 28px; color: light-dark(#555, var(--color-gray-text)); }
     dl { display: grid; gap: 24px; margin: 32px 0 0; }
     dl > div { display: grid; grid-template-columns: 140px 1fr; gap: 24px; }
     dt { font-size: 0.85em; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -112,7 +112,7 @@
   .size-guide {
     &__intro, &__advice { grid-template-columns: 1fr; gap: 28px; }
     &__intro p { padding-left: 20px; }
-    &__advice > div + div { border-left: 0; border-top: 1px solid #ccc; padding: 28px 0 0; }
+    &__advice > div + div { border-left: 0; border-top: 1px solid light-dark(#ccc, var(--color-gray-line)); padding: 28px 0 0; }
     &__advice dl > div { grid-template-columns: 90px 1fr; gap: 12px; }
     &__chart-header { align-items: flex-start; flex-direction: column; }
     &__units button { min-width: 58px; }

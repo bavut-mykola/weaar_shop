@@ -321,8 +321,6 @@ function SearchResult({ language }) {
                       left: 0,
                       right: 0,
                       height: "6px",
-                      background: "#e0e0e0",
-                      borderRadius: "3px",
                     }}
                   />
                   <input

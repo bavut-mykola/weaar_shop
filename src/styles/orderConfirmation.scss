@@ -74,7 +74,7 @@
   dt { color: $color-gray-text; }
   dd { margin: 0; text-align: right; }
 }
-.order-confirmation-discount { color: #b51b1b; }
+.order-confirmation-discount { color: light-dark(#b51b1b, var(--color-error-dark)); }
 .order-confirmation-total {
   display: grid;
   gap: 8px;

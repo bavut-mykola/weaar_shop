@@ -114,7 +114,7 @@
 .home-collection,
 .home-categories,
 .home-story {
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--color-divider);
 }
 .home-collection {
   padding: desktop(62) desktop(46) desktop(70);
@@ -133,7 +133,7 @@
   }
   &__card {
     flex: 0 0 calc((100% - 2 * var(--collection-gap)) / 3);
-    border: 1px solid #ededed;
+    border: 1px solid light-dark(#ededed, var(--color-divider-dark));
     min-width: 0;
     aspect-ratio: 540 / 710;
     background: $color-white;
@@ -206,7 +206,7 @@
   }
   &__card {
     position: relative;
-    border: 1px solid #ededed;
+    border: 1px solid light-dark(#ededed, var(--color-divider-dark));
     overflow: hidden;
     display: flex;
     grid-column: span 2;
@@ -216,6 +216,10 @@
     padding: desktop(24);
     background: $color-white;
     text-decoration: none;
+    &:has(.home-categories__image--contain) {
+      background: #fcfcfc;
+    }
+
     .home-button {
       position: relative;
       z-index: 1;
@@ -229,6 +233,19 @@
       background: $color-white;
       color: $color-black;
     }
+    [data-theme="dark"] & {
+      .home-button {
+        background: $color-background;
+        border-color: $color-gray-line;
+        color: $color-black;
+      }
+
+      &:hover .home-button,
+      &:focus-visible .home-button {
+        background: $color-gray-button;
+      }
+    }
+
     &:nth-child(n + 4) {
       grid-column: span 3;
     }
@@ -286,10 +303,10 @@
 
 .home-guide {
   padding: clamp(36px, 4vw, 72px) clamp(20px, 6vw, 108px);
-  border-top: 1px solid #eeeeee;
-  border-bottom: 1px solid #eeeeee;
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
   background: $color-white;
-  color: #858789;
+  color: light-dark(#858789, var(--color-gray-text));
   font-family: Arial, sans-serif;
   font-size: clamp(16px, 1.1vw, 20px);
   line-height: 1.65;
@@ -297,7 +314,7 @@
   h2,
   h3 {
     margin: 0 0 30px;
-    color: #333;
+    color: light-dark(#333, var(--color-gray-text));
     font-size: clamp(26px, 2.2vw, 40px);
     font-weight: 700;
     line-height: 1.2;
@@ -428,7 +445,7 @@
     width: desktop(36);
     height: desktop(36);
   }
-  .header-icon-button:hover {
+  .header-icon-button:not(.theme-toggle-button):hover {
     background: $color-white;
     color: $color-black;
   }

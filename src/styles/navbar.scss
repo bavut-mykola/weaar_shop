@@ -1,6 +1,7 @@
 @use "variables" as *;
 
 .head {
+  color: #000;
   position: fixed;
   z-index: 100;
   width: 100%;
@@ -110,6 +111,7 @@
   border: none;
   outline: none;
   background: #eeeeee;
+  color: #000;
 
   font-size: 14px;
   font-family: $font-main;
