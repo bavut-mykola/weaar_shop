@@ -1274,7 +1274,8 @@ const loginLimiter = rateLimit({
 
 // LOG IN
 app.post("/api/accounts/login", loginLimiter, async (req, res) => {
-  console.log("Login IP:", req.ip);
+  console.log("Proxy chain:", req.ips);
+  console.log("Forwarded:", req.headers["x-forwarded-for"]);
   try {
     const { email, password } = req.body;
 
