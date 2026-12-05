@@ -3,7 +3,7 @@ import "../styles/accountSettings.scss";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 
-import editIcon from "../assets/icons/edit.svg";
+import userIcon from "../assets/icons/user.svg";
 
 import { API_URL } from "../api";
 
@@ -27,18 +27,11 @@ function AccountSettings({
 
   const [isInvalidPhone, setIsInvalidPhone] = useState(false);
 
-  const [nameFocused, setNameFocused] = useState(false);
-  const [phoneFocused, setPhoneFocused] = useState(false);
-
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [image, setImage] = useState("");
 
   const phoneInputRef = useRef(null);
   const nameInputRef = useRef();
-  const imageInputRef = useRef(null);
-
-  const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
     if (isPhoneClicked) phoneInputRef.current?.focus();
@@ -47,17 +40,6 @@ function AccountSettings({
   useEffect(() => {
     if (isNameClicked) nameInputRef.current?.focus();
   }, [isNameClicked]);
-
-  function handleImageChange(e) {
-    const file = e.target.files[0];
-
-    if (!file) return;
-
-    const imageUrl = URL.createObjectURL(file);
-
-    setImage(imageUrl);
-    setImageFile(file);
-  }
 
   async function loadProfileData() {
     try {
@@ -75,7 +57,6 @@ function AccountSettings({
       setPhone(
         (result.phone ?? "").replace(/\D/g, "").replace(/^380/, "").slice(0, 9),
       );
-      setImage(result.profile_image ? `${API_URL}${result.profile_image}` : "");
     } catch (error) {
       console.error("Error loading profile:", error);
     }
@@ -88,15 +69,6 @@ function AccountSettings({
   const [isLoading, setIsLoading] = useState(false);
 
   async function changeProfileData() {
-    const profileData = new FormData();
-
-    profileData.append("name", name || "");
-    profileData.append("phone", phone ? `+380${phone}` : "");
-
-    if (imageFile) {
-      profileData.append("image", imageFile);
-    }
-
     if (phone && phone.length !== 9) {
       setIsInvalidPhone(true);
       return;
@@ -109,7 +81,8 @@ function AccountSettings({
 
       const res = await fetch(`${API_URL}/api/accounts/profile`, {
         method: "PATCH",
-        body: profileData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone: phone ? `+380${phone}` : "" }),
         credentials: "include",
       });
 
@@ -124,9 +97,6 @@ function AccountSettings({
         (result.phone ?? "").replace(/\D/g, "").replace(/^380/, "").slice(0, 9),
       );
 
-      setImage(result.profile_image ? `${API_URL}${result.profile_image}` : "");
-
-      setImageFile(null);
     } catch (error) {
       console.log(error);
     } finally {
@@ -162,27 +132,7 @@ function AccountSettings({
       <div className="account-settings-card">
         <div className="account-settings-header">
           <div className="account-settings-avatar">
-            {image && (
-              <img
-                src={image}
-                alt={text.accountSettings.profile}
-                className="account-settings-avatar-image"
-              />
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              ref={imageInputRef}
-              hidden
-              onChange={handleImageChange}
-            />
-
-            <span
-              className="account-settings-pencil"
-              onClick={() => imageInputRef.current?.click()}
-            >
-              <img src={editIcon} alt="" />
-            </span>
+            <img src={userIcon} alt="" />
           </div>
 
           <div className="account-settings-identity">

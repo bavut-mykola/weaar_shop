@@ -403,7 +403,6 @@ export const translations = {
     },
     accountSettings: {
       title: "Account settings",
-      profile: "Profile",
       yourName: "Your name",
       namePlaceholder: "your name",
       name: "Name",
@@ -705,7 +704,7 @@ export const translations = {
       supportLink: "Support page",
       informationItems: [
         "Account registration uses an email address and password. The application stores a password hash rather than the original password.",
-        "Your account profile can include a name, phone number and profile image if you choose to provide them.",
+        "Your account profile can include a name and phone number if you choose to provide them.",
         "When Google sign-in is configured and you choose to use it, the application receives account information including your Google identifier, email address and display name.",
         "Your cart contains selected products, sizes, colours and quantities, associated with a guest identifier or a signed-in account.",
         "Checkout uses recipient and contact details, a delivery destination, your chosen payment method and the items included in your order.",
@@ -1163,7 +1162,6 @@ export const translations = {
     },
     accountSettings: {
       title: "Налаштування облікового запису",
-      profile: "Профіль",
       yourName: "Ваше ім’я",
       namePlaceholder: "ваше ім’я",
       name: "Ім’я",
@@ -1465,7 +1463,7 @@ export const translations = {
       supportLink: "сторінка підтримки",
       informationItems: [
         "Для реєстрації потрібні електронна пошта й пароль. Застосунок зберігає хеш пароля, а не сам пароль.",
-        "За бажанням ви можете додати до профілю ім’я, номер телефону та зображення.",
+        "За бажанням ви можете додати до профілю ім’я та номер телефону.",
         "Якщо вхід через Google налаштовано й ви ним користуєтеся, застосунок отримує дані облікового запису, зокрема ідентифікатор Google, електронну пошту та ім’я для відображення.",
         "Кошик містить вибрані товари, розміри, кольори та кількості, прив’язані до гостьового ідентифікатора або облікового запису.",
         "Для оформлення замовлення використовуються дані отримувача, контактні дані, місце доставки, вибраний спосіб оплати та перелік товарів.",

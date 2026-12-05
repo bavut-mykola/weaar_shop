@@ -8,8 +8,6 @@ const argon2 = require("argon2");
 const session = require("express-session");
 const connectPgSimple = require("connect-pg-simple");
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
 const passport = require("passport");
 const { randomBytes } = require("crypto");
 const cluster = require("cluster");
@@ -115,36 +113,6 @@ function requireAuth(req, res, next) {
     });
   }
 }
-
-const uploadDir = path.join(__dirname, "uploads");
-
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname).toLowerCase()}`;
-    cb(null, uniqueName);
-  },
-});
-
-const upload = multer({
-  storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024,
-  },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only image files are allowed"));
-    }
-  },
-});
 
 const productUpload = multer({
   storage: multer.memoryStorage(),
@@ -359,8 +327,6 @@ async function removeExpiredCartItems() {
 setInterval(() => {
   removeExpiredCartItems();
 }, 60000);
-
-app.use("/uploads", express.static(uploadDir));
 
 app.get("/api/products", async (req, res) => {
   const {
@@ -1403,7 +1369,7 @@ app.get("/api/accounts/profile", async (req, res) => {
     const result = await db.query(
       `
             SELECT
-              name, phone, profile_image
+              name, phone
             FROM accounts
               WHERE id = $1
       `,
@@ -1426,41 +1392,29 @@ app.get("/api/accounts/profile", async (req, res) => {
   }
 });
 
-app.patch("/api/accounts/profile", upload.single("image"), async (req, res) => {
+app.patch("/api/accounts/profile", requireAuth, async (req, res) => {
   const accountId = req.session.accountId;
-  const { name, phone, profile_image } = req.body;
-
-  if (!accountId) {
-    return res.status(401).json({
-      message: "Not authenticated",
-    });
-  }
+  const { name, phone } = req.body;
 
   try {
-    const profileImage = req.file
-      ? `/uploads/${req.file.filename}`
-      : profile_image;
-
     const result = await db.query(
       `
         UPDATE accounts
-        SET 
-          name = $2,
-          phone = $3,
-          profile_image = COALESCE($4, profile_image)
+        SET name = $2,
+            phone = $3
         WHERE id = $1
-        RETURNING name, phone, profile_image
+        RETURNING name, phone
       `,
-      [accountId, name, phone, profileImage],
+      [accountId, name, phone],
     );
 
-    if (result.rows.length <= 0) {
+    if (result.rows.length === 0) {
       return res.status(404).json({
-        message: "no account found",
+        message: "No account found",
       });
-    } else {
-      return res.json(result.rows[0]);
     }
+
+    return res.status(200).json(result.rows[0]);
   } catch (error) {
     console.error("Error updating profile:", error);
 
@@ -2191,7 +2145,7 @@ app.get("/api/products/:id/reviews", async (req, res) => {
   try {
     const reviewsResult = await sessionPool.query(
       `
-        SELECT * FROM product_reviews
+        SELECT id, author_name, rating, review_text, created_at FROM product_reviews
         WHERE product_id = $1
         ORDER BY ${orderBy}
         LIMIT $2 OFFSET $3
@@ -2505,7 +2459,7 @@ app.post("/api/admin/products", productUpload.any(), async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin' 
     `,
@@ -2804,7 +2758,7 @@ app.get("/api/admin/inventory", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin' 
     `,
@@ -2892,7 +2846,7 @@ app.patch("/api/admin/inventory/:productId", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin' 
     `,
@@ -2998,7 +2952,7 @@ app.get("/api/admin/orders", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin' 
     `,
@@ -3115,7 +3069,7 @@ app.get("/api/admin/customers", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin' 
     `,
@@ -3181,9 +3135,25 @@ app.get("/api/admin/customers", async (req, res) => {
 
 app.get("/api/admin/customer_orders", async (req, res) => {
   const { accountId } = req.query;
-
   if (!accountId) return res.status(400).json({ message: "no user found" });
+
+  const userId = req.session?.accountId;
+  if (!userId) return res.status(401).json({ message: "no user found" });
+
   try {
+    const adminResult = await sessionPool.query(
+      `
+          SELECT id FROM accounts
+          WHERE id = $1
+          AND role = 'admin'
+      `,
+      [userId],
+    );
+
+    if (adminResult.rows.length === 0) {
+      return res.status(403).json({ message: "not allowed to view orders" });
+    }
+
     const ordersResult = await sessionPool.query(
       `
           SELECT o.id, o.total_price, o.created_at
@@ -3214,7 +3184,7 @@ app.delete("/api/admin/customers", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin'
     `,
@@ -3280,7 +3250,7 @@ app.get("/api/admin/reviews", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-        SELECT * FROM accounts
+        SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin' 
     `,
@@ -3365,7 +3335,7 @@ app.delete("/api/admin/reviews", async (req, res) => {
   try {
     const adminResult = await sessionPool.query(
       `
-          SELECT * FROM accounts
+          SELECT id FROM accounts
           WHERE id = $1
           AND role = 'admin'
       `,
