@@ -45,8 +45,18 @@ function Navbar({
   const [isScrolling, setIsScrolling] = useState(false);
 
   useEffect(() => {
-    setIsMobile(window.innerWidth < 420);
-  }, [window.innerWidth]);
+    const mobileNavbar = window.matchMedia("(max-width: 760px)");
+
+    function updateMobileNavbar() {
+      setIsMobile(mobileNavbar.matches);
+      if (!mobileNavbar.matches) setIsScrolling(false);
+    }
+
+    updateMobileNavbar();
+    mobileNavbar.addEventListener("change", updateMobileNavbar);
+
+    return () => mobileNavbar.removeEventListener("change", updateMobileNavbar);
+  }, []);
 
   useEffect(() => {
     if (!isMobile) return;
@@ -77,6 +87,7 @@ function Navbar({
 
     return () => {
       window.removeEventListener("scroll", doScroll);
+      clearTimeout(scrollTimer);
     };
   }, [isMobile]);
 

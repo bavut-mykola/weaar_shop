@@ -283,7 +283,13 @@ function App() {
           />
           <Route
             path="/search"
-            element={<SearchResult language={language} />}
+            element={
+              <SearchResult
+                language={language}
+                setIsFilterOpen={setIsFilterOpen}
+                isFilterOpen={isFilterOpen}
+              />
+            }
           />
           <Route
             path="/catalog/product/:id"

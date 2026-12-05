@@ -25,12 +25,23 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
   const [isFailedToLoad, setIsFailedToLoad] = useState(false);
 
   useEffect(() => {
-    if (isFilterOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+    if (!isFilterOpen) return;
+
+    const drawerViewport = window.matchMedia("(max-width: 920px)");
+    const previousOverflow = document.body.style.overflow;
+
+    function closeDrawerOnDesktop(event) {
+      if (!event.matches) setIsFilterOpen(false);
     }
-  }, [isFilterOpen]);
+
+    document.body.style.overflow = "hidden";
+    drawerViewport.addEventListener("change", closeDrawerOnDesktop);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      drawerViewport.removeEventListener("change", closeDrawerOnDesktop);
+    };
+  }, [isFilterOpen, setIsFilterOpen]);
 
   const [isTryingAgain, setIsTryingAgain] = useState(false);
 
@@ -66,8 +77,11 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
   const [isMobile, setIsMobile] = useState(
     window.matchMedia("(width <= 768px)").matches,
   );
+  const [hasTwoColumns, setHasTwoColumns] = useState(
+    () => window.matchMedia("(max-width: 520px)").matches,
+  );
 
-  const productsPerPage = isMobile ? 10 : 9;
+  const productsPerPage = hasTwoColumns ? 10 : 9;
   const visiblePageCount = isMobile ? 3 : 5;
 
   const totalPages = pagination.totalPages || 0;
@@ -136,17 +150,21 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(width <= 768px)");
+    const twoColumnQuery = window.matchMedia("(max-width: 520px)");
 
     function handleResize() {
       setIsMobile(mediaQuery.matches);
+      setHasTwoColumns(twoColumnQuery.matches);
     }
 
     handleResize();
 
     mediaQuery.addEventListener("change", handleResize);
+    twoColumnQuery.addEventListener("change", handleResize);
 
     return () => {
       mediaQuery.removeEventListener("change", handleResize);
+      twoColumnQuery.removeEventListener("change", handleResize);
     };
   }, []);
 
@@ -576,7 +594,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                     className="catalog-filter__apply"
                     type="button"
                     onClick={() => {
-                      if (isMobile) {
+                      if (isFilterOpen) {
                         setIsFilterOpen(false);
                       }
                       setPage(1);

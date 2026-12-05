@@ -386,9 +386,14 @@
   color: $color-gray-text;
 }
 
+@media (max-width: 1300px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 1050px) {
   .checkout-layout {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -430,10 +435,6 @@
 
   .checkout-header {
     margin-bottom: 28px;
-  }
-
-  .checkout-layout {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .checkout-summary-product {

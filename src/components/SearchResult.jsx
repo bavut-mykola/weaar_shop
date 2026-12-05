@@ -19,11 +19,14 @@ const sizeMap = {
 const categories = ["Pants", "Hoodies", "Jeans", "T-Shirts", "Outerwear"];
 const styles = ["Casual", "Formal", "Gym", "Party"];
 const maxLimit = 6000;
-const itemsPerPage = 9;
+const twoColumnViewport = "(max-width: 520px)";
 
-function SearchResult({ language }) {
+function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
   const text = translations[language];
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [hasTwoColumns, setHasTwoColumns] = useState(
+    () => window.matchMedia(twoColumnViewport).matches,
+  );
+  const itemsPerPage = hasTwoColumns ? 10 : 9;
   const [isLoading, setIsLoading] = useState(true);
   const [selectedSort, setSelectedSort] = useState("More Popular");
   const [isSortOpened, setIsSortOpened] = useState(false);
@@ -144,6 +147,35 @@ function SearchResult({ language }) {
   useEffect(() => {
     if (page > totalPages) setPage(1);
   }, [page, totalPages]);
+
+  useEffect(() => {
+    const viewport = window.matchMedia(twoColumnViewport);
+    const updateColumns = () => setHasTwoColumns(viewport.matches);
+
+    updateColumns();
+    viewport.addEventListener("change", updateColumns);
+    return () => viewport.removeEventListener("change", updateColumns);
+  }, []);
+
+  useEffect(() => {
+    if (!isFilterOpen) return;
+
+    const drawerViewport = window.matchMedia("(max-width: 920px)");
+    const previousOverflow = document.body.style.overflow;
+
+    function closeDrawerOnDesktop(event) {
+      if (!event.matches) setIsFilterOpen(false);
+    }
+
+    document.body.style.overflow = "hidden";
+    drawerViewport.addEventListener("change", closeDrawerOnDesktop);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      drawerViewport.removeEventListener("change", closeDrawerOnDesktop);
+      setIsFilterOpen(false);
+    };
+  }, [isFilterOpen, setIsFilterOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -282,7 +314,7 @@ function SearchResult({ language }) {
               aria-label={text.search.filterRegion}
             >
               <div className="catalog-filter__mobile-header">
-                <h2 className="catalog-filter__title">
+                <h2 className="catalog-filter__title-mobile">
                   {text.catalog.filters}
                 </h2>
                 <button

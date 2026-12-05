@@ -210,7 +210,7 @@
   outline-offset: 5px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 880px) {
   .main-form-box { grid-template-columns: 1fr; }
   .auth-brand-panel { display: none; }
   .auth-form-panel { padding: 24px; }
