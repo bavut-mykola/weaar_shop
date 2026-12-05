@@ -149,7 +149,7 @@ function Home({ language }) {
 
       <section className="home-editorial" aria-labelledby="editorial-title">
         <header className="home-editorial__header">
-          <span>W.EAR EDIT — 001</span>
+          <span>{text.home.editorial.issue}</span>
           <span>{text.home.editorial.essentials}</span>
         </header>
         <div className="home-editorial__spread">

@@ -150,6 +150,7 @@ export const translations = {
       viewAll: "View All",
       shopByCategory: "SHOP BY CATEGORY",
       editorial: {
+        issue: "W.EAR EDIT — 001",
         title: "SIMPLICITY IN EVERY DETAIL.",
         description: "Familiar shapes. Neutral tones. Everyday pieces that work together.",
         outerwear: "Outerwear",
@@ -920,6 +921,7 @@ export const translations = {
       shopByCategory: "КУПУЙТЕ ЗА КАТЕГОРІЯМИ",
       storyTitle: "НАША ІСТОРІЯ",
       editorial: {
+        issue: "ДОБІРКА W.EAR — 001",
         title: "ПРОСТОТА В КОЖНІЙ ДЕТАЛІ.",
         description: "Знайомі силуети. Нейтральні відтінки. Повсякденні речі, які легко поєднувати.",
         outerwear: "Верхній одяг",
@@ -1588,6 +1590,14 @@ const errorTranslations = new Map([
   ],
   ["Invalid email or password", "Неправильна електронна пошта або пароль."],
   ["Login failed", "Не вдалося увійти."],
+  [
+    "Authentication temporarily unavailable",
+    "Вхід і реєстрація тимчасово недоступні.",
+  ],
+  [
+    "Use the Wear Shop website to authenticate",
+    "Щоб увійти, скористайтеся сайтом Wear Shop.",
+  ],
   ["Invalid request origin", "Недійсне джерело запиту."],
   [
     "Google sign-in is not configured yet.",
