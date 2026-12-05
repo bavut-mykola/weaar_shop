@@ -36,6 +36,9 @@ export default function AdminProducts() {
   const [subCategory, setSubCategory] = useState<string>("");
   const [shortDescription, setShortDescription] = useState<string>("");
   const [fullDescription, setFullDescription] = useState<string>("");
+  const [ukrainianName, setUkrainianName] = useState<string>("");
+  const [englishKeywords, setEnglishKeywords] = useState<string>("");
+  const [ukrainianKeywords, setUkrainianKeywords] = useState<string>("");
   const [material, setMaterial] = useState<string>("");
   const [fit, setFit] = useState<string>("");
   const [gender, setGender] = useState<string>("");
@@ -206,6 +209,9 @@ export default function AdminProducts() {
     subCategory,
     shortDescription,
     fullDescription,
+    ukrainianName,
+    englishKeywords,
+    ukrainianKeywords,
     material,
     fit,
     gender,
@@ -243,6 +249,9 @@ export default function AdminProducts() {
     formData.append("subCategory", subCategory);
     formData.append("shortDescription", shortDescription);
     formData.append("description", fullDescription);
+    formData.append("ukrainianName", ukrainianName);
+    formData.append("englishKeywords", englishKeywords);
+    formData.append("ukrainianKeywords", ukrainianKeywords);
     formData.append("colors", JSON.stringify(colors));
 
     formData.append("material", material);
@@ -287,14 +296,14 @@ export default function AdminProducts() {
     <div className="admin-products">
       <aside className="admin-sidebar" aria-label="Admin panel">
         <header className="admin-brand">
-          <h1>
+          <div className="admin-brand-name">
             <Link to="/">WEAR</Link>
-          </h1>
+          </div>
           <p>Admin Panel</p>
         </header>
 
         <section>
-          <h2 className="admin-section-label">Page</h2>
+          <p className="admin-section-label">Page</p>
           <ul className="admin-menu">
             <li aria-current="page">
               <img src="" alt="" />
@@ -304,7 +313,7 @@ export default function AdminProducts() {
         </section>
 
         <section>
-          <h2 className="admin-section-label">Functionality</h2>
+          <p className="admin-section-label">Functionality</p>
           <ul className="admin-menu">
             <li>
               <Link
@@ -395,9 +404,9 @@ export default function AdminProducts() {
         </section>
       </aside>
 
-      <main className="admin-products-content">
+      <section className="admin-products-content" aria-labelledby="admin-products-title">
         <header className="admin-products-heading">
-          <h1>Add product</h1>
+          <h1 id="admin-products-title">Add product</h1>
           <p>Create a new product in the store</p>
         </header>
 
@@ -524,6 +533,33 @@ export default function AdminProducts() {
                   }}
                 />
               </label>
+              <label>
+                Ukrainian product name *
+                <input
+                  type="text"
+                  name="ukrainianName"
+                  value={ukrainianName}
+                  onChange={(e) => setUkrainianName(e.target.value)}
+                />
+              </label>
+              <label>
+                English search keywords *
+                <input
+                  type="text"
+                  name="englishKeywords"
+                  value={englishKeywords}
+                  onChange={(e) => setEnglishKeywords(e.target.value)}
+                />
+              </label>
+              <label>
+                Ukrainian search keywords *
+                <input
+                  type="text"
+                  name="ukrainianKeywords"
+                  value={ukrainianKeywords}
+                  onChange={(e) => setUkrainianKeywords(e.target.value)}
+                />
+              </label>
             </div>
           </section>
 
@@ -574,7 +610,7 @@ export default function AdminProducts() {
               className="admin-products-colors"
               aria-labelledby="product-colors-heading"
             >
-              <h3 id="product-colors-heading">Colors</h3>
+              <h2 className="admin-products-detail-heading" id="product-colors-heading">Colors</h2>
               <div className="admin-products-color">
                 <label>
                   Color name
@@ -609,11 +645,11 @@ export default function AdminProducts() {
             </section>
 
             <section aria-labelledby="product-sizes-heading">
-              <h3 id="product-sizes-heading">Sizes</h3>
+              <h2 className="admin-products-detail-heading" id="product-sizes-heading">Sizes</h2>
             </section>
 
             <section aria-labelledby="product-inventory-heading">
-              <h3 id="product-inventory-heading">Inventory (quantity)</h3>
+              <h2 className="admin-products-detail-heading" id="product-inventory-heading">Inventory (quantity)</h2>
               <table
                 className="admin-products-inventory"
                 aria-labelledby="product-inventory-heading"
@@ -776,7 +812,7 @@ export default function AdminProducts() {
             Save product
           </button>
         </footer>
-      </main>
+      </section>
     </div>
   );
 }

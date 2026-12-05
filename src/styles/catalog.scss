@@ -25,7 +25,7 @@
   width: min(100%, 360px);
   margin-left: 6px;
 
-  h2 {
+  h1 {
     margin: 0 0 25px;
     font-family: $font-logo;
     font-size: 24px;
@@ -83,6 +83,7 @@
 
 .failed-back-btn {
   padding: 0;
+  text-decoration: none;
   color: $color-black;
   background: transparent;
 
@@ -392,10 +393,15 @@
   align-items: flex-start;
   gap: 2px;
 
-  p {
+  button {
     display: flex;
     gap: 5px;
     margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
     font-size: 14px;
     line-height: 1.5;
     cursor: pointer;
@@ -739,7 +745,8 @@ input[type="range"] {
   border-top: 1px solid #cecece;
   font-size: 14px;
 
-  button {
+  button,
+  .catalog-pagination__ellipsis {
     border: 1px solid $color-black;
     box-sizing: border-box;
     color: $color-black;
@@ -747,6 +754,9 @@ input[type="range"] {
     font-family: $font-main;
     font-size: inherit;
     line-height: 1;
+  }
+
+  button {
     cursor: pointer;
     transition:
       background-color 150ms ease,
@@ -755,12 +765,6 @@ input[type="range"] {
     &:hover {
       background: $color-black;
       color: $color-white;
-    }
-
-    &.catalog-pagination__ellipsis:hover {
-      background: $color-white;
-      color: $color-black;
-      cursor: default;
     }
 
     &:focus-visible {
@@ -796,7 +800,8 @@ input[type="range"] {
     list-style: none;
   }
 
-  button {
+  button,
+  .catalog-pagination__ellipsis {
     display: grid;
     min-width: 34px;
     height: 34px;
@@ -1275,7 +1280,8 @@ input[type="range"] {
       margin-left: 6px;
     }
 
-    button {
+    button,
+    .catalog-pagination__ellipsis {
       min-width: 24px;
       height: 24px;
       padding: 0 3px;

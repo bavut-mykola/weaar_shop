@@ -2539,6 +2539,9 @@ app.post(
         features,
         tags,
         styles,
+        ukrainianName,
+        englishKeywords,
+        ukrainianKeywords,
       } = req.body;
 
       const colors = JSON.parse(req.body.colors);
@@ -2559,6 +2562,9 @@ app.post(
         features,
         tags,
         styles,
+        ukrainianName,
+        englishKeywords,
+        ukrainianKeywords,
       ];
 
       if (requiredInputs.some((input) => input.trim() === "")) {
@@ -2802,6 +2808,30 @@ app.post(
             VALUES ($1, $2)
         `,
           [productResult.rows[0].id, styleId],
+        );
+
+        const formattedEnKeys = englishKeywords.split(",").map((s) => s.trim());
+
+        const formattedUaKeys = ukrainianKeywords
+          .split(",")
+          .map((s) => s.trim());
+
+        await client.query(
+          `
+              INSERT INTO product_translations
+              (product_id, language, name, search_keywords)
+              VALUES ($1, $2, $3, $4)
+          `,
+          [productResult.rows[0].id, "en", name, formattedEnKeys],
+        );
+
+        await client.query(
+          `
+              INSERT INTO product_translations
+              (product_id, language, name, search_keywords)
+              VALUES ($1, $2, $3, $4)
+          `,
+          [productResult.rows[0].id, "uk", ukrainianName, formattedUaKeys],
         );
       }
 

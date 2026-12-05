@@ -16,7 +16,7 @@
 .spotlight-header {
   padding: clamp(32px, 3vw, 56px) 8.6% clamp(32px, 3vw, 54px);
 
-  h2 {
+  h1 {
     margin: 0;
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-weight: 300;
@@ -128,15 +128,17 @@
       }
     }
 
-    p {
+    h2 {
       margin: 0;
       font-size: clamp(21px, 1.75vw, 32px);
+      font-weight: inherit;
       line-height: 1.2;
+    }
 
-      & + p {
-        margin-top: clamp(8px, 0.9vw, 16px);
-        font-size: clamp(16px, 1.2vw, 22px);
-      }
+    p {
+      margin: clamp(8px, 0.9vw, 16px) 0 0;
+      font-size: clamp(16px, 1.2vw, 22px);
+      line-height: 1.2;
     }
   }
 

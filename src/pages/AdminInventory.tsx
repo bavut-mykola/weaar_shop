@@ -180,19 +180,19 @@ function AdminInventory() {
     <div className="admin-page admin-inventory">
       <aside className="admin-sidebar" aria-label="Admin panel">
         <header className="admin-brand">
-          <h1>
+          <div className="admin-brand-name">
             <Link to="/">WEAR</Link>
-          </h1>
+          </div>
           <p>Admin Panel</p>
         </header>
         <section>
-          <h2 className="admin-section-label">Page</h2>
+          <p className="admin-section-label">Page</p>
           <ul className="admin-menu">
             <li aria-current="page">Inventory</li>
           </ul>
         </section>
         <section>
-          <h2 className="admin-section-label">Functionality</h2>
+          <p className="admin-section-label">Functionality</p>
           <ul className="admin-menu">
             <li>
               <Link to="/adminDashboard">Dashboard</Link>

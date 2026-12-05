@@ -43,7 +43,7 @@ function Spotlight({ language }: { language: "en" | "uk" }) {
   return (
     <section className="spotlight-main">
       <header className="spotlight-header">
-        <h2>{text.title}</h2>
+        <h1>{text.title}</h1>
         <p>{text.description}</p>
       </header>
 
@@ -58,7 +58,7 @@ function Spotlight({ language }: { language: "en" | "uk" }) {
             </div>
             <div className="product-info-main">
               <div className="info-box-top">
-                <p>{translateProductText(p.name, language)}</p>
+                <h2>{translateProductText(p.name, language)}</h2>
                 <p>${p.price}</p>
               </div>
               <div className="info-box-bottom">

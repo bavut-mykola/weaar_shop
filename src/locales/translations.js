@@ -230,6 +230,8 @@ export const translations = {
       sortBy: "Sort by:",
       sortLabel: "Sort by",
       price: "Price",
+      minimumPrice: "Minimum price",
+      maximumPrice: "Maximum price",
       size: "Size",
       dressStyle: "Dress Style",
       applyFilter: "Apply filter",
@@ -290,6 +292,7 @@ export const translations = {
     },
     cart: {
       title: "Your cart",
+      removeProduct: (name) => `Remove ${name} from cart`,
       size: "Size:",
       color: "Color:",
       noMoreStock: "No more in stock",
@@ -311,7 +314,11 @@ export const translations = {
       helpText:
         "Have a question about a product or your order? Use the contact information in the footer to get in touch. Include the product name or, if you’ve already placed an order, your order reference to help us understand your question.",
     },
+    adminOrders: {
+      openDetails: (number) => `Open order #${number} details`,
+    },
     checkout: {
+      closeDemoWarning: "Close demo checkout notice",
       demoWarning:
         "W.EAR is a demonstration website created for educational purposes. No real payments are processed. Please use fictional payment details and do not enter your actual card information.",
       demoTitle: "Demo Checkout",
@@ -1000,6 +1007,8 @@ export const translations = {
       sortBy: "Сортувати за:",
       sortLabel: "Сортування",
       price: "Ціна",
+      minimumPrice: "Мінімальна ціна",
+      maximumPrice: "Максимальна ціна",
       size: "Розмір",
       dressStyle: "Стиль одягу",
       applyFilter: "Застосувати фільтр",
@@ -1060,6 +1069,7 @@ export const translations = {
     },
     cart: {
       title: "Ваш кошик",
+      removeProduct: (name) => `Видалити з кошика: ${name}`,
       size: "Розмір:",
       color: "Колір:",
       noMoreStock: "Більше немає в наявності",
@@ -1081,7 +1091,11 @@ export const translations = {
       helpText:
         "Маєте запитання про товар або замовлення? Скористайтеся контактами внизу сторінки. Вкажіть назву товару або номер уже оформленого замовлення, щоб ми могли краще зрозуміти ваше запитання.",
     },
+    adminOrders: {
+      openDetails: (number) => `Відкрити деталі замовлення #${number}`,
+    },
     checkout: {
+      closeDemoWarning: "Закрити попередження про демонстраційне оформлення",
       demoWarning:
         "W.EAR — демонстраційний сайт, створений для навчання. Справжні платежі не проводяться. Використовуйте вигадані платіжні дані й не вводьте дані своєї картки.",
       demoTitle: "Демонстраційне оформлення замовлення",

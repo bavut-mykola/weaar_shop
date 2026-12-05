@@ -83,7 +83,14 @@
   }
 
   &__sort-option {
+    display: block;
+    width: 100%;
     padding: 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
     line-height: 1.4;
     cursor: pointer;
 

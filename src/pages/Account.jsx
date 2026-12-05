@@ -56,6 +56,7 @@ function Account({
 
   return (
     <section className="account-page">
+      <h1 className="visually-hidden">{text.navbar.account}</h1>
       <div className="account-card">
         <div className="account-profile">
           <img src={userIcon} alt="" className="account-profile-icon" />

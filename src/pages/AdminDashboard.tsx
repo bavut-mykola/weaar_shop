@@ -122,14 +122,14 @@ export default function AdminDashboard() {
           <div className="admin-page">
             <aside className="admin-sidebar" aria-label="Admin panel">
               <header className="admin-brand">
-                <h1>
+                <div className="admin-brand-name">
                   <Link to="/">WEAR</Link>
-                </h1>
+                </div>
                 <p>Admin Panel</p>
               </header>
 
               <section>
-                <h2 className="admin-section-label">Page</h2>
+                <p className="admin-section-label">Page</p>
                 <ul className="admin-menu">
                   <li aria-current="page">
                     <img src="" alt="" />
@@ -139,7 +139,7 @@ export default function AdminDashboard() {
               </section>
 
               <section>
-                <h2 className="admin-section-label">Functionality</h2>
+                <p className="admin-section-label">Functionality</p>
                 <ul className="admin-menu">
                   <li>
                     <Link
@@ -230,12 +230,12 @@ export default function AdminDashboard() {
               </section>
             </aside>
 
-            <main
+            <section
               className="admin-dashboard"
               aria-labelledby="admin-dashboard-title"
             >
               <header className="admin-dashboard-header">
-                <h2 id="admin-dashboard-title">Dashboard</h2>
+                <h1 id="admin-dashboard-title">Dashboard</h1>
                 <p>General store statistics</p>
               </header>
 
@@ -245,7 +245,7 @@ export default function AdminDashboard() {
                     <img src="" alt="" />
                   </span>
                   <div>
-                    <h3>Total Orders</h3>
+                    <h2>Total Orders</h2>
                     <p className="admin-summary-total">{orders}</p>
                   </div>
                 </section>
@@ -254,7 +254,7 @@ export default function AdminDashboard() {
                     <img src="" alt="" />
                   </span>
                   <div>
-                    <h3>Customers</h3>
+                    <h2>Customers</h2>
                     <p className="admin-summary-total">{accounts}</p>
                   </div>
                 </section>
@@ -263,7 +263,7 @@ export default function AdminDashboard() {
                     <img src="" alt="" />
                   </span>
                   <div>
-                    <h3>Products</h3>
+                    <h2>Products</h2>
                     <p className="admin-summary-total">{products}</p>
                   </div>
                 </section>
@@ -272,7 +272,7 @@ export default function AdminDashboard() {
                     <img src="" alt="" />
                   </span>
                   <div>
-                    <h3>Reviews</h3>
+                    <h2>Reviews</h2>
                     <p className="admin-summary-total">{reviews}</p>
                   </div>
                 </section>
@@ -283,7 +283,7 @@ export default function AdminDashboard() {
                   className="admin-dashboard-panel admin-sales"
                   aria-labelledby="admin-sales-title"
                 >
-                  <h3 id="admin-sales-title">Sales Overview</h3>
+                  <h2 id="admin-sales-title">Sales Overview</h2>
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={sales}>
                       <CartesianGrid vertical={false} stroke="#E5E5E5" />
@@ -315,7 +315,7 @@ export default function AdminDashboard() {
                   className="admin-dashboard-panel admin-quick-actions"
                   aria-labelledby="admin-quick-actions-title"
                 >
-                  <h3 id="admin-quick-actions-title">Quick Actions</h3>
+                  <h2 id="admin-quick-actions-title">Quick Actions</h2>
                   <Link to="/adminProducts">
                     <img src="" alt="" />
                     Add New Product
@@ -340,7 +340,7 @@ export default function AdminDashboard() {
                   className="admin-dashboard-panel"
                   aria-labelledby="admin-recent-orders-title"
                 >
-                  <h3 id="admin-recent-orders-title">Recent Orders</h3>
+                  <h2 id="admin-recent-orders-title">Recent Orders</h2>
                   <table aria-labelledby="admin-recent-orders-title">
                     <thead>
                       <tr>
@@ -378,7 +378,7 @@ export default function AdminDashboard() {
                   className="admin-dashboard-panel"
                   aria-labelledby="admin-low-stock-title"
                 >
-                  <h3 id="admin-low-stock-title">Low Stock</h3>
+                  <h2 id="admin-low-stock-title">Low Stock</h2>
                   <table aria-labelledby="admin-low-stock-title">
                     <thead>
                       <tr>
@@ -401,7 +401,7 @@ export default function AdminDashboard() {
                   </table>
                 </section>
               </div>
-            </main>
+            </section>
           </div>
         </>
       )}

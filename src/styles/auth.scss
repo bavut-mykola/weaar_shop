@@ -47,7 +47,7 @@
   margin-bottom: 22px;
 }
 
-.form-logo h2 {
+.form-logo h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 400;
@@ -218,7 +218,7 @@
 
 @media (max-width: 420px) {
   .auth-form-panel { padding: 24px; }
-  .form-logo h2 { font-size: 24px; }
+  .form-logo h1 { font-size: 24px; }
   .form-bottom-text { gap: 18px; font-size: 14px; }
   .auth-mode-toggle { font-size: 16px; }
   .form-input { font-size: 14px; }

@@ -137,7 +137,7 @@ function Home({ language }) {
               <img
                 className={`home-categories__image${key === "hoodies" || key === "outerwear" ? " home-categories__image--contain" : ""}`}
                 src={src}
-                alt={text.categories[key]}
+                alt=""
               />
               <span className="home-button">
                 {translateDisplay(label, language)}

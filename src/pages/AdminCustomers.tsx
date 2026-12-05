@@ -166,19 +166,19 @@ function AdminCustomers() {
     <div className="admin-page admin-orders admin-customers">
       <aside className="admin-sidebar" aria-label="Admin panel">
         <header className="admin-brand">
-          <h1>
+          <div className="admin-brand-name">
             <Link to="/">WEAR</Link>
-          </h1>
+          </div>
           <p>Admin Panel</p>
         </header>
         <section>
-          <h2 className="admin-section-label">Page</h2>
+          <p className="admin-section-label">Page</p>
           <ul className="admin-menu">
             <li aria-current="page">Customers</li>
           </ul>
         </section>
         <section>
-          <h2 className="admin-section-label">Functionality</h2>
+          <p className="admin-section-label">Functionality</p>
           <ul className="admin-menu">
             {adminLinks.map(([label, path]) => (
               <li key={path}>
@@ -191,7 +191,7 @@ function AdminCustomers() {
 
       <section className="admin-dashboard" aria-labelledby="customers-heading">
         <header className="admin-dashboard-header">
-          <h2 id="customers-heading">Customers</h2>
+          <h1 id="customers-heading">Customers</h1>
           <p>Manage store customers</p>
         </header>
 
@@ -311,13 +311,13 @@ function AdminCustomers() {
             id="customer-details"
             aria-labelledby="customer-details-heading"
           >
-            <h3 id="customer-details-heading">Customer Details</h3>
+            <h2 id="customer-details-heading">Customer Details</h2>
             {selectedCustomer ? (
               <section
                 className="admin-customers__selected"
                 aria-label="Selected customer"
               >
-                <h4>{selectedCustomer.email}</h4>
+                <h3>{selectedCustomer.email}</h3>
                 <p>ID: #{String(selectedCustomer.id).padStart(4, "0")}</p>
                 <dl>
                   <dt>Role:</dt>
@@ -336,7 +336,7 @@ function AdminCustomers() {
 
                 {userOrders.length > 0 && (
                   <section className="admin-customers__recent-orders">
-                    <h5>Recent Orders</h5>
+                    <h4>Recent Orders</h4>
                     <ul>
                       {userOrders.map((order) => (
                         <li key={order.id}>
@@ -379,7 +379,7 @@ function AdminCustomers() {
               </section>
             ) : (
               <div>
-                <h4>Select a customer</h4>
+                <h3>Select a customer</h3>
                 <p>Choose a customer from the list to view their details.</p>
               </div>
             )}

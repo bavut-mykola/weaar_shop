@@ -56,6 +56,10 @@
     width: 26px;
     height: 26px;
     place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
     font: #{$font-size-24}/ 1 $font-main;
     cursor: pointer;
   }
@@ -325,8 +329,7 @@
     padding-top: 20px;
     border-top: 1px solid $color-gray;
 
-    h3,
-    h4 {
+    p {
       margin: 0;
       font-size: 20px;
       font-weight: $font-weight-regular;

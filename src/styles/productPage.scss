@@ -149,11 +149,23 @@ $product-skeleton-color: #e5e5e5;
   min-width: 0;
 }
 
+.product-load-error {
+  margin-block: 0.83em;
+  font-size: 1.5em;
+}
+
 .images-options {
   display: flex;
   flex-direction: column;
   gap: clamp(18px, 3.6vw, 30px);
   min-width: 0;
+
+  button {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
 
   img {
     display: block;

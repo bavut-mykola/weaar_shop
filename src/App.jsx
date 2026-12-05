@@ -248,7 +248,7 @@ function App() {
           <Route path="/adminDashboard" element={<AdminDashboard />} />
           <Route path="/adminProducts" element={<AdminProducts />} />
           <Route path="/adminInventory" element={<AdminInventory />} />
-          <Route path="/adminOrders" element={<AdminOrders />} />
+          <Route path="/adminOrders" element={<AdminOrders language={language} />} />
           <Route path="/adminCustomers" element={<AdminCustomers />} />
           <Route path="/adminReviews" element={<AdminReviews />} />
           <Route path="/" element={<Home language={language} />} />

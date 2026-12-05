@@ -129,19 +129,19 @@ function AdminReviews() {
     <div className="admin-page admin-orders admin-reviews">
       <aside className="admin-sidebar" aria-label="Admin panel">
         <header className="admin-brand">
-          <h1>
+          <div className="admin-brand-name">
             <Link to="/">WEAR</Link>
-          </h1>
+          </div>
           <p>Admin Panel</p>
         </header>
         <section>
-          <h2 className="admin-section-label">Page</h2>
+          <p className="admin-section-label">Page</p>
           <ul className="admin-menu">
             <li aria-current="page">Reviews</li>
           </ul>
         </section>
         <section>
-          <h2 className="admin-section-label">Functionality</h2>
+          <p className="admin-section-label">Functionality</p>
           <ul className="admin-menu">
             {adminLinks.map(([label, path]) => (
               <li key={path}>
@@ -154,7 +154,7 @@ function AdminReviews() {
 
       <section className="admin-dashboard" aria-labelledby="reviews-heading">
         <header className="admin-dashboard-header">
-          <h2 id="reviews-heading">Reviews</h2>
+          <h1 id="reviews-heading">Reviews</h1>
           <p>Manage product reviews</p>
         </header>
 
@@ -262,10 +262,10 @@ function AdminReviews() {
             id="review-details"
             aria-labelledby="review-details-heading"
           >
-            <h3 id="review-details-heading">Review Details</h3>
+            <h2 id="review-details-heading">Review Details</h2>
             {selectedReview ? (
               <>
-                <h4>{selectedReview.author_name}</h4>
+                <h3>{selectedReview.author_name}</h3>
                 <p>Rating: {selectedReview.rating}/5</p>
                 <p>
                   Product ID: #

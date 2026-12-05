@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../api";
+import { translations } from "../locales/translations";
 import packageIcon from "../assets/icons/package.svg";
 import "../styles/adminDashboard.scss";
 import "../styles/adminOrders.scss";
@@ -42,7 +43,7 @@ const orderDetailsDateFormat = new Intl.DateTimeFormat("uk-UA", {
   minute: "2-digit",
 });
 
-function AdminOrders() {
+function AdminOrders({ language }: { language: "en" | "uk" }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState("Loading orders…");
 
@@ -107,19 +108,19 @@ function AdminOrders() {
     <div className="admin-page admin-orders">
       <aside className="admin-sidebar" aria-label="Admin panel">
         <header className="admin-brand">
-          <h1>
+          <div className="admin-brand-name">
             <Link to="/">WEAR</Link>
-          </h1>
+          </div>
           <p>Admin Panel</p>
         </header>
         <section>
-          <h2 className="admin-section-label">Page</h2>
+          <p className="admin-section-label">Page</p>
           <ul className="admin-menu">
             <li aria-current="page">Orders</li>
           </ul>
         </section>
         <section>
-          <h2 className="admin-section-label">Functionality</h2>
+          <p className="admin-section-label">Functionality</p>
           <ul className="admin-menu">
             <li>
               <Link to="/adminDashboard">Dashboard</Link>
@@ -142,7 +143,7 @@ function AdminOrders() {
 
       <section className="admin-dashboard" aria-labelledby="orders-heading">
         <header className="admin-dashboard-header">
-          <h2 id="orders-heading">Orders</h2>
+          <h1 id="orders-heading">Orders</h1>
           <p>Manage store orders</p>
         </header>
 
@@ -169,7 +170,22 @@ function AdminOrders() {
                     }
                   >
                     <th scope="row" role="rowheader">
-                      #{String(order.id).padStart(4, "0")}
+                      <button
+                        type="button"
+                        className="admin-orders__select"
+                        lang={language}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedOrder(order);
+                        }}
+                        aria-controls="admin-order-details"
+                        aria-pressed={selectedOrder?.id === order.id}
+                        aria-label={translations[language].adminOrders.openDetails(
+                          String(order.id).padStart(4, "0"),
+                        )}
+                      >
+                        #{String(order.id).padStart(4, "0")}
+                      </button>
                     </th>
                     <td role="cell">{order.email}</td>
                     <td role="cell">
@@ -244,16 +260,17 @@ function AdminOrders() {
           </div>
 
           <aside
+            id="admin-order-details"
             className="admin-orders__details"
             aria-labelledby="order-details-heading"
           >
-            <h3 id={selectedOrder ? undefined : "order-details-heading"}>
+            <h2 id={selectedOrder ? undefined : "order-details-heading"}>
               Order Details
-            </h3>
+            </h2>
             {!selectedOrder ? (
               <div>
                 <img src={packageIcon} alt="" />
-                <h4>Select an order</h4>
+                <h3>Select an order</h3>
                 <p>
                   Choose an order from the list to view details, items and
                   customer information.
@@ -264,9 +281,9 @@ function AdminOrders() {
                 <div className="admin-orders__selected-order">
                   <header className="admin-orders__order-header">
                     <div>
-                      <h3 id="order-details-heading">
+                      <h2 id="order-details-heading">
                         Order #{String(selectedOrder.id).padStart(4, "0")}
-                      </h3>
+                      </h2>
                       <p>
                         Placed on{" "}
                         {orderDetailsDateFormat
@@ -286,7 +303,7 @@ function AdminOrders() {
                   </header>
 
                   <section className="admin-orders__customer">
-                    <h4>Customer information</h4>
+                    <h3>Customer information</h3>
 
                     {selectedOrder.email && (
                       <div className="admin-orders__customer-field">
@@ -315,7 +332,7 @@ function AdminOrders() {
                   </section>
 
                   <section className="admin-orders__items">
-                    <h4>Order items ({selectedOrder.items.length})</h4>
+                    <h3>Order items ({selectedOrder.items.length})</h3>
 
                     {selectedOrder.items.map((item, index) => (
                       <div className="admin-orders__item" key={index}>
@@ -325,7 +342,7 @@ function AdminOrders() {
                         />
 
                         <div className="admin-orders__item-info">
-                          <h5>{item.product_name}</h5>
+                          <h4>{item.product_name}</h4>
                           <p>
                             {item.color} / {item.size}
                           </p>
@@ -340,7 +357,7 @@ function AdminOrders() {
                   </section>
 
                   <section className="admin-orders__summary">
-                    <h4>Order summary</h4>
+                    <h3>Order summary</h3>
 
                     <div className="admin-orders__summary-row">
                       <span>Total items</span>

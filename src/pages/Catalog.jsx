@@ -250,7 +250,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
         <>
           <div className="failed-main-box">
             <div className="failed-text-box">
-              <h2>{text.catalog.loadErrorTitle}</h2>
+              <h1>{text.catalog.loadErrorTitle}</h1>
               <p>{text.catalog.loadError}</p>
             </div>
 
@@ -265,10 +265,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
               >
                 {isTryingAgain ? text.common.loading : text.common.tryAgain}
               </button>
-              <Link to={"/"}>
-                <button className="failed-back-btn">
-                  {text.common.backHome}
-                </button>
+              <Link to="/" className="failed-back-btn">
+                {text.common.backHome}
               </Link>
             </div>
           </div>
@@ -331,7 +329,11 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                   <p className="catalog__eyebrow">{text.catalog.title}</p>
                   <div className="catalog__heading-main">
                     <h1 className="catalog__title" id="catalog-title">
-                      {translateDisplay(activeStyle, language)}
+                      {activeStyle ? (
+                        translateDisplay(activeStyle, language)
+                      ) : (
+                        <span className="visually-hidden">{text.catalog.title}</span>
+                      )}
                     </h1>
                     <div className="catalog__sort-wrap" ref={sortRef}>
                       <button
@@ -355,13 +357,13 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                       {isSortOpened && (
                         <ul
                           className="catalog__sort-menu"
-                          role="listbox"
                           aria-label={text.catalog.sortLabel}
                         >
                           {sortOptions.map((sort) => (
                             <li key={translateDisplay(sort, language)}>
                               <button
                                 type="button"
+                                aria-pressed={sort === selectedSort}
                                 className={
                                   sort === selectedSort ? "is-selected" : ""
                                 }
@@ -430,7 +432,9 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                         "T-Shirts",
                         "Outerwear",
                       ].map((c) => (
-                        <p
+                        <button
+                          type="button"
+                          aria-pressed={activeCategory === c}
                           className={`category-text${activeCategory === c ? " is-active" : ""}`}
                           key={translateDisplay(c, language)}
                           onClick={() =>
@@ -440,8 +444,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                           }
                         >
                           {translateDisplay(c, language)}
-                          <span>›</span>
-                        </p>
+                          <span aria-hidden="true">›</span>
+                        </button>
                       ))}
                     </div>
                   </section>
@@ -473,6 +477,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
                       <input
                         type="range"
+                        aria-label={text.catalog.minimumPrice}
                         min="0"
                         max={maxLimit}
                         value={minPrice}
@@ -492,6 +497,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
                       <input
                         type="range"
+                        aria-label={text.catalog.maximumPrice}
                         min="0"
                         max={maxLimit}
                         value={maxPrice}
@@ -575,7 +581,9 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                     </h2>
                     <div className="catalog-filter__links">
                       {["Casual", "Formal", "Gym", "Party"].map((s) => (
-                        <p
+                        <button
+                          type="button"
+                          aria-pressed={activeStyle === s}
                           onClick={() => {
                             setActiveStyle((current) =>
                               current === s ? null : s,
@@ -585,8 +593,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                           key={translateDisplay(s, language)}
                         >
                           {translateDisplay(s, language)}
-                          <span>›</span>
-                        </p>
+                          <span aria-hidden="true">›</span>
+                        </button>
                       ))}
                     </div>
                   </section>
@@ -644,14 +652,14 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                               />
                               <img
                                 src={p.images.back}
-                                alt={translateProductText(p.name, language)}
+                                alt=""
                                 className="back-img"
                               />
                             </Link>
                           </div>
 
                           <div className="product-inf">
-                            <h3 className="product-name">{translateProductText(p.name, language)}</h3>
+                            <h2 className="product-name">{translateProductText(p.name, language)}</h2>
                             <div className="rating-box">
                               <div className="rating-stars">
                                 {[0, 1, 2, 3, 4].map((index) => {
@@ -713,6 +721,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                               className={
                                 pageNumber === page ? "is-current" : ""
                               }
+                              type="button"
+                              aria-current={pageNumber === page ? "page" : undefined}
                               onClick={() => setPage(pageNumber)}
                             >
                               {pageNumber}
@@ -722,13 +732,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
                         {startPage + (visiblePageCount - 1) < totalPages && (
                           <li>
-                            <button
-                              className="catalog-pagination__ellipsis"
-                              type="button"
-                              aria-label={text.pagination.more}
-                            >
-                              ...
-                            </button>
+                            <span className="catalog-pagination__ellipsis" aria-hidden="true">...</span>
                           </li>
                         )}
                       </ol>

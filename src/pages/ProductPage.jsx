@@ -289,26 +289,38 @@ function ProductPage({ refreshCart, language }) {
           </div>
         </div>
       ) : isFailedToLoad || !product ? (
-        <h2>{text.product.loadError}</h2>
+        <h1 className="product-load-error">{text.product.loadError}</h1>
       ) : (
         <div className="main-product-container">
           <div className="product-images-box">
             <div className="images-options">
               {frontImage && (
-                <img
-                  src={frontImage}
-                  alt={text.product.frontImageAlt(productName)}
-                  className={`image ${selectedImage === "front" ? "active-image" : ""}`}
+                <button
+                  type="button"
+                  aria-label={text.product.frontImageAlt(productName)}
+                  aria-pressed={selectedImage === "front"}
                   onClick={() => setSelectedImage("front")}
-                />
+                >
+                  <img
+                    src={frontImage}
+                    alt=""
+                    className={`image ${selectedImage === "front" ? "active-image" : ""}`}
+                  />
+                </button>
               )}
               {backImage && (
-                <img
-                  src={backImage}
-                  alt={text.product.backImageAlt(productName)}
-                  className={`image ${selectedImage === "back" ? "active-image" : ""}`}
+                <button
+                  type="button"
+                  aria-label={text.product.backImageAlt(productName)}
+                  aria-pressed={selectedImage === "back"}
                   onClick={() => setSelectedImage("back")}
-                />
+                >
+                  <img
+                    src={backImage}
+                    alt=""
+                    className={`image ${selectedImage === "back" ? "active-image" : ""}`}
+                  />
+                </button>
               )}
             </div>
             <div className="selected-image-box">
@@ -328,7 +340,7 @@ function ProductPage({ refreshCart, language }) {
 
           <div className="product-actions-box">
             <div className="product-info">
-              <h2 className="product-name">{productName}</h2>
+              <h1 className="product-name">{productName}</h1>
               <div className="rating-box">
                 <div className="rating-stars">
                   {[0, 1, 2, 3, 4].map((index) => {

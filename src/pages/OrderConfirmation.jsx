@@ -199,7 +199,7 @@ function OrderConfirmation({ language }) {
               {data.items.map((item) => (
                 <article className="order-confirmation-product" key={item.id}>
                   {item.image ? (
-                    <img src={item.image} alt={translateProductText(item.product_name, language)} />
+                    <img src={item.image} alt="" />
                   ) : (
                     <div
                       className="order-confirmation-image-placeholder"

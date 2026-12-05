@@ -203,7 +203,9 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
             </summary>
             <div className="product-reviews__sort-menu">
               {sortOptions.map((option) => (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={option.value === sort}
                   onClick={() => {
                     setSort(option.value);
                     setCurretPage(1);
@@ -215,7 +217,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
                   className={`product-reviews__sort-option${option.value === sort ? " product-reviews__sort-option--selected" : ""}`}
                 >
                   {language === "uk" ? option.uk : option.en}
-                </div>
+                </button>
               ))}
             </div>
           </details>

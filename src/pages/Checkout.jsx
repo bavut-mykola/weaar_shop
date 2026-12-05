@@ -785,7 +785,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <img
                     className="checkout-product-thumbnail"
                     src={p.image}
-                    alt={translateProductText(p.name, language)}
+                    alt=""
                   />
                 </div>
                 <div className="checkout-product-details">
@@ -813,23 +813,24 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
             </div>
           </div>
           <div className="total-box">
-            <h3>{text.common.total}</h3>
-            <h4 translate="no">${total}</h4>
+            <p>{text.common.total}</p>
+            <p translate="no">${total}</p>
           </div>
         </aside>
       </div>
 
       <div className={`warning-box ${isWarningClosed ? "closed" : ""}`}>
-        <span
+        <button
+          type="button"
           className="warning-box-cross"
-          aria-hidden="true"
+          aria-label={text.checkout.closeDemoWarning}
           onClick={() => {
             setIsWarningClosed(true);
             localStorage.setItem("closedWarning", "true");
           }}
         >
           ×
-        </span>
+        </button>
         <h2>{text.checkout.demoTitle}</h2>
         <p>{text.checkout.demoWarning}</p>
       </div>

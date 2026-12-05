@@ -129,6 +129,7 @@ function AccountSettings({
 
   return (
     <section className="account-settings-page" aria-label={text.accountSettings.title}>
+      <h1 className="visually-hidden">{text.accountSettings.title}</h1>
       <div className="account-settings-card">
         <div className="account-settings-header">
           <div className="account-settings-avatar">
@@ -140,14 +141,12 @@ function AccountSettings({
             <p>{userEmail}</p>
           </div>
 
-          <Link to="/account" className="account-settings-close-link">
-            <button
-              type="button"
-              className="account-settings-close"
-              aria-label={text.accountSettings.close}
-            >
-              ×
-            </button>
+          <Link
+            to="/account"
+            className="account-settings-close-link account-settings-close"
+            aria-label={text.accountSettings.close}
+          >
+            ×
           </Link>
         </div>
 
@@ -160,6 +159,7 @@ function AccountSettings({
                 <input
                   type="text"
                   className="name-edit-input"
+                  aria-label={text.accountSettings.name}
                   ref={nameInputRef}
                   value={name}
                   onFocus={(e) => e.target.select()}
@@ -177,7 +177,9 @@ function AccountSettings({
                 </button>
               </div>
             ) : (
-              <span
+              <button
+                type="button"
+                aria-label={`${name || text.accountSettings.namePlaceholder} — ${text.accountSettings.editName}`}
                 className="account-settings-value"
                 data-tooltip={text.accountSettings.editName}
                 onClick={() => {
@@ -186,7 +188,7 @@ function AccountSettings({
                 }}
               >
                 {name.length >= 1 ? name : <span>{text.accountSettings.namePlaceholder}</span>}
-              </span>
+              </button>
             )}
           </div>
 
@@ -200,6 +202,7 @@ function AccountSettings({
                   type="text"
                   ref={phoneInputRef}
                   className="phone-edit-input"
+                  aria-label={text.accountSettings.mobileNumber}
                   style={isInvalidPhone ? { border: "1px solid #fe0505" } : {}}
                   value={phone}
                   onFocus={(e) => e.target.select()}
@@ -221,7 +224,9 @@ function AccountSettings({
               </div>
             ) : (
               <div>
-                <span
+                <button
+                  type="button"
+                  aria-label={`${phone || text.accountSettings.addNumber} — ${text.accountSettings.editMobileNumber}`}
                   className="account-settings-value"
                   data-tooltip={text.accountSettings.editMobileNumber}
                   onClick={() => {
@@ -230,7 +235,7 @@ function AccountSettings({
                   }}
                 >
                   {phone.length >= 1 ? phone : <span>{text.accountSettings.addNumber}</span>}
-                </span>
+                </button>
               </div>
             )}
           </div>

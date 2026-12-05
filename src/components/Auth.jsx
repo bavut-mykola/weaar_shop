@@ -189,7 +189,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
 
   return (
     <>
-      <div className="main-form-box">
+      <main className="main-form-box">
         {googleError && (
           <div className="google-error" role="dialog" aria-modal="true">
             <div className="google-error-menu">
@@ -218,7 +218,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
         <div className="auth-form-panel">
           <form className="form-content-box" onSubmit={(e) => handleSubmit(e)}>
             <div className="form-logo">
-              <h2>{isCreatingAccount ? text.auth.createAccount : text.auth.logIn}</h2>
+              <h1>{isCreatingAccount ? text.auth.createAccount : text.auth.logIn}</h1>
             </div>
             {[
               {
@@ -426,7 +426,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
             <span>{text.common.home}</span>
           </Link>
         </div>
-      </div>
+      </main>
     </>
   );
 }

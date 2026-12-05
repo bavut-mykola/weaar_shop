@@ -25,8 +25,9 @@
 .admin-brand {
   margin: 0 0 42px 18px;
 
-  h1 {
+  .admin-brand-name {
     margin: 0 0 4px;
+    font-weight: bold;
     font-size: $font-size-28;
     letter-spacing: 0.2em;
 
@@ -130,7 +131,7 @@
 .admin-dashboard-header {
   margin-bottom: 28px;
 
-  h2 {
+  h1 {
     margin: 0 0 6px;
     font-size: $font-size-40;
   }
@@ -163,7 +164,7 @@
     border: 1px solid $color-gray;
   }
 
-  h3 {
+  h2 {
     margin: 0;
     font-size: $font-size-16;
     font-weight: 500;
@@ -197,7 +198,7 @@
   padding: 18px 20px 24px;
   border: 1px solid $color-gray;
 
-  h3 {
+  h2 {
     margin: 0 0 16px;
     font-size: $font-size-22;
   }
@@ -236,7 +237,7 @@
 }
 
 .admin-details .admin-dashboard-panel[aria-labelledby="admin-low-stock-title"] {
-  h3 {
+  h2 {
     font-size: $font-size-20;
   }
 
@@ -254,7 +255,7 @@
   align-content: start;
   gap: 10px;
 
-  h3 {
+  h2 {
     margin-bottom: 6px;
   }
 

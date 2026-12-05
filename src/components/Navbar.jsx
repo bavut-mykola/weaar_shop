@@ -116,20 +116,24 @@ function Navbar({
         className={`navigation ${isBurgerClicked ? "opened" : ""} ${isScrolling ? "navigation-close" : ""} ${isFilterOpen ? "navigation-close" : ""}`}
       >
         <ul className="nav-links">
-          <Link
-            to="/catalog"
-            className="nav-link"
-            onClick={() => setISBurgerClicked(false)}
-          >
-            {text.navbar.catalog}
-          </Link>
-          <Link
-            to="/spotlight"
-            className="nav-link"
-            onClick={() => setISBurgerClicked(false)}
-          >
-            {text.navbar.spotlight}
-          </Link>
+          <li>
+            <Link
+              to="/catalog"
+              className="nav-link"
+              onClick={() => setISBurgerClicked(false)}
+            >
+              {text.navbar.catalog}
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/spotlight"
+              className="nav-link"
+              onClick={() => setISBurgerClicked(false)}
+            >
+              {text.navbar.spotlight}
+            </Link>
+          </li>
         </ul>
         <span
           className="navbar-languages navbar-languages--mobile"

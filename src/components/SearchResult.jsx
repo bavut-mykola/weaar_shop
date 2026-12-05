@@ -266,13 +266,13 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                 {isSortOpened && (
                   <ul
                     className="catalog__sort-menu"
-                    role="listbox"
                     aria-label={text.catalog.sortLabel}
                   >
                     {sortOptions.map((sort) => (
                       <li key={translateDisplay(sort, language)}>
                         <button
                           type="button"
+                          aria-pressed={sort === selectedSort}
                           className={sort === selectedSort ? "is-selected" : ""}
                           onClick={() => {
                             setSelectedSort(sort);
@@ -332,7 +332,9 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                 </h2>
                 <div className="catalog-filter__links">
                   {categories.map((category) => (
-                    <p
+                    <button
+                      type="button"
+                      aria-pressed={activeCategory === category}
                       className={`category-text${activeCategory === category ? " is-active" : ""}`}
                       key={translateDisplay(category, language)}
                       onClick={() =>
@@ -342,8 +344,8 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                       }
                     >
                       {translateDisplay(category, language)}
-                      <span>›</span>
-                    </p>
+                      <span aria-hidden="true">›</span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -371,6 +373,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   />
                   <input
                     type="range"
+                    aria-label={text.catalog.minimumPrice}
                     min="0"
                     max={maxLimit}
                     value={minPrice}
@@ -389,6 +392,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   />
                   <input
                     type="range"
+                    aria-label={text.catalog.maximumPrice}
                     min="0"
                     max={maxLimit}
                     value={maxPrice}
@@ -463,7 +467,9 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                 </h2>
                 <div className="catalog-filter__links">
                   {styles.map((style) => (
-                    <p
+                    <button
+                      type="button"
+                      aria-pressed={activeStyle === style}
                       key={translateDisplay(style, language)}
                       className={`style-text${activeStyle === style ? " is-muted" : ""}`}
                       onClick={() =>
@@ -473,8 +479,8 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                       }
                     >
                       {translateDisplay(style, language)}
-                      <span>›</span>
-                    </p>
+                      <span aria-hidden="true">›</span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -503,15 +509,15 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                         />
                         <img
                           src={product.images?.back || ""}
-                          alt={translateProductText(product.name, language)}
+                          alt=""
                           className="back-img"
                         />
                       </Link>
                     </div>
                     <div className="product-inf">
-                      <h3 className="product-name">
+                      <h2 className="product-name">
                         {translateProductText(product.name, language)}
-                      </h3>
+                      </h2>
                       <div className="rating-box">
                         <div className="rating-stars">
                           {[0, 1, 2, 3, 4].map((index) => {
@@ -575,13 +581,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   ))}
                   {startPage + 4 < totalPages && (
                     <li>
-                      <button
-                        type="button"
-                        aria-label={text.pagination.more}
-                        disabled
-                      >
-                        ...
-                      </button>
+                      <span className="catalog-pagination__ellipsis" aria-hidden="true">...</span>
                     </li>
                   )}
                 </ol>
