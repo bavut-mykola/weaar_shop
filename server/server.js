@@ -12,7 +12,7 @@ const passport = require("passport");
 const { randomBytes } = require("crypto");
 const cluster = require("cluster");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
-const { rateLimit } = require("express-rate-limit");
+const { createAuthLimiter } = require("./auth-rate-limit");
 
 dotenv.config({ path: "../.env" });
 
@@ -48,10 +48,6 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 
-if (isProduction) {
-  app.set("trust proxy", 1);
-}
-
 const PgSession = connectPgSimple(session);
 
 app.use(
@@ -69,6 +65,7 @@ app.use(
       createTableIfMissing: true,
     }),
     secret: process.env.SESSION_SECRET,
+    proxy: isProduction,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -92,6 +89,7 @@ if (googleAuthConfigured) {
       {
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        proxy: isProduction,
         callbackURL:
           process.env.GOOGLE_CALLBACK_URL ||
           "http://localhost:3000/api/auth/google/callback",
@@ -1156,9 +1154,12 @@ app.post("/api/products/filter", async (req, res) => {
 
 // ACCOUNTS
 
-const registerLimiter = rateLimit({
+const registerLimiter = createAuthLimiter({
+  path: "/api/accounts/register",
   windowMs: 60 * 60 * 1000,
-  limit: 5,
+  pool: sessionPool,
+  isProduction,
+  secret: process.env.AUTH_RATE_LIMIT_PROXY_SECRET,
 });
 // REGISTRATION
 app.post("/api/accounts/register", registerLimiter, async (req, res) => {
@@ -1267,15 +1268,16 @@ app.post("/api/accounts/register", registerLimiter, async (req, res) => {
   }
 });
 
-const loginLimiter = rateLimit({
+const loginLimiter = createAuthLimiter({
+  path: "/api/accounts/login",
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  pool: sessionPool,
+  isProduction,
+  secret: process.env.AUTH_RATE_LIMIT_PROXY_SECRET,
 });
 
 // LOG IN
 app.post("/api/accounts/login", loginLimiter, async (req, res) => {
-  console.log("Proxy chain:", req.ips);
-  console.log("Forwarded:", req.headers["x-forwarded-for"]);
   try {
     const { email, password } = req.body;
 

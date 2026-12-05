@@ -109,6 +109,11 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
         });
       }
 
+      if (response.status === 429) {
+        setServerError(text.auth.tooManyAttempts);
+        return;
+      }
+
       const result = await response.json();
 
       console.log("fuckin error:", result);

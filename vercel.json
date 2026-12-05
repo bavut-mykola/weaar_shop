@@ -1,4 +1,8 @@
 {
+  "proxy": {
+    "entrypoint": "auth-proxy.ts",
+    "matcher": ["/api/accounts/login", "/api/accounts/register"]
+  },
   "rewrites": [
     {
       "source": "/api/:path*",

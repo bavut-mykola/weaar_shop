@@ -382,6 +382,7 @@ export const translations = {
       hasAccount: "Already have an account?",
       noAccount: "Don’t have an account?",
       signInFailed: "Sign-in failed",
+      tooManyAttempts: "Too many attempts. Please try again later.",
       accountExists:
         "An account with this email already exists. Please log in using your existing method.",
       googleUnavailable:
@@ -1141,6 +1142,7 @@ export const translations = {
       hasAccount: "Уже маєте обліковий запис?",
       noAccount: "Ще не маєте облікового запису?",
       signInFailed: "Не вдалося увійти",
+      tooManyAttempts: "Забагато спроб. Спробуйте ще раз пізніше.",
       accountExists:
         "Обліковий запис із цією адресою вже існує. Скористайтеся своїм звичним способом входу.",
       googleUnavailable:
