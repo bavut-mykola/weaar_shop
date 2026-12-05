@@ -63,6 +63,7 @@ export const translations = {
       spotlight: "Spotlight",
       searchTitle: "LOOKING FOR SOMETHING?",
       search: "Search for products",
+      primaryNavigation: "Main navigation",
       searchPlaceholder: "Search for jeans, hoodies, and more…",
       searchIcon: "search",
       cart: "Cart",
@@ -250,6 +251,8 @@ export const translations = {
       label: "Catalog pages",
       previous: "Previous",
       next: "Next",
+      previousPage: "Previous page",
+      nextPage: "Next page",
       first: "First page",
       last: "Last page",
       more: "More pages",
@@ -292,6 +295,8 @@ export const translations = {
     },
     cart: {
       title: "Your cart",
+      decreaseQuantity: (name, color, size) => `Decrease quantity: ${[name, color, size].filter(Boolean).join(", ")}`,
+      increaseQuantity: (name, color, size) => `Increase quantity: ${[name, color, size].filter(Boolean).join(", ")}`,
       removeProduct: (name) => `Remove ${name} from cart`,
       size: "Size:",
       color: "Color:",
@@ -314,8 +319,15 @@ export const translations = {
       helpText:
         "Have a question about a product or your order? Use the contact information in the footer to get in touch. Include the product name or, if you’ve already placed an order, your order reference to help us understand your question.",
     },
+    adminStock: {
+      search: "Search by name",
+      table: (product) => `Stock for ${product}`,
+      quantity: (color, size, product) =>
+        `Stock quantity: ${product ? `${product}, ` : ""}${color}, ${size}`,
+    },
     adminOrders: {
       openDetails: (number) => `Open order #${number} details`,
+      closeDetails: "Close order details",
     },
     checkout: {
       closeDemoWarning: "Close demo checkout notice",
@@ -829,6 +841,7 @@ export const translations = {
       spotlight: "У центрі уваги",
       searchTitle: "ЩО ШУКАЄТЕ?",
       search: "Пошук товарів",
+      primaryNavigation: "Основна навігація",
       searchPlaceholder: "Шукайте джинси, худі та інше…",
       searchIcon: "Пошук",
       cart: "Кошик",
@@ -1027,6 +1040,8 @@ export const translations = {
       label: "Сторінки каталогу",
       previous: "Назад",
       next: "Далі",
+      previousPage: "Попередня сторінка",
+      nextPage: "Наступна сторінка",
       first: "Перша сторінка",
       last: "Остання сторінка",
       more: "Інші сторінки",
@@ -1069,6 +1084,8 @@ export const translations = {
     },
     cart: {
       title: "Ваш кошик",
+      decreaseQuantity: (name, color, size) => `Зменшити кількість: ${[name, color, size].filter(Boolean).join(", ")}`,
+      increaseQuantity: (name, color, size) => `Збільшити кількість: ${[name, color, size].filter(Boolean).join(", ")}`,
       removeProduct: (name) => `Видалити з кошика: ${name}`,
       size: "Розмір:",
       color: "Колір:",
@@ -1091,8 +1108,15 @@ export const translations = {
       helpText:
         "Маєте запитання про товар або замовлення? Скористайтеся контактами внизу сторінки. Вкажіть назву товару або номер уже оформленого замовлення, щоб ми могли краще зрозуміти ваше запитання.",
     },
+    adminStock: {
+      search: "Пошук за назвою",
+      table: (product) => `Запаси товару: ${product}`,
+      quantity: (color, size, product) =>
+        `Кількість на складі: ${product ? `${product}, ` : ""}${color}, ${size}`,
+    },
     adminOrders: {
       openDetails: (number) => `Відкрити деталі замовлення #${number}`,
+      closeDetails: "Закрити деталі замовлення",
     },
     checkout: {
       closeDemoWarning: "Закрити попередження про демонстраційне оформлення",

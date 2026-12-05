@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../api";
+import { translations } from "../locales/translations";
 import "../styles/adminDashboard.scss";
 import "../styles/adminOrders.scss";
 import "../styles/adminCustomers.scss";
@@ -51,7 +52,7 @@ function formatRole(role: string) {
   return role === "admin" ? "Admin" : "Customer";
 }
 
-function AdminCustomers() {
+function AdminCustomers({ language }: { language: "en" | "uk" }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<CustomerPage>({
     accounts: [],
@@ -267,7 +268,8 @@ function AdminCustomers() {
                 <div className="admin-orders__pagination-buttons">
                   <button
                     type="button"
-                    aria-label="Previous page"
+                    lang={language}
+                    aria-label={translations[language].pagination.previousPage}
                     disabled={page === 1}
                     onClick={() => changePage(page - 1)}
                   >
@@ -292,7 +294,8 @@ function AdminCustomers() {
                   ))}
                   <button
                     type="button"
-                    aria-label="Next page"
+                    lang={language}
+                    aria-label={translations[language].pagination.nextPage}
                     disabled={page >= totalPages}
                     onClick={() => changePage(page + 1)}
                   >
@@ -356,12 +359,13 @@ function AdminCustomers() {
                   type="button"
                   className="admin-customers__delete-account"
                   aria-expanded={showDeleteButtons}
+                  aria-controls={showDeleteButtons ? "customer-delete-actions" : undefined}
                   onClick={() => setShowDeleteButtons(true)}
                 >
                   Delete Account
                 </button>
                 {showDeleteButtons && (
-                  <div className="admin-customers__delete-actions">
+                  <div id="customer-delete-actions" className="admin-customers__delete-actions">
                     <button
                       type="button"
                       onClick={() => setShowDeleteButtons(false)}

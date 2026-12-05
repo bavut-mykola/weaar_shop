@@ -191,10 +191,10 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
     <>
       <main className="main-form-box">
         {googleError && (
-          <div className="google-error" role="dialog" aria-modal="true">
+          <div className="google-error" role="dialog" aria-modal="true" aria-labelledby="google-error-title" aria-describedby="google-error-description">
             <div className="google-error-menu">
-              <h3>{text.auth.signInFailed}</h3>
-              <p className="google-error-message">
+              <h3 id="google-error-title">{text.auth.signInFailed}</h3>
+              <p id="google-error-description" className="google-error-message">
                 {googleError === "account_exists"
                   ? text.auth.accountExists
                   : googleError === "google_unavailable"

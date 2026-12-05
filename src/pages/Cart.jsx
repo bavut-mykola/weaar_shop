@@ -331,7 +331,13 @@ function Cart({ refreshCart, language }) {
                         <div className="product-cart-quantity-box">
                           <div className="product-cart-actions-bottom">
                             <button
+                              type="button"
                               className="product-cart-arithmetic-btn"
+                              aria-label={text.cart.decreaseQuantity(
+                                translateProductText(p.name, language),
+                                translateProductText(p.color, language),
+                                p.size,
+                              )}
                               onClick={() => decreaseQuantity(p)}
                             >
                               -
@@ -340,7 +346,13 @@ function Cart({ refreshCart, language }) {
                               {p.quantity}
                             </span>
                             <button
+                              type="button"
                               className="product-cart-arithmetic-btn"
+                              aria-label={text.cart.increaseQuantity(
+                                translateProductText(p.name, language),
+                                translateProductText(p.color, language),
+                                p.size,
+                              )}
                               disabled={isMaxStockId === p.id}
                               onClick={() => increaseQuantity(p)}
                             >
@@ -490,6 +502,7 @@ function Cart({ refreshCart, language }) {
                     <h3>{translateProductText(product.name, language)}</h3>
                     <div
                       className="cart-recommendation-rating"
+                      role="img"
                       aria-label={text.common.rating(product.rating)}
                     >
                       <span

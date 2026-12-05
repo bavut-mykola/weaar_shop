@@ -152,14 +152,18 @@ function AccountSettings({
 
         <div className="account-settings-fields">
           <div className="account-settings-field">
-            <span>{text.accountSettings.name}</span>
+            {isNameClicked ? (
+              <label htmlFor="account-profile-name">{text.accountSettings.name}</label>
+            ) : (
+              <span>{text.accountSettings.name}</span>
+            )}
 
             {isNameClicked ? (
               <div className="account-settings-input-wrap">
                 <input
                   type="text"
                   className="name-edit-input"
-                  aria-label={text.accountSettings.name}
+                  id="account-profile-name"
                   ref={nameInputRef}
                   value={name}
                   onFocus={(e) => e.target.select()}
@@ -193,16 +197,21 @@ function AccountSettings({
           </div>
 
           <div className="account-settings-field">
-            <span>{text.accountSettings.mobileNumber}</span>
+            {isPhoneClicked ? (
+              <label htmlFor="account-profile-phone">{text.accountSettings.mobileNumber}</label>
+            ) : (
+              <span>{text.accountSettings.mobileNumber}</span>
+            )}
 
             {isPhoneClicked ? (
               <div className="account-settings-input-wrap">
-                <span className="phone-prefix">+380</span>
+                <span className="phone-prefix" id="account-profile-phone-prefix">+380</span>
                 <input
                   type="text"
                   ref={phoneInputRef}
                   className="phone-edit-input"
-                  aria-label={text.accountSettings.mobileNumber}
+                  id="account-profile-phone"
+                  aria-describedby="account-profile-phone-prefix"
                   style={isInvalidPhone ? { border: "1px solid #fe0505" } : {}}
                   value={phone}
                   onFocus={(e) => e.target.select()}

@@ -49,6 +49,7 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
       }}
     >
       <section
+        id="contact-menu-dialog"
         className="contact-menu__dialog"
         role="dialog"
         aria-modal="true"

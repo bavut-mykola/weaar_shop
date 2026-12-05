@@ -203,6 +203,7 @@ function OrderConfirmation({ language }) {
                   ) : (
                     <div
                       className="order-confirmation-image-placeholder"
+                      role="img"
                       aria-label={text.orderConfirmation.imageUnavailable}
                     >
                       W.EAR

@@ -101,18 +101,21 @@ function Navbar({
             isBurgerClicked ? text.navbar.closeMenu : text.navbar.openMenu
           }
           aria-expanded={isBurgerClicked}
+          aria-controls="primary-navigation"
           onClick={() => setISBurgerClicked(!isBurgerClicked)}
         >
           <span></span>
           <span></span>
           <span></span>
         </button>
-        <Link className="logo-link" to="/" aria-label={text.navbar.home}>
+        <Link className="logo-link" to="/" aria-label={text.navbar.home} aria-current={locPath === "/" ? "page" : undefined}>
           <img src="/the_main_logo.svg" alt="WEA.R" className="logo" />
         </Link>
       </div>
 
       <nav
+        id="primary-navigation"
+        aria-label={text.navbar.primaryNavigation}
         className={`navigation ${isBurgerClicked ? "opened" : ""} ${isScrolling ? "navigation-close" : ""} ${isFilterOpen ? "navigation-close" : ""}`}
       >
         <ul className="nav-links">
@@ -120,6 +123,7 @@ function Navbar({
             <Link
               to="/catalog"
               className="nav-link"
+              aria-current={locPath === "/catalog" ? "page" : undefined}
               onClick={() => setISBurgerClicked(false)}
             >
               {text.navbar.catalog}
@@ -129,6 +133,7 @@ function Navbar({
             <Link
               to="/spotlight"
               className="nav-link"
+              aria-current={locPath === "/spotlight" ? "page" : undefined}
               onClick={() => setISBurgerClicked(false)}
             >
               {text.navbar.spotlight}
@@ -195,18 +200,20 @@ function Navbar({
         <Link
           to={"/cart"}
           className="cart-button-link"
+          aria-current={locPath === "/cart" ? "page" : undefined}
           aria-label={
             cartCount > 0
               ? text.navbar.cartWithCount(cartCount)
               : text.navbar.cart
           }
         >
-          <img src={cartIcon} alt={text.navbar.cart} className="head-btn" />
+          <img src={cartIcon} alt="" className="head-btn" />
           {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
         </Link>
         <Link
           to={isAuthenticated ? "/account" : "/auth"}
           className="account-button-link"
+          aria-current={locPath === (isAuthenticated ? "/account" : "/auth") ? "page" : undefined}
         >
           <img src={userIcon} alt={text.navbar.account} className="head-btn" />
           {isAuthenticated && <span className="active-user-dot"></span>}
@@ -217,6 +224,7 @@ function Navbar({
           aria-label={text.navbar.openContacts}
           aria-haspopup="dialog"
           aria-expanded={isContactMenuOpen}
+          aria-controls={isContactMenuOpen ? "contact-menu-dialog" : undefined}
           onClick={() => {
             setISBurgerClicked(false);
             onContactClick();

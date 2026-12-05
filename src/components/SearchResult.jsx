@@ -252,6 +252,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   className={`catalog__sort${isSortOpened ? " is-open" : ""}`}
                   type="button"
                   aria-expanded={isSortOpened}
+                  aria-controls={isSortOpened ? "search-sort-options" : undefined}
                   onClick={() => setIsSortOpened((open) => !open)}
                 >
                   <span className="catalog__sort-label">
@@ -266,6 +267,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                 {isSortOpened && (
                   <ul
                     className="catalog__sort-menu"
+                    id="search-sort-options"
                     aria-label={text.catalog.sortLabel}
                   >
                     {sortOptions.map((sort) => (
@@ -518,7 +520,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                       <h2 className="product-name">
                         {translateProductText(product.name, language)}
                       </h2>
-                      <div className="rating-box">
+                      <div className="rating-box" role="img" aria-label={text.common.rating(product.rating)}>
                         <div className="rating-stars">
                           {[0, 1, 2, 3, 4].map((index) => {
                             const fill = Math.min(

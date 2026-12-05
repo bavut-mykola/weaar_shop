@@ -61,7 +61,7 @@ function Home({ language }) {
           <Link className="home-button home-hero__button" to="/catalog">
             {text.home.viewCollection}
           </Link>
-          <div className="home-hero__stats" aria-label={text.home.statistics}>
+          <div className="home-hero__stats" role="group" aria-label={text.home.statistics}>
             {statistics.map(({ value, lines }) => (
               <div className="home-hero__stat" key={value}>
                 <strong>{value}</strong>

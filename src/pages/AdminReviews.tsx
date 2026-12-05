@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../api";
+import { translations } from "../locales/translations";
 import "../styles/adminDashboard.scss";
 import "../styles/adminOrders.scss";
 import "../styles/adminReviews.scss";
@@ -33,7 +34,7 @@ const adminLinks = [
   ["Customers", "/adminCustomers"],
 ];
 
-function AdminReviews() {
+function AdminReviews({ language }: { language: "en" | "uk" }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ReviewPage>({
     reviews: [],
@@ -215,7 +216,8 @@ function AdminReviews() {
                 <div className="admin-orders__pagination-buttons">
                   <button
                     type="button"
-                    aria-label="Previous page"
+                    lang={language}
+                    aria-label={translations[language].pagination.previousPage}
                     disabled={page === 1 || status === "Loading reviews…"}
                     onClick={() => changePage(page - 1)}
                   >
@@ -241,7 +243,8 @@ function AdminReviews() {
                   ))}
                   <button
                     type="button"
-                    aria-label="Next page"
+                    lang={language}
+                    aria-label={translations[language].pagination.nextPage}
                     disabled={
                       page >= totalPages || status === "Loading reviews…"
                     }
@@ -286,12 +289,13 @@ function AdminReviews() {
                   <button
                     type="button"
                     aria-expanded={showDeleteButtons}
+                    aria-controls={showDeleteButtons ? "review-delete-actions" : undefined}
                     onClick={() => setShowDeleteButtons(true)}
                   >
                     Delete Review
                   </button>
                   {showDeleteButtons && (
-                    <div>
+                    <div id="review-delete-actions">
                       <button
                         type="button"
                         onClick={() => setShowDeleteButtons(false)}

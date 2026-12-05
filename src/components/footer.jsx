@@ -1,6 +1,6 @@
 import instagramIcon from "../assets/icons/instagram.svg";
 import facebookIcon from "../assets/icons/facebook.svg";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { contactInfo } from "../data/contactInfo";
 
 import "../styles/footer.scss";
@@ -34,13 +34,13 @@ const Footer = ({ language }) => {
         </div>
 
         <div className="footer__column">
-          <h3 className="footer__title">
-            <Link className="footer__catalog-link" to="/catalog">
+          <h3 className="footer__title" id="footer-catalog-heading">
+            <NavLink className="footer__catalog-link" to="/catalog" end>
               {text.footer.catalog}
-            </Link>
+            </NavLink>
           </h3>
 
-          <nav className="footer__links">
+          <nav className="footer__links" aria-labelledby="footer-catalog-heading">
             <Link to="/catalog?category=pants">{text.categories.pants}</Link>
             <Link to="/catalog?category=hoodies">{text.categories.hoodies}</Link>
             <Link to="/catalog?category=jeans">{text.categories.jeans}</Link>
@@ -50,14 +50,14 @@ const Footer = ({ language }) => {
         </div>
 
         <div className="footer__column">
-          <h3 className="footer__title">{text.footer.services}</h3>
+          <h3 className="footer__title" id="footer-services-heading">{text.footer.services}</h3>
 
-          <nav className="footer__links">
-            <Link to="/about">{text.footer.about}</Link>
-            <Link to="/support">{text.footer.support}</Link>
-            <Link to="/delivery-payment">{text.footer.deliveryPayment}</Link>
-            <Link to="/returns-exchanges">{text.footer.returnsExchanges}</Link>
-            <Link to="/size-guide">{text.footer.sizeGuide}</Link>
+          <nav className="footer__links" aria-labelledby="footer-services-heading">
+            <NavLink to="/about" end>{text.footer.about}</NavLink>
+            <NavLink to="/support" end>{text.footer.support}</NavLink>
+            <NavLink to="/delivery-payment" end>{text.footer.deliveryPayment}</NavLink>
+            <NavLink to="/returns-exchanges" end>{text.footer.returnsExchanges}</NavLink>
+            <NavLink to="/size-guide" end>{text.footer.sizeGuide}</NavLink>
           </nav>
         </div>
 
@@ -102,9 +102,9 @@ const Footer = ({ language }) => {
           <span>{text.footer.rights}</span>
         </div>
 
-        <Link to="/privacy-policy" className="footer__privacy">
+        <NavLink to="/privacy-policy" className="footer__privacy" end>
           {text.footer.privacyPolicy}
-        </Link>
+        </NavLink>
       </div>
     </footer>
   );

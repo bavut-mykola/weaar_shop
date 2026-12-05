@@ -197,7 +197,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
         <div className="product-reviews__sort">
           <span>{language === "uk" ? "Сортувати за:" : "Sort by:"}</span>
           <details className="product-reviews__dropdown" ref={sortDropdownRef}>
-            <summary>
+            <summary aria-label={`${language === "uk" ? "Сортувати за" : "Sort by"}: ${language === "uk" ? selectedSort.uk : selectedSort.en}`}>
               {language === "uk" ? selectedSort.uk : selectedSort.en}
               <span className="product-reviews__chevron" aria-hidden="true" />
             </summary>
@@ -254,6 +254,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
                   </h3>
                   <div
                     className="product-reviews__rating"
+                    role="img"
                     aria-label={text.rating(review.rating)}
                   >
                     <span className="product-reviews__stars" aria-hidden="true">
@@ -305,6 +306,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
               <button
                 type="button"
                 className={`product-reviews__page ${currentPage === totalPages ? "active" : ""}`}
+                aria-current={currentPage === totalPages ? "page" : undefined}
                 onClick={() => setCurretPage(totalPages)}
               >
                 {totalPages}
@@ -333,6 +335,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
               type="button"
               key={star}
               aria-label={text.stars(star)}
+              aria-pressed={rating === star}
               onClick={() => {
                 if (rating === star) {
                   setRating(0);
@@ -389,7 +392,6 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          aria-label={isSubmitting ? text.sending : undefined}
         >
           {isSubmitting && <span className="review-form__spinner" aria-hidden="true" />}
           {text.leaveReview}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../api";
+import { translations } from "../locales/translations";
 import "../styles/adminDashboard.scss";
 import "../styles/adminInventory.scss";
 
@@ -23,7 +24,8 @@ type InventoryChange = {
   quantity: number;
 };
 
-function AdminInventory() {
+function AdminInventory({ language }: { language: "en" | "uk" }) {
+  const stockLabels = translations[language].adminStock;
   const [products, setProducts] = useState<Product[]>([]);
   const [originalProducts, setOriginalProducts] = useState<Product[]>([]);
 
@@ -227,7 +229,8 @@ function AdminInventory() {
           <label className="admin-inventory__search">
             <input
               type="search"
-              aria-label="Search by name"
+              aria-label={stockLabels.search}
+              lang={language}
               placeholder="Search by name"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -258,7 +261,7 @@ function AdminInventory() {
                   <h3>{product.name}</h3>
                 </div>
                 <div className="admin-inventory__stock">
-                  <table role="table" aria-label={`Stock for ${product.name}`}>
+                  <table role="table" aria-label={stockLabels.table(product.name)}>
                     <thead>
                       <tr>
                         <th scope="col">Color</th>
@@ -292,7 +295,8 @@ function AdminInventory() {
                               <input
                                 className="admin-inventory__quantity"
                                 type="number"
-                                aria-label={`${color.name}, ${size} stock`}
+                                lang={language}
+                                aria-label={stockLabels.quantity(color.name, size, product.name)}
                                 defaultValue={
                                   color.sizes.find(
                                     (entry) => entry.size === size,

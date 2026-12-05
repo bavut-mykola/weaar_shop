@@ -3,8 +3,10 @@ import { useState, useEffect, useRef } from "react";
 import "../styles/adminDashboard.scss";
 import "../styles/adminProducts.scss";
 import { API_URL } from "../api";
+import { translations } from "../locales/translations";
 
-export default function AdminProducts() {
+export default function AdminProducts({ language }: { language: "en" | "uk" }) {
+  const stockLabels = translations[language].adminStock;
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -666,13 +668,14 @@ export default function AdminProducts() {
                 <tbody>
                   {colors.map((q, index) => (
                     <tr key={index}>
-                      <th>{q.name}</th>
+                      <th scope="row">{q.name}</th>
 
                       <td>
                         <input
                           type="number"
                           min="0"
-                          aria-label="S quantity"
+                          lang={language}
+                          aria-label={stockLabels.quantity(q.name, "S")}
                           value={q.sizes[0].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 0, e.target.value);
@@ -684,7 +687,8 @@ export default function AdminProducts() {
                         <input
                           type="number"
                           min="0"
-                          aria-label="M quantity"
+                          lang={language}
+                          aria-label={stockLabels.quantity(q.name, "M")}
                           value={q.sizes[1].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 1, e.target.value);
@@ -696,7 +700,8 @@ export default function AdminProducts() {
                         <input
                           type="number"
                           min="0"
-                          aria-label="L quantity"
+                          lang={language}
+                          aria-label={stockLabels.quantity(q.name, "L")}
                           value={q.sizes[2].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 2, e.target.value);
@@ -707,7 +712,8 @@ export default function AdminProducts() {
                         <input
                           type="number"
                           min="0"
-                          aria-label="XXL quantity"
+                          lang={language}
+                          aria-label={stockLabels.quantity(q.name, "XL")}
                           value={q.sizes[3].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 3, e.target.value);
@@ -722,82 +728,82 @@ export default function AdminProducts() {
 
             <div className="admin-products-attributes">
               <details>
-                <summary>Material</summary>
+                <summary id="product-attribute-material">Material</summary>
                 <input
                   type="text"
-                  aria-label="Material"
+                  aria-labelledby="product-attribute-material"
                   value={material}
                   onChange={(e) => setMaterial(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Fit</summary>
+                <summary id="product-attribute-fit">Fit</summary>
                 <input
                   type="text"
-                  aria-label="Fit"
+                  aria-labelledby="product-attribute-fit"
                   value={fit}
                   onChange={(e) => setFit(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Gender</summary>
+                <summary id="product-attribute-gender">Gender</summary>
                 <input
                   type="text"
-                  aria-label="Gender"
+                  aria-labelledby="product-attribute-gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Season</summary>
+                <summary id="product-attribute-season">Season</summary>
                 <input
                   type="text"
-                  aria-label="Season"
+                  aria-labelledby="product-attribute-season"
                   value={season}
                   onChange={(e) => setSeason(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Care</summary>
+                <summary id="product-attribute-care">Care</summary>
                 <input
                   type="text"
-                  aria-label="Care"
+                  aria-labelledby="product-attribute-care"
                   value={care}
                   onChange={(e) => setCare(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Country</summary>
+                <summary id="product-attribute-country">Country</summary>
                 <input
                   type="text"
-                  aria-label="Country"
+                  aria-labelledby="product-attribute-country"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Features</summary>
+                <summary id="product-attribute-features">Features</summary>
                 <input
                   type="text"
-                  aria-label="Features"
+                  aria-labelledby="product-attribute-features"
                   value={features}
                   onChange={(e) => setFeatures(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Tags</summary>
+                <summary id="product-attribute-tags">Tags</summary>
                 <input
                   type="text"
-                  aria-label="Tags"
+                  aria-labelledby="product-attribute-tags"
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
                 />
               </details>
               <details>
-                <summary>Styles</summary>
+                <summary id="product-attribute-styles">Styles</summary>
                 <input
                   type="text"
-                  aria-label="Styles"
+                  aria-labelledby="product-attribute-styles"
                   value={styles}
                   onChange={(e) => setStyles(e.target.value)}
                 />

@@ -75,6 +75,7 @@ function Spotlight({ language }: { language: "en" | "uk" }) {
                         <button
                           className="product-color"
                           aria-label={translateProductText(c.name, language)}
+                          aria-pressed={(selectedColor[p.productId] ?? 0) === index}
                           key={c.value}
                           onClick={() => {
                             setSelectedColor((prev) => ({

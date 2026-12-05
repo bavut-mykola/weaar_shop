@@ -220,7 +220,8 @@ function AdminOrders({ language }: { language: "en" | "uk" }) {
               <div className="admin-orders__pagination-buttons">
                 <button
                   type="button"
-                  aria-label="Previous page"
+                  lang={language}
+                  aria-label={translations[language].pagination.previousPage}
                   onClick={() => {
                     if (page === 1) return;
 
@@ -246,7 +247,8 @@ function AdminOrders({ language }: { language: "en" | "uk" }) {
                 ))}
                 <button
                   type="button"
-                  aria-label="Next page"
+                  lang={language}
+                  aria-label={translations[language].pagination.nextPage}
                   onClick={() => {
                     if (page === totalPages) return;
                     setPage(page + 1);
@@ -295,7 +297,8 @@ function AdminOrders({ language }: { language: "en" | "uk" }) {
                     <button
                       type="button"
                       className="admin-orders__close"
-                      aria-label="Close order details"
+                      lang={language}
+                      aria-label={translations[language].adminOrders.closeDetails}
                       onClick={() => setSelectedOrder(null)}
                     >
                       ×

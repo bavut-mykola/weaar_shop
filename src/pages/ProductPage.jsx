@@ -341,7 +341,7 @@ function ProductPage({ refreshCart, language }) {
           <div className="product-actions-box">
             <div className="product-info">
               <h1 className="product-name">{productName}</h1>
-              <div className="rating-box">
+              <div className="rating-box" role="img" aria-label={text.common.rating(product.rating)}>
                 <div className="rating-stars">
                   {[0, 1, 2, 3, 4].map((index) => {
                     const fill = Math.min(
@@ -377,9 +377,9 @@ function ProductPage({ refreshCart, language }) {
           </div>
 
           <div className="product-colors-box">
-            <h2 className="color-title">{text.product.selectColor}</h2>
+            <h2 className="color-title" id="product-color-title">{text.product.selectColor}</h2>
 
-            <div className="product-colors">
+            <div className="product-colors" role="group" aria-labelledby="product-color-title">
               {product.colors.map((c) => (
                 <div key={c.name} className="procuct-color">
                   <div className="color-box">
@@ -388,6 +388,7 @@ function ProductPage({ refreshCart, language }) {
                       style={{ backgroundColor: c.value }}
                       aria-label={translateProductText(c.name, language)}
                       title={translateProductText(c.name, language)}
+                      aria-pressed={activeColor === c}
                       onClick={() => {
                         if (selectedColor === c) return;
                         setSelectedColor(c);
@@ -410,12 +411,13 @@ function ProductPage({ refreshCart, language }) {
           <div
             className={`product-sizes-box ${maxQuantity === 0 ? "out-of-stock" : ""}`}
           >
-            <h2 className="size-title">{text.product.selectSize}</h2>
-            <div className="size-options">
+            <h2 className="size-title" id="product-size-title">{text.product.selectSize}</h2>
+            <div className="size-options" role="group" aria-labelledby="product-size-title">
               {(product.sizes ?? []).map((s) => (
                 <div key={s} className="sizes-box">
                   <button
                     className={`size-btn ${selectedSize === s ? "active-size" : ""}`}
+                    aria-pressed={selectedSize === s}
                     onClick={() => {
                       if (selectedSize === s) return;
                       setSelectedSize(s);
@@ -613,6 +615,7 @@ function ProductPage({ refreshCart, language }) {
                 <h3>{translateProductText(product.name, language)}</h3>
                 <div
                   className="product-recommendation-rating"
+                  role="img"
                   aria-label={text.common.rating(product.rating)}
                 >
                   <span

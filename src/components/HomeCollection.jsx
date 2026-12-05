@@ -174,6 +174,7 @@ export default function HomeCollection({ products, language }) {
         <div className="home-collection__controls">
           <div
             className="home-collection__dots"
+            role="group"
             aria-label={text.homeCollection.chooseSlide}
           >
             {visibleProducts.map((_, index) => (
@@ -191,7 +192,6 @@ export default function HomeCollection({ products, language }) {
             <button
               className="home-collection__pause"
               type="button"
-              aria-pressed={isPaused}
               onClick={() => setIsPaused(!isPaused)}
             >
               {isPaused ? text.homeCollection.resume : text.homeCollection.pause}
