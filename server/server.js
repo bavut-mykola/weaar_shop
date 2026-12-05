@@ -1274,6 +1274,7 @@ const loginLimiter = rateLimit({
 
 // LOG IN
 app.post("/api/accounts/login", loginLimiter, async (req, res) => {
+  console.log("Login IP:", req.ip);
   try {
     const { email, password } = req.body;
 
