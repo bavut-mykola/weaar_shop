@@ -3,12 +3,9 @@ import searchIcon from "../assets/icons/search.svg";
 import cartIcon from "../assets/icons/cart.svg";
 import phoneIcon from "../assets/icons/phone.svg";
 import userIcon from "../assets/icons/user.svg";
-import lightModeIcon from "../assets/icons/light_mode.svg";
-import darkModeIcon from "../assets/icons/dark_mode.svg";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/navbar.scss";
 import { translations } from "../locales/translations";
-import { useTheme } from "../context/ThemeContext";
 
 function Navbar({
   cartCount,
@@ -83,41 +80,6 @@ function Navbar({
     };
   }, [isMobile]);
 
-  const themeContext = useTheme();
-
-  const themeButtons = (
-    <span
-      style={{
-        display: "inline-grid",
-        marginInlineStart: 14,
-        verticalAlign: "middle",
-      }}
-    >
-      <button
-        type="button"
-        className="header-icon-button theme-toggle-button"
-        style={{
-          gridArea: "1 / 1",
-          visibility: themeContext.theme === "dark" ? "visible" : "hidden",
-        }}
-        onClick={themeContext.toggleTheme}
-      >
-        <img src={lightModeIcon} alt="Light mode" className="head-btn" />
-      </button>
-      <button
-        type="button"
-        className="header-icon-button theme-toggle-button"
-        style={{
-          gridArea: "1 / 1",
-          visibility: themeContext.theme === "light" ? "visible" : "hidden",
-        }}
-        onClick={themeContext.toggleTheme}
-      >
-        <img src={darkModeIcon} alt="Dark mode" className="head-btn" />
-      </button>
-    </span>
-  );
-
   return (
     <header className="head">
       <div className="logo-box">
@@ -183,7 +145,6 @@ function Navbar({
           >
             UK
           </button>
-          {themeButtons}
         </span>
 
         <div className={`search-box`}>
@@ -273,7 +234,6 @@ function Navbar({
           >
             UK
           </button>
-          {themeButtons}
         </span>
       </div>
     </header>

@@ -21,8 +21,7 @@
   max-width: 450px;
   padding: 32px 34px 29px;
   box-sizing: border-box;
-  background: light-dark($color-white, $color-background);
-  outline: 1px solid light-dark(transparent, var(--color-divider-dark));
+  background: $color-white;
 }
 
 .account-profile {
@@ -30,11 +29,10 @@
   align-items: center;
   gap: 18px;
   padding: 0 12px 18px;
-  border-bottom: $border-width solid light-dark(#e5e5e5, var(--color-divider-dark));
+  border-bottom: $border-width solid #e5e5e5;
 }
 
 .account-profile-icon {
-  filter: invert(var(--icon-invert));
   width: 28px;
   height: 28px;
 }
@@ -60,7 +58,7 @@
 
 .account-menu {
   padding: 12px 0 16px;
-  border-bottom: $border-width solid light-dark(#e5e5e5, var(--color-divider-dark));
+  border-bottom: $border-width solid #e5e5e5;
 }
 
 .account-menu-item,
@@ -83,11 +81,7 @@
 
 .account-menu-item:hover,
 .account-logout:hover {
-  background: light-dark(#f5f5f5, $color-gray-button);
-}
-
-.account-menu-icon {
-  filter: invert(var(--icon-invert));
+  background: #f5f5f5;
 }
 
 .account-menu-icon,
@@ -128,7 +122,7 @@
   gap: 18px;
   margin-top: 16px;
   padding: 11px 12px;
-  color: light-dark($color-featured, var(--color-error-dark));
+  color: $color-featured;
 }
 
 .account-logout:hover span {

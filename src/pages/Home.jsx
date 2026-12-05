@@ -147,6 +147,44 @@ function Home({ language }) {
         </div>
       </section>
 
+      <section className="home-editorial" aria-labelledby="editorial-title">
+        <header className="home-editorial__header">
+          <span>W.EAR EDIT — 001</span>
+          <span>{text.home.editorial.essentials}</span>
+        </header>
+        <div className="home-editorial__spread">
+          <figure className="home-editorial__outerwear">
+            <img
+              src="/editorial-images/magazine-section1.jpeg"
+              alt={text.home.editorial.outerwearAlt}
+              loading="lazy"
+            />
+            <figcaption>01 — {text.home.editorial.outerwear}</figcaption>
+          </figure>
+          <div className="home-editorial__copy">
+            <h2 className="home-editorial__title" id="editorial-title">
+              {text.home.editorial.title}
+            </h2>
+            <p>{text.home.editorial.description}</p>
+            <figure className="home-editorial__essentials">
+              <img
+                src="/editorial-images/magazine-section2.jpeg"
+                alt={text.home.editorial.essentialsAlt}
+                loading="lazy"
+              />
+              <figcaption>02 — {text.home.editorial.essentials}</figcaption>
+            </figure>
+            <Link to="/catalog">
+              {text.home.editorial.explore} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+        <div className="home-editorial__footer">
+          <span>W.EAR</span>
+          <span>01 / 01</span>
+        </div>
+      </section>
+
       <section
         className="home-story"
         id="our-story"

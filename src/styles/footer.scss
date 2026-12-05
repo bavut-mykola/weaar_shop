@@ -26,7 +26,6 @@
 
 .footer__logo,
 .footer__bottom-logo {
-  filter: invert(var(--icon-invert));
   display: block;
   margin: 0;
   width: 130px;
@@ -53,7 +52,6 @@
 }
 
 .footer__social {
-  filter: invert(var(--icon-invert));
   width: 40px;
   height: 40px;
   padding: 4px;
@@ -330,7 +328,6 @@
   }
 
   .footer__logo {
-  filter: invert(var(--icon-invert));
     width: 100px;
     height: 28px;
   }

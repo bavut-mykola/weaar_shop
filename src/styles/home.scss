@@ -114,7 +114,7 @@
 .home-collection,
 .home-categories,
 .home-story {
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid #eeeeee;
 }
 .home-collection {
   padding: desktop(62) desktop(46) desktop(70);
@@ -133,7 +133,7 @@
   }
   &__card {
     flex: 0 0 calc((100% - 2 * var(--collection-gap)) / 3);
-    border: 1px solid light-dark(#ededed, var(--color-divider-dark));
+    border: 1px solid #ededed;
     min-width: 0;
     aspect-ratio: 540 / 710;
     background: $color-white;
@@ -206,7 +206,7 @@
   }
   &__card {
     position: relative;
-    border: 1px solid light-dark(#ededed, var(--color-divider-dark));
+    border: 1px solid #ededed;
     overflow: hidden;
     display: flex;
     grid-column: span 2;
@@ -216,10 +216,6 @@
     padding: desktop(24);
     background: $color-white;
     text-decoration: none;
-    &:has(.home-categories__image--contain) {
-      background: #fcfcfc;
-    }
-
     .home-button {
       position: relative;
       z-index: 1;
@@ -233,19 +229,6 @@
       background: $color-white;
       color: $color-black;
     }
-    [data-theme="dark"] & {
-      .home-button {
-        background: $color-background;
-        border-color: $color-gray-line;
-        color: $color-black;
-      }
-
-      &:hover .home-button,
-      &:focus-visible .home-button {
-        background: $color-gray-button;
-      }
-    }
-
     &:nth-child(n + 4) {
       grid-column: span 3;
     }
@@ -301,12 +284,121 @@
   }
 }
 
+.home-editorial {
+  padding: clamp(20px, 2.5vw, 45px);
+  border-top: 1px solid #eeeeee;
+  background: $color-white;
+  font-size: clamp(16px, 1.75vw, 32px);
+  line-height: 1.4;
+
+  &__header,
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+
+    span:last-child {
+      text-align: right;
+    }
+  }
+
+  &__header {
+    padding-bottom: clamp(24px, 3.25vw, 59px);
+    font-size: clamp(13px, 1.6vw, 29px);
+    text-transform: uppercase;
+  }
+
+  &__spread {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 2.2vw, 40px);
+    padding-block: clamp(24px, 3.25vw, 59px);
+  }
+
+  &__copy {
+    display: grid;
+    align-content: start;
+    gap: clamp(20px, 2.2vw, 40px);
+
+    h2.home-editorial__title {
+      font-size: clamp(28px, 3.65vw, 66px);
+      text-align: left;
+    }
+
+    p {
+      font-family: system-ui, sans-serif;
+      font-weight: 350;
+    }
+
+    a {
+      justify-self: start;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+
+      &:hover,
+      &:focus-visible {
+        color: $color-gray-text;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: color 160ms ease;
+      }
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  figcaption,
+  &__footer {
+    color: $color-gray-text;
+  }
+
+  &__outerwear {
+    img {
+      aspect-ratio: 4 / 5;
+    }
+
+    figcaption {
+      margin-top: 7px;
+    }
+  }
+
+  &__essentials {
+    img {
+      aspect-ratio: 16 / 9;
+    }
+
+    figcaption {
+      margin-top: clamp(8px, 2.2vw, 40px);
+    }
+  }
+
+  &__footer {
+    padding-top: clamp(24px, 3.25vw, 59px);
+  }
+
+  @media (max-width: 440px) {
+    &__spread {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
 .home-guide {
   padding: clamp(36px, 4vw, 72px) clamp(20px, 6vw, 108px);
-  border-top: 1px solid var(--color-divider);
-  border-bottom: 1px solid var(--color-divider);
+  border-top: 1px solid #eeeeee;
+  border-bottom: 1px solid #eeeeee;
   background: $color-white;
-  color: light-dark(#858789, var(--color-gray-text));
+  color: #858789;
   font-family: Arial, sans-serif;
   font-size: clamp(16px, 1.1vw, 20px);
   line-height: 1.65;
@@ -314,7 +406,7 @@
   h2,
   h3 {
     margin: 0 0 30px;
-    color: light-dark(#333, var(--color-gray-text));
+    color: #333;
     font-size: clamp(26px, 2.2vw, 40px);
     font-weight: 700;
     line-height: 1.2;
@@ -445,7 +537,7 @@
     width: desktop(36);
     height: desktop(36);
   }
-  .header-icon-button:not(.theme-toggle-button):hover {
+  .header-icon-button:hover {
     background: $color-white;
     color: $color-black;
   }

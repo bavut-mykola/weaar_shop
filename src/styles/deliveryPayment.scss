@@ -5,7 +5,7 @@
   margin: 0 auto;
   padding: clamp(36px, 4.8vw, 86px) clamp(20px, 6vw, 108px);
   background: $color-white;
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid #eeeeee;
   color: $color-black;
   font-family: Arial, sans-serif;
   font-size: clamp(16px, 1.4vw, 22px);
@@ -35,7 +35,7 @@
 
     p {
       max-width: 660px;
-      color: light-dark(#626262, var(--color-gray-text));
+      color: #626262;
     }
   }
 
@@ -66,7 +66,7 @@
         flex: 1;
         min-width: 24px;
         height: 1px;
-        background: light-dark(#bcbcbc, var(--color-gray-line));
+        background: #bcbcbc;
       }
     }
 
@@ -78,7 +78,7 @@
 
     p,
     li {
-      color: light-dark(#626262, var(--color-gray-text));
+      color: #626262;
     }
 
     p + p {
@@ -117,7 +117,7 @@
 
     > div:first-child {
       padding-right: clamp(24px, 4vw, 64px);
-      border-right: 1px solid light-dark(#bcbcbc, var(--color-gray-line));
+      border-right: 1px solid #bcbcbc;
     }
 
     > div + div {
@@ -138,7 +138,7 @@
     }
 
     dt {
-      color: light-dark(#858585, var(--color-gray-text));
+      color: #858585;
     }
 
     dd {
@@ -155,7 +155,7 @@
     > div:first-child {
       padding: 0 0 28px;
       border-right: 0;
-      border-bottom: 1px solid light-dark(#bcbcbc, var(--color-gray-line));
+      border-bottom: 1px solid #bcbcbc;
     }
 
     > div + div {

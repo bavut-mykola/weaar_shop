@@ -18,8 +18,7 @@
   max-width: 395px;
   padding: 28px 20px 17px;
   box-sizing: border-box;
-  background: light-dark($color-white, $color-background);
-  outline: 1px solid light-dark(transparent, var(--color-divider-dark));
+  background: $color-white;
 }
 
 .account-settings-header {
@@ -27,7 +26,7 @@
   align-items: center;
   min-height: 79px;
   padding-bottom: 19px;
-  border-bottom: $border-width solid light-dark(#e6e6e6, var(--color-divider-dark));
+  border-bottom: $border-width solid #e6e6e6;
 }
 
 .account-settings-avatar {
@@ -37,11 +36,10 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: light-dark(#d9d9d9, $color-gray);
+  background: #d9d9d9;
 }
 
 .account-settings-avatar img {
-  filter: invert(var(--icon-invert));
   width: 28px;
   height: 28px;
 }
@@ -95,7 +93,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: $border-width solid light-dark(#e6e6e6, var(--color-divider-dark));
+  border-bottom: $border-width solid #e6e6e6;
   color: $color-black;
   font-size: 14px;
   line-height: 20px;
@@ -106,7 +104,7 @@
   margin-bottom: 0;
   padding: 0;
   border: 0;
-  border-bottom: $border-width solid light-dark(#e5e5e5, var(--color-divider-dark));
+  border-bottom: $border-width solid #e5e5e5;
   background: transparent;
 }
 
@@ -172,8 +170,8 @@
   margin-top: 16px;
   padding: 0;
   border: 0;
-  background: light-dark($color-black, $color-gray-button);
-  color: light-dark($color-white, $color-black);
+  background: $color-black;
+  color: $color-white;
   font-family: $font-caption;
   font-size: 15px;
   font-weight: $font-weight-extra-bold;
@@ -213,9 +211,9 @@
   flex: 0 0 auto;
   min-height: 34px;
   padding: 0 12px;
-  border: 1px solid light-dark(#d00000, var(--color-error-dark));
+  border: 1px solid #d00000;
   background: $color-white;
-  color: light-dark(#d00000, var(--color-error-dark));
+  color: #d00000;
   font-family: $font-main;
   font-size: 11px;
   font-weight: $font-weight-regular;
@@ -227,14 +225,14 @@
 }
 
 .account-settings-delete:hover {
-  background: light-dark(#d00000, var(--color-error-dark));
+  background: #d00000;
   color: $color-white;
 }
 
 .account-settings-confirmation {
   margin-top: 14px;
   padding: 14px;
-  border: 1px solid light-dark(#d00000, var(--color-error-dark));
+  border: 1px solid #d00000;
   background: $color-white;
   color: $color-black;
 }
@@ -255,9 +253,9 @@
   min-width: 58px;
   min-height: 30px;
   padding: 0 10px;
-  border: 1px solid light-dark(#d00000, var(--color-error-dark));
+  border: 1px solid #d00000;
   background: $color-white;
-  color: light-dark(#d00000, var(--color-error-dark));
+  color: #d00000;
   font-family: $font-main;
   font-size: 11px;
   font-weight: $font-weight-regular;
@@ -265,18 +263,18 @@
 }
 
 .account-settings-confirmation-button--yes {
-  background: light-dark(#d00000, var(--color-error-dark));
+  background: #d00000;
   color: $color-white;
 }
 
 .account-settings-confirmation-button:hover {
-  background: light-dark(#d00000, var(--color-error-dark));
+  background: #d00000;
   color: $color-white;
 }
 
 .account-settings-confirmation-button--yes:hover {
   background: $color-white;
-  color: light-dark(#d00000, var(--color-error-dark));
+  color: #d00000;
 }
 
 @media (max-width: 480px) {
@@ -305,7 +303,7 @@
   border: 0;
   border-radius: 50px;
   outline: none;
-  background: light-dark(#ededed, $color-gray-button);
+  background: #ededed;
   color: $color-black;
   font: 12px $font-main;
 }
@@ -326,7 +324,7 @@
 }
 
 .account-settings-input-wrap input:focus {
-  box-shadow: 0 0 0 1px light-dark(#d5d5d5, $color-gray-line);
+  box-shadow: 0 0 0 1px #d5d5d5;
 }
 
 .account-settings-input-clear {

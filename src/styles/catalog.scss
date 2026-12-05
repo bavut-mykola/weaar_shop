@@ -131,7 +131,7 @@
 .skeleton-rating,
 .skeleton-price,
 .mobile-skeleton-button {
-  background: var(--color-gray-button);
+  background: #dedede;
 }
 
 .catalog-skeleton-title {
@@ -269,7 +269,7 @@
 }
 
 .catalog__sort-label {
-  color: light-dark(rgb(17, 17, 17), var(--color-black));
+  color: rgb(17, 17, 17);
   font-size: 12px;
   margin-top: 2px;
   font-weight: $font-weight-regular;
@@ -311,9 +311,9 @@
   min-width: 188px;
   margin: 0;
   padding: 8px;
-  border: 1px solid light-dark(rgba(17, 17, 17, 0.08), var(--color-divider-dark));
+  border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: 18px;
-  background: var(--color-surface);
+  background: #ffffff;
   box-shadow: 0 22px 48px rgba(17, 17, 17, 0.12);
   list-style: none;
   z-index: 20;
@@ -339,7 +339,7 @@
 
     &:hover,
     &.is-selected {
-      background: light-dark(#f5f2ee, var(--color-gray-button));
+      background: #f5f2ee;
       color: $color-black;
     }
   }
@@ -367,7 +367,7 @@
 
 .catalog-filter__section {
   padding: 0 0 14px;
-  border-bottom: 1px solid var(--color-control-border);
+  border-bottom: 1px solid #cecece;
 }
 
 .catalog-filter__section + .catalog-filter__section {
@@ -444,7 +444,7 @@ input[type="range"] {
     width: 16px;
     height: 16px;
     border-radius: 0;
-    background: light-dark(#000000, var(--color-black));
+    background: #000000;
     cursor: pointer;
   }
   &::-moz-range-thumb {
@@ -453,7 +453,7 @@ input[type="range"] {
     width: 16px;
     height: 16px;
     border-radius: 0;
-    background: light-dark(#000000, var(--color-black));
+    background: #000000;
     cursor: pointer;
   }
 }
@@ -543,7 +543,7 @@ input[type="range"] {
   gap: 8px;
   padding: 32px 20px;
   box-sizing: border-box;
-  border: 1px solid var(--color-control-border);
+  border: 1px solid #cecece;
   background: $color-white;
   color: $color-black;
   text-align: center;
@@ -736,7 +736,7 @@ input[type="range"] {
   gap: 8px;
   margin-top: 17px;
   padding-top: 17px;
-  border-top: 1px solid var(--color-control-border);
+  border-top: 1px solid #cecece;
   font-size: 14px;
 
   button {
@@ -1033,7 +1033,7 @@ input[type="range"] {
     min-height: 0;
     overflow-y: auto;
     padding: 14px 12px 16px;
-    border: 1px solid light-dark(#b8b8b8, var(--color-gray-line));
+    border: 1px solid #b8b8b8;
     border-radius: 0;
     background: $color-white;
     box-shadow: 8px 0 24px rgb(0 0 0 / 12%);
@@ -1057,7 +1057,7 @@ input[type="range"] {
     align-items: center;
     justify-content: space-between;
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--color-control-border);
+    border-bottom: 1px solid #cecece;
 
     .catalog-filter__title {
       margin: 0;
@@ -1223,164 +1223,6 @@ input[type="range"] {
 }
 
 .catalog .catalog-filter__range {
-  background: var(--color-skeleton);
+  background: #e0e0e0;
   border-radius: 3px;
-}
-
-[data-theme="dark"] {
-  .catalog,
-  .failed-main-box {
-    --catalog-hover: var(--color-gray-button);
-    --catalog-selected: #4c4c4c;
-    --catalog-selection: #adadad;
-
-    :is(button, a, input[type="range"]):focus-visible {
-      outline: 2px solid $color-black;
-      outline-offset: 3px;
-    }
-
-    :is(.product-card-button, .catalog-filter__apply, .catalog-empty-state__reset, .failed-try-btn) {
-      border-color: $color-gray-line;
-      border-radius: 0;
-      background: $color-background;
-      color: $color-black;
-
-      &:hover:not(:disabled),
-      &:focus-visible:not(:disabled) {
-        border-color: var(--catalog-selection);
-        background: var(--catalog-hover);
-        color: $color-black;
-      }
-    }
-  }
-
-  .catalog {
-    .image-box {
-      background: #fff;
-    }
-
-    .product-name,
-    .product-price {
-      color: $color-black;
-    }
-
-    .rating,
-    .search-results__empty,
-    .catalog__eyebrow,
-    .catalog__sort-label,
-    .catalog-filter__price-labels {
-      color: $color-gray-text;
-    }
-
-    .rating-star {
-      color: #626262;
-    }
-
-    .catalog-filter,
-    .catalog-empty-state,
-    .filter-skeleton-box,
-    .catalog__sort-menu {
-      background: $color-background;
-    }
-
-    .catalog-filter,
-    .catalog__sort-menu {
-      box-shadow: none;
-    }
-
-    .catalog__sort-menu,
-    .catalog__sort-menu button {
-      border-radius: 0;
-    }
-
-    .catalog__sort-menu {
-      border-color: $color-gray-line;
-
-      button:hover {
-        background: var(--catalog-hover);
-      }
-
-      button.is-selected {
-        background: var(--catalog-selected);
-      }
-    }
-
-    .catalog-filter__links {
-      p,
-      .category-text {
-        color: $color-gray-text;
-      }
-
-      p:hover {
-        color: $color-black;
-      }
-
-      .category-text.is-active,
-      .style-text.is-muted {
-        color: #fff;
-      }
-    }
-
-    .catalog-filter__range {
-      border-radius: 0;
-      background: $color-gray-line;
-    }
-
-    .catalog-filter__slider-container {
-      input::-webkit-slider-thumb {
-        border-radius: 0;
-        background: var(--color-review-star);
-      }
-
-      input::-moz-range-thumb {
-        border-radius: 0;
-        background: var(--color-review-star);
-      }
-    }
-
-    .catalog-filter-trigger:hover,
-    .catalog-filter__close:hover {
-      background: var(--catalog-hover);
-    }
-
-    .catalog-filter__sizes button,
-    .catalog-pagination button {
-      border-color: $color-gray-line;
-      background: $color-background;
-      color: $color-black;
-
-      &:hover {
-        border-color: var(--catalog-selection);
-        background: var(--catalog-hover);
-        color: $color-black;
-      }
-
-      &.active,
-      &.is-current {
-        border-color: var(--catalog-selection);
-        background: var(--catalog-selected);
-      }
-
-      &.catalog-pagination__ellipsis {
-        border-color: var(--color-divider-dark);
-        background: $color-white;
-        color: $color-gray-text;
-      }
-    }
-
-    .skeleton-image {
-      background: var(--catalog-selected);
-    }
-
-    .catalog-filter-backdrop {
-      background: rgb(0 0 0 / 56%);
-    }
-  }
-
-  .failed-main-box {
-    .failed-text-box p,
-    .failed-try-btn:disabled {
-      color: $color-gray-text;
-    }
-  }
 }

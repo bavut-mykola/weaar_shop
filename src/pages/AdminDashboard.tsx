@@ -286,28 +286,22 @@ export default function AdminDashboard() {
                   <h3 id="admin-sales-title">Sales Overview</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={sales}>
-                      <CartesianGrid vertical={false} stroke="light-dark(#E5E5E5, var(--color-divider-dark))" />
+                      <CartesianGrid vertical={false} stroke="#E5E5E5" />
                       <XAxis
                         dataKey="date"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: "light-dark(#777777, var(--color-gray-text))" }}
+                        tick={{ fontSize: 12, fill: "#777777" }}
                       />
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fontSize: 12, fill: "light-dark(#777777, var(--color-gray-text))" }}
+                        tick={{ fontSize: 12, fill: "#777777" }}
                       />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "var(--color-surface)",
-                          borderColor: "light-dark(#ccc, var(--color-gray-line))",
-                        }}
-                        itemStyle={{ color: "var(--color-black)" }}
-                      />
+                      <Tooltip />
                       <Line
                         dataKey="revenue"
-                        stroke="light-dark(#222222, var(--color-black))"
+                        stroke="#222222"
                         strokeWidth={2}
                         type="monotone"
                         dot={false}

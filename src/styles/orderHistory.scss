@@ -19,7 +19,7 @@
 
     p {
       margin: 12px 0 0;
-      color: light-dark(#464646, var(--color-gray-text));
+      color: #464646;
       font-size: clamp(16px, 1.35vw, 28px);
     }
   }
@@ -38,7 +38,7 @@
   align-items: center;
   padding: clamp(8px, 0.65vw, 16px) clamp(12px, 2vw, 56px);
   border: 1px solid $color-gray;
-  background: light-dark($color-white, $color-background);
+  background: $color-white;
 }
 
 .order-card-heading {
@@ -55,7 +55,7 @@
   time {
     display: block;
     margin-top: 4px;
-    color: light-dark(#464646, var(--color-gray-text));
+    color: #464646;
     font-size: clamp(13px, 1.15vw, 25px);
   }
 }
@@ -71,7 +71,7 @@
   width: min(31%, clamp(48px, 5.2vw, 132px));
   aspect-ratio: 1.16;
   overflow: hidden;
-  background: light-dark(#f1f1f1, var(--color-background));
+  background: #f1f1f1;
 
   img {
     width: 100%;
@@ -81,7 +81,6 @@
   }
 
   .order-thumbnail-placeholder {
-    filter: invert(var(--icon-invert));
     width: 35%;
     height: auto;
   }
@@ -93,7 +92,7 @@
 }
 
 .order-item-count {
-  color: light-dark(#464646, var(--color-gray-text));
+  color: #464646;
   white-space: nowrap;
 }
 

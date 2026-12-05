@@ -260,7 +260,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
                           key={index}
                           style={{
                             color:
-                              review.rating > index ? "var(--color-review-star)" : "var(--color-review-star-empty)",
+                              review.rating > index ? "#4b4b4b" : "#dedede",
                           }}
                         >
                           ★

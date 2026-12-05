@@ -50,7 +50,7 @@
       box-sizing: border-box;
       padding: 12px 18px;
       border: 1px solid $color-black;
-      background: light-dark(#f8f8f8, var(--color-background));
+      background: #f8f8f8;
       list-style: none;
       cursor: pointer;
 
@@ -78,7 +78,7 @@
     z-index: 5;
     padding: 6px;
     border: 1px solid $color-black;
-    background: light-dark(#f8f8f8, var(--color-background));
+    background: #f8f8f8;
     box-shadow: 0 8px 20px rgb(0 0 0 / 8%);
   }
 
@@ -87,15 +87,15 @@
     line-height: 1.4;
     cursor: pointer;
 
-    &:hover { background: light-dark(#e8e8e8, var(--color-gray-button)); }
+    &:hover { background: #e8e8e8; }
     &--selected { background: $color-black; color: $color-white; }
-    &--selected:hover { background: light-dark(#222, #d9d9d9); }
+    &--selected:hover { background: #222; }
   }
 
   &__card {
     min-width: 0;
     padding: clamp(24px, 3vw, 40px);
-    background: light-dark(#f8f8f8, var(--color-background));
+    background: #f8f8f8;
   }
 
   &__header {
@@ -114,16 +114,16 @@
   }
 
   &__rating { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  &__stars { display: flex; color: var(--color-review-star); font-size: 24px; line-height: 1; }
+  &__stars { display: flex; color: #4b4b4b; font-size: 24px; line-height: 1; }
   &__star {
-    background: linear-gradient(to right, var(--color-review-star) var(--fill), var(--color-review-star-empty) var(--fill));
+    background: linear-gradient(to right, #4b4b4b var(--fill), #dedede var(--fill));
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   &__text {
     margin: 40px 0 48px;
-    color: light-dark(#808080, var(--color-gray-text));
+    color: #808080;
     font-size: clamp(16px, 1.6vw, 18px);
     line-height: 1.65;
     overflow-wrap: anywhere;
@@ -131,7 +131,7 @@
   }
 
   &__date {
-    color: light-dark(#808080, var(--color-gray-text));
+    color: #808080;
     font-size: 16px;
     // Keep slash-separated dates from becoming fraction glyphs in Coda.
     font-variant-ligatures: none;
@@ -183,12 +183,12 @@
     height: 30px;
     padding: 0;
 
-    img { filter: invert(var(--icon-invert)); width: 22px; height: 22px; }
+    img { width: 22px; height: 22px; }
     &--left { margin-right: 5px; }
     &--left img { transform: rotate(-90deg); }
     &--right { margin-left: 5px; }
     &--right img { transform: rotate(90deg); }
-    &:hover img { filter: brightness(0) invert(calc(1 - var(--icon-invert))); }
+    &:hover img { filter: brightness(0) invert(1); }
   }
 
   &__button {
@@ -233,7 +233,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--color-review-star);
+    color: #4b4b4b;
     font: inherit;
     font-size: 30px;
     line-height: 1;
@@ -252,7 +252,7 @@
     textarea {
       box-sizing: border-box;
       width: 100%;
-      border: 1px solid light-dark(#6e6e6e, var(--color-gray-line));
+      border: 1px solid #6e6e6e;
       border-radius: 0;
       padding: 12px 16px;
       background: $color-white;
@@ -272,7 +272,7 @@
   }
 
   &__error {
-    color: light-dark(#d32f2f, var(--color-error-dark));
+    color: #d32f2f;
   }
 
   &__submit {
