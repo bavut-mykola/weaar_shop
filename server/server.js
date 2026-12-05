@@ -511,7 +511,18 @@ app.get("/api/products/search-data", async (req, res) => {
             ORDER BY c.id
             LIMIT 1
           )
-        ) AS images
+        ) AS images,
+        (
+          SELECT json_agg(
+            json_build_object(
+              'language', t.language,
+              'name', t.name,
+              'search_keywords', t.search_keywords
+            )
+          )
+          FROM product_translations AS t
+          WHERE t.product_id = p.id
+        ) AS translations
       FROM products AS p
       ORDER BY p.id
     `);

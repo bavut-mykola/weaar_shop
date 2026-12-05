@@ -44,7 +44,13 @@ function SearchResult({ language }) {
   const fuse = useMemo(
     () =>
       new Fuse(searchProducts, {
-        keys: ["name", "category", "subcategory"],
+        keys: [
+          "name",
+          "category",
+          "subcategory",
+          "translations.name",
+          "translations.search_keywords",
+        ],
         threshold: 0.4,
         ignoreLocation: true,
       }),
@@ -216,8 +222,12 @@ function SearchResult({ language }) {
                   aria-expanded={isSortOpened}
                   onClick={() => setIsSortOpened((open) => !open)}
                 >
-                  <span className="catalog__sort-label">{text.catalog.sortBy}</span>
-                  <span className="catalog__sort-value">{translateDisplay(selectedSort, language)}</span>
+                  <span className="catalog__sort-label">
+                    {text.catalog.sortBy}
+                  </span>
+                  <span className="catalog__sort-value">
+                    {translateDisplay(selectedSort, language)}
+                  </span>
                   <span className="catalog__sort-caret" aria-hidden="true" />
                 </button>
 
@@ -272,7 +282,9 @@ function SearchResult({ language }) {
               aria-label={text.search.filterRegion}
             >
               <div className="catalog-filter__mobile-header">
-                <h2 className="catalog-filter__title">{text.catalog.filters}</h2>
+                <h2 className="catalog-filter__title">
+                  {text.catalog.filters}
+                </h2>
                 <button
                   className="catalog-filter__close"
                   type="button"
@@ -283,7 +295,9 @@ function SearchResult({ language }) {
                 </button>
               </div>
               <section className="catalog-filter__section">
-                <h2 className="catalog-filter__title">{text.catalog.filters}</h2>
+                <h2 className="catalog-filter__title">
+                  {text.catalog.filters}
+                </h2>
                 <div className="catalog-filter__links">
                   {categories.map((category) => (
                     <p
@@ -412,7 +426,9 @@ function SearchResult({ language }) {
               </section>
 
               <section className="catalog-filter__section catalog-filter__dress-style">
-                <h2 className="catalog-filter__title">{text.catalog.dressStyle}</h2>
+                <h2 className="catalog-filter__title">
+                  {text.catalog.dressStyle}
+                </h2>
                 <div className="catalog-filter__links">
                   {styles.map((style) => (
                     <p
@@ -461,7 +477,9 @@ function SearchResult({ language }) {
                       </Link>
                     </div>
                     <div className="product-inf">
-                      <h3 className="product-name">{translateProductText(product.name, language)}</h3>
+                      <h3 className="product-name">
+                        {translateProductText(product.name, language)}
+                      </h3>
                       <div className="rating-box">
                         <div className="rating-stars">
                           {[0, 1, 2, 3, 4].map((index) => {
@@ -482,8 +500,13 @@ function SearchResult({ language }) {
                         </div>
                         <p className="rating">{product.rating} / 5</p>
                       </div>
-                      <p className="product-price" translate="no">${product.price}</p>
-                      <Link to={`/catalog/product/${product.id}`} className="product-card-button">
+                      <p className="product-price" translate="no">
+                        ${product.price}
+                      </p>
+                      <Link
+                        to={`/catalog/product/${product.id}`}
+                        className="product-card-button"
+                      >
                         {text.common.seeProduct}
                       </Link>
                     </div>
@@ -493,17 +516,19 @@ function SearchResult({ language }) {
               {displayedProductResults.length === 0 && (
                 <p className="search-results__empty">{text.search.empty}</p>
               )}
-              <nav className="catalog-pagination" aria-label={text.pagination.label}>
+              <nav
+                className="catalog-pagination"
+                aria-label={text.pagination.label}
+              >
                 <button
-                      className="catalog-pagination__boundary"
-                      type="button"
-                      onClick={() => setPage(1)}
-                      aria-label={text.pagination.first}
-                    >
-                      «
-                    </button>
-                      <ol className="catalog-pagination__pages">
-
+                  className="catalog-pagination__boundary"
+                  type="button"
+                  onClick={() => setPage(1)}
+                  aria-label={text.pagination.first}
+                >
+                  «
+                </button>
+                <ol className="catalog-pagination__pages">
                   {visiblePages.map((pageNumber) => (
                     <li key={pageNumber}>
                       <button
@@ -518,21 +543,24 @@ function SearchResult({ language }) {
                   ))}
                   {startPage + 4 < totalPages && (
                     <li>
-                      <button type="button" aria-label={text.pagination.more} disabled>
+                      <button
+                        type="button"
+                        aria-label={text.pagination.more}
+                        disabled
+                      >
                         ...
                       </button>
                     </li>
                   )}
-
                 </ol>
-                      <button
-                      className="catalog-pagination__boundary"
-                      type="button"
-                      onClick={() => setPage(totalPages)}
-                      aria-label={text.pagination.last}
-                    >
-                      »
-                    </button>
+                <button
+                  className="catalog-pagination__boundary"
+                  type="button"
+                  onClick={() => setPage(totalPages)}
+                  aria-label={text.pagination.last}
+                >
+                  »
+                </button>
               </nav>
             </div>
           </div>
