@@ -1,7 +1,6 @@
-import { createHmac } from "node:crypto";
-import { isIP } from "node:net";
+/// <reference types="node" />
 
-export default async function proxy(request: Request) {
+async function proxy(request: Request) {
   const url = new URL(request.url);
   const headers = new Headers();
   for (const name of [
@@ -18,6 +17,11 @@ export default async function proxy(request: Request) {
   }
 
   if (request.method === "POST") {
+    const [{ createHmac }, { isIP }] = await Promise.all([
+      import("node:crypto"),
+      import("node:net"),
+    ]);
+
     // Vercel sets this header at public ingress. Never forward the caller's chain.
     const ip = request.headers.get("x-forwarded-for");
     const secret = process.env.AUTH_RATE_LIMIT_PROXY_SECRET;
@@ -69,3 +73,5 @@ export default async function proxy(request: Request) {
     return Response.json({ message: "Authentication temporarily unavailable" }, { status: 503 });
   }
 }
+
+module.exports = proxy;
