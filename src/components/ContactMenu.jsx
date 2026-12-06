@@ -1,5 +1,6 @@
 import { translations } from "../locales/translations";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 import facebookIcon from "../assets/icons/facebook.svg";
 import instagramIcon from "../assets/icons/instagram.svg";
@@ -10,14 +11,25 @@ import "../styles/contact-menu.scss";
 
 function ContactMenu({ isOpen, onClose, contactInfo, language }) {
   const closeBtnRef = useRef();
+  const dialogRef = useRef();
 
   const text = translations[language];
+
   useEffect(() => {
     if (!isOpen) return undefined;
+
+    const root = document.getElementById("root");
+
+    const focusableElements =
+      dialogRef.current.querySelectorAll("button, a[href]");
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
 
     const previousFocusedElement = document.activeElement;
 
     closeBtnRef.current?.focus();
+    root.inert = true;
 
     const previousOverflow = document.body.style.overflow;
     const previousPaddingRight = document.body.style.paddingRight;
@@ -27,6 +39,18 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         onClose();
+      }
+
+      if (event.key === "Tab") {
+        if (lastElement === document.activeElement && !event.shiftKey) {
+          event.preventDefault();
+          firstElement.focus();
+        }
+
+        if (firstElement === document.activeElement && event.shiftKey) {
+          event.preventDefault();
+          lastElement.focus();
+        }
       }
     }
 
@@ -40,13 +64,14 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
       document.body.style.overflow = previousOverflow;
       document.body.style.paddingRight = previousPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
+      root.inert = false;
       previousFocusedElement?.focus();
     };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="contact-menu__backdrop"
       onMouseDown={(event) => {
@@ -62,6 +87,7 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
         aria-modal="true"
         aria-labelledby="contact-menu-title"
         onMouseDown={(event) => event.stopPropagation()}
+        ref={dialogRef}
       >
         <header className="contact-menu__header">
           <div className="contact-menu__title-wrap">
@@ -121,7 +147,8 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
           </ContactCard>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
