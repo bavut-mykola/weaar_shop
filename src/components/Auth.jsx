@@ -191,7 +191,13 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
     <>
       <main className="main-form-box">
         {googleError && (
-          <div className="google-error" role="dialog" aria-modal="true" aria-labelledby="google-error-title" aria-describedby="google-error-description">
+          <div
+            className="google-error"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="google-error-title"
+            aria-describedby="google-error-description"
+          >
             <div className="google-error-menu">
               <h3 id="google-error-title">{text.auth.signInFailed}</h3>
               <p id="google-error-description" className="google-error-message">
@@ -218,7 +224,9 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
         <div className="auth-form-panel">
           <form className="form-content-box" onSubmit={(e) => handleSubmit(e)}>
             <div className="form-logo">
-              <h1>{isCreatingAccount ? text.auth.createAccount : text.auth.logIn}</h1>
+              <h1>
+                {isCreatingAccount ? text.auth.createAccount : text.auth.logIn}
+              </h1>
             </div>
             {[
               {
@@ -241,6 +249,15 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                       a.type === "password" && isPasswordShowing
                         ? "text"
                         : a.type
+                    }
+                    aria-invalid={
+                      a.type === "email"
+                        ? isEmptyField.emptyEmail || isWrongField.wrongEmail
+                        : isEmptyField.emptyPassword ||
+                          isWrongField.wrongPassword
+                    }
+                    aria-describedby={
+                      a.type === "email" ? "email-error" : "password-error"
                     }
                     placeholder={
                       a.type === "email"
@@ -313,7 +330,9 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                       type="button"
                       className="eye-btn-box"
                       aria-label={
-                        isPasswordShowing ? text.auth.hidePassword : text.auth.showPassword
+                        isPasswordShowing
+                          ? text.auth.hidePassword
+                          : text.auth.showPassword
                       }
                       onClick={() => setIsPasswordShowing(!isPasswordShowing)}
                     >
@@ -327,7 +346,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                 </div>
                 {a.type === "email" ? (
                   <div className="errors-form-box">
-                    <p className="form-error">
+                    <p className="form-error" id="email-error">
                       {isEmptyField.emptyEmail
                         ? text.auth.emailEmpty
                         : isWrongField.wrongEmail
@@ -337,7 +356,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                   </div>
                 ) : (
                   <div className="errors-form-box">
-                    <p className="form-error">
+                    <p className="form-error" id="password-error">
                       {isEmptyField.emptyPassword
                         ? text.auth.passwordEmpty
                         : isWrongField.wrongPassword
@@ -349,7 +368,11 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
               </div>
             ))}
 
-            {serverError && <p className="form-error">{translateDisplay(serverError, language)}</p>}
+            {serverError && (
+              <p className="form-error" role="alert">
+                {translateDisplay(serverError, language)}
+              </p>
+            )}
 
             <div className="form-buttons-box">
               <button
@@ -406,9 +429,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
 
             <div className="form-bottom-box">
               <p className="form-bottom-text">
-                {isCreatingAccount
-                  ? text.auth.hasAccount
-                  : text.auth.noAccount}
+                {isCreatingAccount ? text.auth.hasAccount : text.auth.noAccount}
                 <button
                   type="button"
                   className="auth-mode-toggle"

@@ -32,6 +32,10 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState<{
+    productId: number;
+    invalidQuantities: Pick<InventoryChange, "colorId" | "sizeId">[];
+  } | null>(null);
 
   const [isSending, setIsSending] = useState<boolean>(false);
 
@@ -105,6 +109,16 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
     });
 
     setProducts(updatedProducts);
+    setSaveError((current) => {
+      if (current?.productId !== productId) return current;
+
+      return {
+        ...current,
+        invalidQuantities: current.invalidQuantities.filter(
+          (entry) => entry.colorId !== colorId || entry.sizeId !== sizeId,
+        ),
+      };
+    });
   }
 
   async function saveChanges(productId: number) {
@@ -143,6 +157,7 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
     if (changes.length === 0) return;
 
     try {
+      setSaveError(null);
       setIsSending(true);
 
       const res = await fetch(`${API_URL}/api/admin/inventory/${productId}`, {
@@ -156,10 +171,17 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
         alert(
           "Stock has changed since you opened this page. Please refresh and try again.",
         );
+        return;
       }
 
       if (!res.ok) {
-        throw new Error("some fuckin error");
+        setSaveError({
+          productId,
+          invalidQuantities: res.status === 400
+            ? changes.filter(({ quantity }) => !Number.isInteger(quantity) || quantity < 0)
+            : [],
+        });
+        return;
       }
 
       setOriginalProducts(
@@ -173,6 +195,7 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
       );
     } catch (error) {
       console.log(error);
+      setSaveError({ productId, invalidQuantities: [] });
     } finally {
       setIsSending(false);
     }
@@ -219,6 +242,10 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
         className="admin-inventory__content"
         aria-labelledby="inventory-heading"
       >
+        <p className="visually-hidden" role="alert">
+          {saveError && stockLabels.saveError}
+          {Boolean(saveError?.invalidQuantities.length) && ` ${stockLabels.quantityError}`}
+        </p>
         <header className="admin-inventory__heading">
           <h1 id="inventory-heading">Inventory</h1>
           <p>Manage product stock and availability</p>
@@ -284,41 +311,51 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
                               {color.name}
                             </span>
                           </th>
-                          {sizes.map((size) => (
-                            <td key={size} role="cell">
-                              <span
-                                className="admin-inventory__size"
-                                aria-hidden="true"
-                              >
-                                {size}
-                              </span>
-                              <input
-                                className="admin-inventory__quantity"
-                                type="number"
-                                lang={language}
-                                aria-label={stockLabels.quantity(color.name, size, product.name)}
-                                defaultValue={
-                                  color.sizes.find(
-                                    (entry) => entry.size === size,
-                                  )?.quantity
-                                }
-                                placeholder="—"
-                                onChange={(e) => {
-                                  const size_id = color.sizes.find(
-                                    (entry) => entry.size === size,
-                                  )?.id;
+                          {sizes.map((size) => {
+                            const stock = color.sizes.find((entry) => entry.size === size);
+                            const invalid = Boolean(
+                              stock && saveError?.productId === product.id &&
+                              saveError.invalidQuantities.some(
+                                (entry) => entry.colorId === color.id && entry.sizeId === stock.id,
+                              ),
+                            );
+                            const errorId = `inventory-quantity-error-${product.id}-${color.id}-${stock?.id}`;
 
-                                  if (!size_id) return;
-                                  updateQuantity(
-                                    product.id,
-                                    color.id,
-                                    size_id,
-                                    Number(e.target.value),
-                                  );
-                                }}
-                              />
-                            </td>
-                          ))}
+                            return (
+                              <td key={size} role="cell">
+                                <span
+                                  className="admin-inventory__size"
+                                  aria-hidden="true"
+                                >
+                                  {size}
+                                </span>
+                                <input
+                                  className="admin-inventory__quantity"
+                                  type="number"
+                                  lang={language}
+                                  aria-label={stockLabels.quantity(color.name, size, product.name)}
+                                  aria-invalid={invalid}
+                                  aria-describedby={invalid ? errorId : undefined}
+                                  defaultValue={stock?.quantity}
+                                  placeholder="—"
+                                  onChange={(e) => {
+                                    if (!stock?.id) return;
+                                    updateQuantity(
+                                      product.id,
+                                      color.id,
+                                      stock.id,
+                                      Number(e.target.value),
+                                    );
+                                  }}
+                                />
+                                {invalid && (
+                                  <span id={errorId} className="visually-hidden">
+                                    {stockLabels.quantityError}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
                         </tr>
                       ))}
                     </tbody>

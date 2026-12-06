@@ -320,10 +320,24 @@ export const translations = {
         "Have a question about a product or your order? Use the contact information in the footer to get in touch. Include the product name or, if you’ve already placed an order, your order reference to help us understand your question.",
     },
     adminStock: {
+      saveError: "Failed to save inventory.",
+      quantityError: "Enter a whole number of zero or more.",
       search: "Search by name",
       table: (product) => `Stock for ${product}`,
       quantity: (color, size, product) =>
         `Stock quantity: ${product ? `${product}, ` : ""}${color}, ${size}`,
+    },
+    adminProducts: {
+      required: "This field is required.",
+      invalidPrice: "Enter a price greater than zero.",
+      invalidOldPrice: "Enter an old price greater than the price.",
+      colorRequired: "Add at least one color.",
+      duplicateColor: "A color with this name already exists.",
+      invalidHex: "Enter a hex color code in the format #RRGGBB.",
+      imageRequired: "Select an image.",
+      imageTooLarge: "Select an image no larger than 5 MB.",
+      checkFields: "Check the fields marked as invalid.",
+      saveError: "Failed to save product.",
     },
     adminOrders: {
       openDetails: (number) => `Open order #${number} details`,
@@ -432,6 +446,9 @@ export const translations = {
       logOut: "Log out",
     },
     accountSettings: {
+      phoneError: "Enter the 9 digits after +380.",
+      loadError: "Failed to load profile.",
+      saveError: "Failed to save profile.",
       title: "Account settings",
       yourName: "Your name",
       namePlaceholder: "your name",
@@ -1109,10 +1126,24 @@ export const translations = {
         "Маєте запитання про товар або замовлення? Скористайтеся контактами внизу сторінки. Вкажіть назву товару або номер уже оформленого замовлення, щоб ми могли краще зрозуміти ваше запитання.",
     },
     adminStock: {
+      saveError: "Не вдалося зберегти залишки.",
+      quantityError: "Введіть ціле число від нуля.",
       search: "Пошук за назвою",
       table: (product) => `Запаси товару: ${product}`,
       quantity: (color, size, product) =>
         `Кількість на складі: ${product ? `${product}, ` : ""}${color}, ${size}`,
+    },
+    adminProducts: {
+      required: "Це поле обов’язкове.",
+      invalidPrice: "Введіть ціну, більшу за нуль.",
+      invalidOldPrice: "Введіть стару ціну, більшу за поточну.",
+      colorRequired: "Додайте принаймні один колір.",
+      duplicateColor: "Колір із такою назвою вже існує.",
+      invalidHex: "Введіть код кольору у форматі #RRGGBB.",
+      imageRequired: "Виберіть зображення.",
+      imageTooLarge: "Виберіть зображення розміром до 5 МБ.",
+      checkFields: "Перевірте поля, позначені як недійсні.",
+      saveError: "Не вдалося зберегти товар.",
     },
     adminOrders: {
       openDetails: (number) => `Відкрити деталі замовлення #${number}`,
@@ -1221,6 +1252,9 @@ export const translations = {
       logOut: "Вийти",
     },
     accountSettings: {
+      phoneError: "Введіть 9 цифр після +380.",
+      loadError: "Не вдалося завантажити профіль.",
+      saveError: "Не вдалося зберегти профіль.",
       title: "Налаштування облікового запису",
       yourName: "Ваше ім’я",
       namePlaceholder: "ваше ім’я",

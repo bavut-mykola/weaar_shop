@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { API_URL } from "../api";
 import { translateDisplay } from "../locales/translations";
 import { getGuestId } from "../utils/guestCart";
@@ -135,7 +135,12 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
   const [reviewText, setReviewText] = useState<string>("");
   const [rating, setRating] = useState<number>(0);
 
-  const [reviewError, setReviewError] = useState<string>("");
+  const [reviewError, setReviewError] = useState<{ message: string; validation?: boolean } | null>(null);
+  const reviewId = useId();
+  const reviewErrorId = `${reviewId}-error`;
+  const nameInvalid = Boolean(reviewError?.validation && !userName.trim());
+  const reviewInvalid = Boolean(reviewError?.validation && !reviewText.trim());
+  const ratingInvalid = Boolean(reviewError?.validation && !rating);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function sendReview(e: React.FormEvent<HTMLFormElement>) {
@@ -143,7 +148,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
     if (isSubmitting) return;
 
     if (!rating || !reviewText.trim() || !userName.trim()) {
-      setReviewError("Enter your name, review, and a star rating.");
+      setReviewError({ message: "Enter your name, review, and a star rating.", validation: true });
       return;
     }
 
@@ -155,7 +160,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
 
     const guestId = getGuestId();
     setIsSubmitting(true);
-    setReviewError("");
+    setReviewError(null);
     try {
       const res = await fetch(`${API_URL}/api/products/${productId}/reviews`, {
         method: "POST",
@@ -170,7 +175,7 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
       const result = await res.json();
 
       if (res.ok) {
-        setReviewError("");
+        setReviewError(null);
 
         setUserName("");
         setReviewText("");
@@ -180,11 +185,11 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
 
         setRetry(retry + 1);
       } else {
-        setReviewError(result.message || "Failed to send your review");
+        setReviewError({ message: result.message || "Failed to send your review" });
       }
     } catch (error) {
       console.log(error);
-      setReviewError("Failed to send your review");
+      setReviewError({ message: "Failed to send your review" });
     } finally {
       setIsSubmitting(false);
     }
@@ -328,6 +333,8 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
           className="review-form__stars"
           role="group"
           aria-label={text.yourRating}
+          aria-invalid={ratingInvalid}
+          aria-describedby={ratingInvalid ? reviewErrorId : undefined}
         >
           {[1, 2, 3, 4, 5].map((star) => (
             <button
@@ -350,9 +357,12 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
         </div>
 
         <div className="review-form__field review-form__field--name">
-          <label htmlFor="review-name">{text.yourName}</label>
+          <label htmlFor={`${reviewId}-name`}>{text.yourName}</label>
           <input
-            id="review-name"
+            id={`${reviewId}-name`}
+            autoComplete="name"
+            aria-invalid={nameInvalid}
+            aria-describedby={nameInvalid ? reviewErrorId : undefined}
             name="name"
             type="text"
             value={userName}
@@ -370,9 +380,11 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
         </div>
 
         <div className="review-form__field">
-          <label htmlFor="review-text">{text.yourReview}</label>
+          <label htmlFor={`${reviewId}-text`}>{text.yourReview}</label>
           <textarea
-            id="review-text"
+            id={`${reviewId}-text`}
+            aria-invalid={reviewInvalid}
+            aria-describedby={reviewInvalid ? reviewErrorId : undefined}
             name="review"
             rows={6}
             value={reviewText}
@@ -382,11 +394,13 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
           />
         </div>
 
-        {reviewError && (
-          <p className="review-form__error" role="alert">
-            {translateDisplay(reviewError, language)}
-          </p>
-        )}
+        <p
+          className={reviewError ? "review-form__error" : "visually-hidden"}
+          id={reviewErrorId}
+          role="alert"
+        >
+          {reviewError && translateDisplay(reviewError.message, language)}
+        </p>
         <button
           className="review-form__submit"
           type="submit"

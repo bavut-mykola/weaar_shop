@@ -7,6 +7,21 @@ import { translations } from "../locales/translations";
 
 export default function AdminProducts({ language }: { language: "en" | "uk" }) {
   const stockLabels = translations[language].adminStock;
+  const messages = translations[language].adminProducts;
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState(false);
+
+  function fieldErrorProps(field: string) {
+    return {
+      "aria-invalid": Boolean(fieldErrors[field]),
+      "aria-describedby": fieldErrors[field] ? `admin-product-error-${field}` : undefined,
+      onChangeCapture: () => {
+        if (fieldErrors[field]) {
+          setFieldErrors((current) => ({ ...current, [field]: "" }));
+        }
+      },
+    };
+  }
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -94,10 +109,12 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
   const [colors, setColors] = useState<Color[]>([]);
 
   function addColor() {
+    setSaveError(false);
     if (!newColor.name.trim() || !newColor.value.trim()) {
-      for (let i = 0; i <= 10; i++) {
-        alert("пішов ти нахуй сучара");
-      }
+      setFieldErrors({
+        colorName: newColor.name.trim() ? "" : messages.required,
+        colorValue: newColor.value.trim() ? "" : messages.required,
+      });
       return;
     }
 
@@ -108,35 +125,47 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
           newColor.name.toLocaleLowerCase().trim(),
       )
     ) {
+      setFieldErrors({ colorName: messages.duplicateColor });
       return;
     }
 
     if (!/^#[0-9A-Fa-f]{6}$/.test(newColor.value)) {
+      setFieldErrors({ colorValue: messages.invalidHex });
       return;
     }
 
     if (newColor.front === null || newColor.back === null) {
+      setFieldErrors({
+        front: newColor.front ? "" : messages.imageRequired,
+        back: newColor.back ? "" : messages.imageRequired,
+      });
       return;
     }
 
-    if (
-      newColor.front.size > 5 * 1024 * 1024 ||
-      newColor.back.size > 5 * 1024 * 1024
-    ) {
+    const imageLimit = 5 * 1024 * 1024;
+    if (newColor.front.size > imageLimit || newColor.back.size > imageLimit) {
+      setFieldErrors({
+        front: newColor.front.size > imageLimit ? messages.imageTooLarge : "",
+        back: newColor.back.size > imageLimit ? messages.imageTooLarge : "",
+      });
       return;
     }
 
-    for (const color of colors) {
+    const quantityErrors: Record<string, string> = {};
+    colors.forEach((color, index) => {
       for (const size of color.sizes) {
         if (
           Number(size.quantity) < 0 ||
           !Number.isInteger(Number(size.quantity)) ||
           size.quantity.trim() === ""
         ) {
-          return;
+          quantityErrors[`quantity-${index}-${size.size}`] = stockLabels.quantityError;
         }
       }
-    }
+    });
+
+    setFieldErrors(quantityErrors);
+    if (Object.keys(quantityErrors).length) return;
 
     setColors([...colors, newColor]);
 
@@ -204,7 +233,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
     setColors(updatedColors);
   }
 
-  const requiredInputs = [
+  const requiredInputs = {
     productName,
     price,
     category,
@@ -223,25 +252,35 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
     features,
     tags,
     styles,
-  ];
+  };
 
   async function addProduct() {
-    if (requiredInputs.some((input) => input.trim() === "")) {
+    setSaveError(false);
+    const missingFields = Object.entries(requiredInputs)
+      .filter(([, value]) => value.trim() === "")
+      .map(([field]) => [field, messages.required]);
+
+    if (missingFields.length) {
+      setFieldErrors(Object.fromEntries(missingFields));
       return;
     }
 
     if (Number(price) <= 0) {
+      setFieldErrors({ price: messages.invalidPrice });
       return;
     }
 
     if (Number(oldPrice) <= Number(price)) {
+      setFieldErrors({ oldPrice: messages.invalidOldPrice });
       return;
     }
 
     if (colors.length < 1) {
+      setFieldErrors({ colors: messages.colorRequired });
       return;
     }
 
+    setFieldErrors({});
     const formData = new FormData();
 
     formData.append("name", productName);
@@ -283,7 +322,10 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
         credentials: "include",
         body: formData,
       });
-    } catch (error) {}
+      if (!res.ok) setSaveError(true);
+    } catch {
+      setSaveError(true);
+    }
   }
 
   if (isLoading) {
@@ -421,6 +463,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
             <label>
               Product name *
               <input
+                {...fieldErrorProps("productName")}
                 value={productName}
                 onChange={(e) => {
                   setProductName(e.target.value);
@@ -432,6 +475,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 Price *
                 <input
                   type="number"
+                  {...fieldErrorProps("price")}
                   value={price}
                   onChange={(e) => {
                     setPrice(e.target.value);
@@ -442,6 +486,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 Old price
                 <input
                   type="number"
+                  {...fieldErrorProps("oldPrice")}
                   value={oldPrice}
                   onChange={(e) => {
                     setOldPrice(e.target.value);
@@ -451,6 +496,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
               <label>
                 Category *
                 <select
+                  {...fieldErrorProps("category")}
                   value={category}
                   onChange={(e) => {
                     setCategory(e.target.value);
@@ -467,6 +513,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
               <label>
                 Subcategory
                 <select
+                  {...fieldErrorProps("subCategory")}
                   value={subCategory}
                   onChange={(e) => {
                     setSubCategory(e.target.value);
@@ -518,6 +565,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <textarea
                   rows={4}
                   maxLength={160}
+                  {...fieldErrorProps("shortDescription")}
                   value={shortDescription}
                   onChange={(e) => {
                     setShortDescription(e.target.value);
@@ -529,6 +577,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <textarea
                   rows={5}
                   maxLength={2000}
+                  {...fieldErrorProps("fullDescription")}
                   value={fullDescription}
                   onChange={(e) => {
                     setFullDescription(e.target.value);
@@ -540,6 +589,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   name="ukrainianName"
+                  {...fieldErrorProps("ukrainianName")}
                   value={ukrainianName}
                   onChange={(e) => setUkrainianName(e.target.value)}
                 />
@@ -549,6 +599,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   name="englishKeywords"
+                  {...fieldErrorProps("englishKeywords")}
                   value={englishKeywords}
                   onChange={(e) => setEnglishKeywords(e.target.value)}
                 />
@@ -558,6 +609,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   name="ukrainianKeywords"
+                  {...fieldErrorProps("ukrainianKeywords")}
                   value={ukrainianKeywords}
                   onChange={(e) => setUkrainianKeywords(e.target.value)}
                 />
@@ -574,6 +626,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   <input
                     type="file"
                     accept="image/*"
+                    {...fieldErrorProps("front")}
                     ref={frontRef}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
@@ -592,6 +645,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   <input
                     type="file"
                     accept="image/*"
+                    {...fieldErrorProps("back")}
                     ref={backRef}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
@@ -618,6 +672,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   Color name
                   <input
                     type="text"
+                    {...fieldErrorProps("colorName")}
                     value={newColor.name}
                     onChange={(e) => {
                       setNewColor({
@@ -631,6 +686,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   Hex code
                   <input
                     type="text"
+                    {...fieldErrorProps("colorValue")}
                     value={newColor.value}
                     onChange={(e) => {
                       setNewColor({
@@ -676,6 +732,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                           min="0"
                           lang={language}
                           aria-label={stockLabels.quantity(q.name, "S")}
+                          {...fieldErrorProps(`quantity-${index}-S`)}
                           value={q.sizes[0].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 0, e.target.value);
@@ -689,6 +746,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                           min="0"
                           lang={language}
                           aria-label={stockLabels.quantity(q.name, "M")}
+                          {...fieldErrorProps(`quantity-${index}-M`)}
                           value={q.sizes[1].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 1, e.target.value);
@@ -702,6 +760,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                           min="0"
                           lang={language}
                           aria-label={stockLabels.quantity(q.name, "L")}
+                          {...fieldErrorProps(`quantity-${index}-L`)}
                           value={q.sizes[2].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 2, e.target.value);
@@ -714,6 +773,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                           min="0"
                           lang={language}
                           aria-label={stockLabels.quantity(q.name, "XL")}
+                          {...fieldErrorProps(`quantity-${index}-XL`)}
                           value={q.sizes[3].quantity}
                           onChange={(e) => {
                             updateQuantity(index, 3, e.target.value);
@@ -732,6 +792,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-material"
+                  {...fieldErrorProps("material")}
                   value={material}
                   onChange={(e) => setMaterial(e.target.value)}
                 />
@@ -741,6 +802,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-fit"
+                  {...fieldErrorProps("fit")}
                   value={fit}
                   onChange={(e) => setFit(e.target.value)}
                 />
@@ -750,6 +812,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-gender"
+                  {...fieldErrorProps("gender")}
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                 />
@@ -759,6 +822,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-season"
+                  {...fieldErrorProps("season")}
                   value={season}
                   onChange={(e) => setSeason(e.target.value)}
                 />
@@ -768,6 +832,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-care"
+                  {...fieldErrorProps("care")}
                   value={care}
                   onChange={(e) => setCare(e.target.value)}
                 />
@@ -777,6 +842,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-country"
+                  {...fieldErrorProps("country")}
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                 />
@@ -786,6 +852,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-features"
+                  {...fieldErrorProps("features")}
                   value={features}
                   onChange={(e) => setFeatures(e.target.value)}
                 />
@@ -795,6 +862,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-tags"
+                  {...fieldErrorProps("tags")}
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
                 />
@@ -804,6 +872,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 <input
                   type="text"
                   aria-labelledby="product-attribute-styles"
+                  {...fieldErrorProps("styles")}
                   value={styles}
                   onChange={(e) => setStyles(e.target.value)}
                 />
@@ -812,9 +881,21 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
           </div>
         </div>
 
+        <div className="visually-hidden" role="alert">
+          {saveError ? messages.saveError : fieldErrors.colors || (
+            Object.values(fieldErrors).some(Boolean) ? messages.checkFields : ""
+          )}
+        </div>
+        {Object.entries(fieldErrors).map(([field, message]) => message && (
+          <p className="visually-hidden" key={field} id={`admin-product-error-${field}`}>
+            {message}
+          </p>
+        ))}
         <footer className="admin-products-actions">
           <button type="button">Cancel</button>
-          <button type="button" onClick={addProduct}>
+          <button type="button"
+            onClick={addProduct}
+            aria-describedby={fieldErrors.colors ? "admin-product-error-colors" : undefined}>
             Save product
           </button>
         </footer>

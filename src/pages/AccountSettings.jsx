@@ -26,6 +26,7 @@ function AccountSettings({
   const navigate = useNavigate();
 
   const [isInvalidPhone, setIsInvalidPhone] = useState(false);
+  const [profileError, setProfileError] = useState("");
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -59,6 +60,7 @@ function AccountSettings({
       );
     } catch (error) {
       console.error("Error loading profile:", error);
+      setProfileError("loadError");
     }
   }
 
@@ -69,6 +71,7 @@ function AccountSettings({
   const [isLoading, setIsLoading] = useState(false);
 
   async function changeProfileData() {
+    setProfileError("");
     if (phone && phone.length !== 9) {
       setIsInvalidPhone(true);
       return;
@@ -99,12 +102,14 @@ function AccountSettings({
 
     } catch (error) {
       console.log(error);
+      setProfileError("saveError");
     } finally {
       setIsLoading(false);
     }
   }
 
   async function deleteAccount() {
+    setProfileError("");
     try {
       const res = await fetch(`${API_URL}/api/accounts/me`, {
         method: "DELETE",
@@ -124,12 +129,19 @@ function AccountSettings({
       }
     } catch (error) {
       console.log(error);
+      setProfileError("deleteError");
     }
   }
 
   return (
     <section className="account-settings-page" aria-label={text.accountSettings.title}>
       <h1 className="visually-hidden">{text.accountSettings.title}</h1>
+      <p className="visually-hidden" id="account-profile-phone-error" role="alert">
+        {isInvalidPhone && text.accountSettings.phoneError}
+      </p>
+      <p className="visually-hidden" role="alert">
+        {profileError && text.accountSettings[profileError]}
+      </p>
       <div className="account-settings-card">
         <div className="account-settings-header">
           <div className="account-settings-avatar">
@@ -164,6 +176,7 @@ function AccountSettings({
                   type="text"
                   className="name-edit-input"
                   id="account-profile-name"
+                  autoComplete="name"
                   ref={nameInputRef}
                   value={name}
                   onFocus={(e) => e.target.select()}
@@ -211,7 +224,11 @@ function AccountSettings({
                   ref={phoneInputRef}
                   className="phone-edit-input"
                   id="account-profile-phone"
-                  aria-describedby="account-profile-phone-prefix"
+                  autoComplete="tel-national"
+                  aria-invalid={isInvalidPhone}
+                  aria-describedby={isInvalidPhone
+                    ? "account-profile-phone-prefix account-profile-phone-error"
+                    : "account-profile-phone-prefix"}
                   style={isInvalidPhone ? { border: "1px solid #fe0505" } : {}}
                   value={phone}
                   onFocus={(e) => e.target.select()}

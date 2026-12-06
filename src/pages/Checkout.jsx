@@ -301,6 +301,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     <label htmlFor="checkout-email">{text.common.email}</label>
                     <input
                       id="checkout-email"
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? "checkout-email-error" : undefined}
                       name="email"
                       type="email"
                       autoComplete="email"
@@ -317,7 +319,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                       }}
                     />
                     {errors.email ? (
-                      <p className="checkout-error">
+                      <p className="checkout-error" id="checkout-email-error">
                         {translateDisplay(errors.email, language)}
                       </p>
                     ) : (
@@ -333,6 +335,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   </label>
                   <input
                     id="checkout-phone"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? "checkout-phone-error" : undefined}
                     name="phone"
                     type="tel"
                     autoComplete="tel"
@@ -362,7 +366,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     }}
                   />
                   {errors.phone ? (
-                    <p className="checkout-error">
+                    <p className="checkout-error" id="checkout-phone-error">
                       {translateDisplay(errors.phone, language)}
                     </p>
                   ) : (
@@ -416,6 +420,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <label htmlFor="checkout-city">{text.checkout.city}</label>
                   <input
                     id="checkout-city"
+                    aria-invalid={Boolean(errors.city)}
+                    aria-describedby={errors.city ? "checkout-city-error" : undefined}
                     name="city"
                     type="text"
                     autoComplete="address-level2"
@@ -440,7 +446,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     }}
                   />
                   {errors.city ? (
-                    <p className="checkout-error">
+                    <p className="checkout-error" id="checkout-city-error">
                       {translateDisplay(errors.city, language)}
                     </p>
                   ) : (
@@ -453,6 +459,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   </label>
                   <input
                     id="checkout-branch"
+                    aria-invalid={Boolean(errors.branch)}
+                    aria-describedby={errors.branch ? "checkout-branch-error" : undefined}
                     name="branch"
                     type="text"
                     placeholder={text.checkout.branchPlaceholder}
@@ -472,7 +480,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     }}
                   />
                   {errors.branch ? (
-                    <p className="checkout-error">
+                    <p className="checkout-error" id="checkout-branch-error">
                       {translateDisplay(errors.branch, language)}
                     </p>
                   ) : (
@@ -486,6 +494,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                 </label>
                 <input
                   id="checkout-address"
+                  aria-invalid={Boolean(errors.address)}
+                  aria-describedby={errors.address ? "checkout-address-error" : undefined}
                   name="address"
                   type="text"
                   autoComplete="street-address"
@@ -529,7 +539,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   }}
                 />
                 {errors.address ? (
-                  <p className="checkout-error">
+                  <p className="checkout-error" id="checkout-address-error">
                     {translateDisplay(errors.address, language)}
                   </p>
                 ) : (
@@ -583,6 +593,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   </label>
                   <input
                     id="checkout-card-number"
+                    aria-invalid={Boolean(errors.cardNumber)}
+                    aria-describedby={errors.cardNumber ? "checkout-card-number-error" : undefined}
                     name="cardNumber"
                     type="text"
                     inputMode="numeric"
@@ -610,7 +622,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     }}
                   />
                   {errors.cardNumber ? (
-                    <p className="checkout-error">
+                    <p className="checkout-error" id="checkout-card-number-error">
                       {translateDisplay(errors.cardNumber, language)}
                     </p>
                   ) : (
@@ -623,6 +635,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   </label>
                   <input
                     id="checkout-card-name"
+                    aria-invalid={Boolean(errors.cardholderName)}
+                    aria-describedby={errors.cardholderName ? "checkout-card-name-error" : undefined}
                     name="cardName"
                     type="text"
                     autoComplete="cc-name"
@@ -645,7 +659,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     }}
                   />
                   {errors.cardholderName ? (
-                    <p className="checkout-error">
+                    <p className="checkout-error" id="checkout-card-name-error">
                       {translateDisplay(errors.cardholderName, language)}
                     </p>
                   ) : (
@@ -659,6 +673,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     </label>
                     <input
                       id="checkout-card-expiry"
+                      aria-invalid={Boolean(errors.expiration)}
+                      aria-describedby={errors.expiration ? "checkout-card-expiry-error" : undefined}
                       name="cardExpiry"
                       type="text"
                       inputMode="numeric"
@@ -702,7 +718,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                       }}
                     />
                     {errors.expiration ? (
-                      <p className="checkout-error">
+                      <p className="checkout-error" id="checkout-card-expiry-error">
                         {translateDisplay(errors.expiration, language)}
                       </p>
                     ) : (
@@ -715,6 +731,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     </label>
                     <input
                       id="checkout-card-cvv"
+                      aria-invalid={Boolean(errors.cvv)}
+                      aria-describedby={errors.cvv ? "checkout-card-cvv-error" : undefined}
                       name="cardCvv"
                       type="password"
                       inputMode="numeric"
@@ -735,7 +753,7 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                       }}
                     />
                     {errors.cvv ? (
-                      <p className="checkout-error">
+                      <p className="checkout-error" id="checkout-card-cvv-error">
                         {translateDisplay(errors.cvv, language)}
                       </p>
                     ) : (
@@ -753,8 +771,11 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
             >
               {text.checkout.placeOrder}
             </button>
-            <p className="checkout-error">
+            <p className="checkout-error" role="alert">
               {translateDisplay(submitError, language)}
+              {isAuthenticated && errors.email && (
+                <span className="visually-hidden"> {translateDisplay(errors.email, language)}</span>
+              )}
             </p>
           </form>
 
