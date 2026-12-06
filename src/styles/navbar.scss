@@ -101,6 +101,12 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+.search > a:focus-visible > .search-icon {
+  outline: 2px solid $color-black;
+  outline-offset: 2px;
+}
+
 .search-input {
   height: 30px;
   width: clamp(160px, 38vw, 420px);
@@ -115,6 +121,16 @@
 
   font-size: 14px;
   font-family: $font-main;
+
+  &::placeholder {
+    color: #595959;
+    opacity: 1;
+  }
+
+  &:focus-visible:not([data-pointer-focus]) {
+    outline: 2px solid $color-black;
+    outline-offset: 2px;
+  }
 }
 
 .search-title {
@@ -158,7 +174,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #aaa;
+  color: #595959;
   font: inherit;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -482,7 +498,6 @@
     box-sizing: border-box;
     border: none;
     border-radius: 999px;
-    outline: none;
 
     background: #eeeeee;
     font-family: $font-main;

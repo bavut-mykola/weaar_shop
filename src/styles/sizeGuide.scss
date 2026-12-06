@@ -92,7 +92,7 @@
     tr > :first-child { text-align: left; }
     tbody th { letter-spacing: 0.08em; }
   }
-  &__note { margin-top: 18px !important; color: #777; font-size: 0.8em; }
+  &__note { margin-top: 18px !important; color: $color-gray-text; font-size: 0.8em; }
   &__advice {
     display: grid;
     grid-template-columns: 1.3fr 1fr;

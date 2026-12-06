@@ -1,11 +1,12 @@
 import { translateProductText } from "../locales/productTranslations";
-import { useState, useEffect, useRef, useEffectEvent, act } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useEffectEvent, act } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
 import { homeCategories } from "../utils/homeProducts.mjs";
 import "../styles/catalog.scss";
 
 import { API_URL } from "../api";
+import { useModalFocus } from "../utils/useModalFocus";
 
 import { translations, translateDisplay } from "../locales/translations";
 
@@ -23,6 +24,25 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
   const [isLoading, setIsLoading] = useState(false);
   const [isFailedToLoad, setIsFailedToLoad] = useState(false);
+  const filterDialogRef = useRef(null);
+  const filterTriggerRef = useRef(null);
+  const filterBackdropRef = useRef(null);
+  const restoreFilterFocusAfterLoading = useRef(false);
+  useModalFocus(
+    isFilterOpen && !isLoading && !isFailedToLoad,
+    filterDialogRef,
+    filterTriggerRef,
+    () => setIsFilterOpen(false),
+    filterBackdropRef,
+  );
+
+  useLayoutEffect(() => {
+    if (isLoading || !restoreFilterFocusAfterLoading.current) return;
+    restoreFilterFocusAfterLoading.current = false;
+    if (document.activeElement === document.body) {
+      filterTriggerRef.current?.focus({ preventScroll: true });
+    }
+  }, [isLoading]);
 
   useEffect(() => {
     if (!isFilterOpen) return;
@@ -187,7 +207,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
     return "translateX(-50%)";
   };
 
-  async function applyFilter(targetPage = 1) {
+  async function applyFilter(targetPage = 1, restoreDrawerFocus = false) {
     const isEverythingDefault =
       !activeCategory &&
       !activeSize &&
@@ -196,6 +216,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
       Number(maxPrice) === maxLimit;
 
     if (isEverythingDefault) {
+      if (restoreDrawerFocus) restoreFilterFocusAfterLoading.current = true;
       setIsFiltered(false);
       setPage(1);
       getProducts();
@@ -389,6 +410,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
               <div className="catalog__layout">
                 <button
                   className="catalog-filter-trigger"
+                  ref={filterTriggerRef}
                   type="button"
                   aria-expanded={isFilterOpen}
                   aria-controls="catalog-filter"
@@ -399,14 +421,20 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                 {isFilterOpen && (
                   <button
                     className="catalog-filter-backdrop"
+                    ref={filterBackdropRef}
                     type="button"
-                    aria-label={text.catalog.closeFilters}
+                    tabIndex={-1}
+                    aria-hidden="true"
                     onClick={() => setIsFilterOpen(false)}
                   />
                 )}
                 <aside
                   className={`catalog-filter${isFilterOpen ? " is-open" : ""}`}
                   id="catalog-filter"
+                  ref={filterDialogRef}
+                  role={isFilterOpen ? "dialog" : undefined}
+                  aria-modal={isFilterOpen || undefined}
+                  tabIndex={isFilterOpen ? -1 : undefined}
                   aria-label={text.catalog.filterRegion}
                 >
                   <div className="catalog-filter__mobile-header">
@@ -608,7 +636,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                         setIsFilterOpen(false);
                       }
                       setPage(1);
-                      applyFilter(1);
+                      applyFilter(1, isFilterOpen);
                     }}
                   >
                     {text.catalog.applyFilter}

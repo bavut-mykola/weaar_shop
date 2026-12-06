@@ -413,7 +413,7 @@
   border-top: 1px solid #eeeeee;
   border-bottom: 1px solid #eeeeee;
   background: $color-white;
-  color: #858789;
+  color: $color-gray-text;
   font-family: Arial, sans-serif;
   font-size: clamp(16px, 1.1vw, 20px);
   line-height: 1.65;
@@ -1114,7 +1114,7 @@
       display: flex;
       gap: 26px;
       margin-top: 56px;
-      padding: 0 14%;
+      padding-inline: 14%;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
@@ -1155,7 +1155,7 @@
           width: 11px;
           height: 11px;
           border-radius: 50%;
-          background: $color-gray;
+          background: #929292;
         }
         &.is-active::after {
           background: $color-black;

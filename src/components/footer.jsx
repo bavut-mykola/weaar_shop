@@ -34,11 +34,11 @@ const Footer = ({ language }) => {
         </div>
 
         <div className="footer__column">
-          <h3 className="footer__title" id="footer-catalog-heading">
+          <h2 className="footer__title" id="footer-catalog-heading">
             <NavLink className="footer__catalog-link" to="/catalog" end>
               {text.footer.catalog}
             </NavLink>
-          </h3>
+          </h2>
 
           <nav className="footer__links" aria-labelledby="footer-catalog-heading">
             <Link to="/catalog?category=pants">{text.categories.pants}</Link>
@@ -50,7 +50,7 @@ const Footer = ({ language }) => {
         </div>
 
         <div className="footer__column">
-          <h3 className="footer__title" id="footer-services-heading">{text.footer.services}</h3>
+          <h2 className="footer__title" id="footer-services-heading">{text.footer.services}</h2>
 
           <nav className="footer__links" aria-labelledby="footer-services-heading">
             <NavLink to="/about" end>{text.footer.about}</NavLink>
@@ -62,7 +62,7 @@ const Footer = ({ language }) => {
         </div>
 
         <div className="footer__column footer__contacts">
-          <h3 className="footer__title">{text.footer.contacts}</h3>
+          <h2 className="footer__title">{text.footer.contacts}</h2>
 
           <div className="footer__contact">
             {contactInfo.phoneNumbers.map((phoneNumber, index) => (

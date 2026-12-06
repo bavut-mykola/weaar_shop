@@ -26,6 +26,14 @@
     background: $color-white;
   }
 
+  input:not([type="checkbox"], [type="file"]), textarea {
+    border-color: #929292;
+
+    &:hover {
+      border-color: #919191;
+    }
+  }
+
   button {
     padding: 6px 14px;
     cursor: pointer;
@@ -189,7 +197,7 @@
     color: $color-white;
   }
 
-  input:hover, select:hover, textarea:hover, .admin-products-images label:hover {
+  input:is([type="checkbox"], [type="file"]):hover, select:hover, .admin-products-images label:hover {
     border-color: $color-gray-line;
   }
 

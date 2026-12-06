@@ -127,6 +127,17 @@ export const translations = {
     },
     app: {
       mainContent: "Main content",
+      pageTitles: {
+        auth: "Sign in or create an account",
+        product: "Product details",
+        orderConfirmation: "Order confirmation",
+        adminDashboard: "Admin dashboard",
+        adminProducts: "Add product",
+        adminInventory: "Inventory",
+        adminOrders: "Manage orders",
+        adminCustomers: "Manage customers",
+        adminReviews: "Manage reviews",
+      },
       accountDeleted: "Account was successfully deleted.",
       closeAccountDeleted: "Close account deletion message",
       demoNotice:
@@ -932,6 +943,17 @@ export const translations = {
     },
     app: {
       mainContent: "Основний вміст",
+      pageTitles: {
+        auth: "Вхід або створення облікового запису",
+        product: "Деталі товару",
+        orderConfirmation: "Підтвердження замовлення",
+        adminDashboard: "Панель адміністратора",
+        adminProducts: "Додавання товару",
+        adminInventory: "Запаси товарів",
+        adminOrders: "Керування замовленнями",
+        adminCustomers: "Керування клієнтами",
+        adminReviews: "Керування відгуками",
+      },
       accountDeleted: "Обліковий запис успішно видалено.",
       closeAccountDeleted:
         "Закрити повідомлення про видалення облікового запису",

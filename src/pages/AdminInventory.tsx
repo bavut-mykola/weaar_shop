@@ -242,7 +242,7 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
         className="admin-inventory__content"
         aria-labelledby="inventory-heading"
       >
-        <p className="visually-hidden" role="alert">
+        <p className="visually-hidden" role="alert" lang={language}>
           {saveError && stockLabels.saveError}
           {Boolean(saveError?.invalidQuantities.length) && ` ${stockLabels.quantityError}`}
         </p>
@@ -288,7 +288,10 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
                   <h3>{product.name}</h3>
                 </div>
                 <div className="admin-inventory__stock">
-                  <table role="table" aria-label={stockLabels.table(product.name)}>
+                  <table role="table">
+                    <caption className="visually-hidden" lang={language}>
+                      {stockLabels.table(product.name)}
+                    </caption>
                     <thead>
                       <tr>
                         <th scope="col">Color</th>
@@ -349,7 +352,7 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
                                   }}
                                 />
                                 {invalid && (
-                                  <span id={errorId} className="visually-hidden">
+                                  <span id={errorId} className="visually-hidden" lang={language}>
                                     {stockLabels.quantityError}
                                   </span>
                                 )}

@@ -8,6 +8,7 @@ import userIcon from "../assets/icons/user.svg";
 import { API_URL } from "../api";
 
 import { translations } from "../locales/translations";
+import { useModalFocus } from "../utils/useModalFocus";
 
 function AccountSettings({
   userEmail,
@@ -33,6 +34,15 @@ function AccountSettings({
 
   const phoneInputRef = useRef(null);
   const nameInputRef = useRef();
+  const deleteDialogRef = useRef(null);
+  const deleteTriggerRef = useRef(null);
+  const closeDeleteConfirmation = () => setIsDeleteConfirmationOpen(false);
+  useModalFocus(
+    isDeleteConfirmationOpen,
+    deleteDialogRef,
+    deleteTriggerRef,
+    closeDeleteConfirmation,
+  );
 
   useEffect(() => {
     if (isPhoneClicked) phoneInputRef.current?.focus();
@@ -136,12 +146,6 @@ function AccountSettings({
   return (
     <section className="account-settings-page" aria-label={text.accountSettings.title}>
       <h1 className="visually-hidden">{text.accountSettings.title}</h1>
-      <p className="visually-hidden" id="account-profile-phone-error" role="alert">
-        {isInvalidPhone && text.accountSettings.phoneError}
-      </p>
-      <p className="visually-hidden" role="alert">
-        {profileError && text.accountSettings[profileError]}
-      </p>
       <div className="account-settings-card">
         <div className="account-settings-header">
           <div className="account-settings-avatar">
@@ -271,6 +275,7 @@ function AccountSettings({
             <button
               type="button"
               className="account-settings-delete"
+              ref={deleteTriggerRef}
               onClick={() => setIsDeleteConfirmationOpen(true)}
             >
               {text.accountSettings.deleteAccountButton}
@@ -281,16 +286,18 @@ function AccountSettings({
         {isDeleteConfirmationOpen && (
           <div
             className="account-settings-confirmation"
+            ref={deleteDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="account-delete-title"
+            tabIndex={-1}
           >
             <p id="account-delete-title">{text.accountSettings.confirmDelete}</p>
             <div className="account-settings-confirmation-actions">
               <button
                 type="button"
                 className="account-settings-confirmation-button"
-                onClick={() => setIsDeleteConfirmationOpen(false)}
+                onClick={closeDeleteConfirmation}
               >
                 {text.common.cancel}
               </button>
@@ -307,6 +314,13 @@ function AccountSettings({
             </div>
           </div>
         )}
+
+        <p className="account-settings-error" id="account-profile-phone-error" role="alert">
+          {isInvalidPhone ? text.accountSettings.phoneError : ""}
+        </p>
+        <p className="account-settings-error" role="alert">
+          {profileError ? text.accountSettings[profileError] : ""}
+        </p>
 
         <button
           type="button"

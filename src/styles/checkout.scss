@@ -1,7 +1,7 @@
 @use "variables" as *;
 
 .checkout-error {
-  color: red;
+  color: #d00000;
 }
 
 .checkout-page {
@@ -144,7 +144,7 @@
     min-width: 0;
     height: 46px;
     padding: 0 16px;
-    border: 1px solid #cecece;
+    border: 1px solid #929292;
     border-radius: 0;
     background: $color-white;
     color: $color-black;
@@ -318,7 +318,7 @@
   }
 
   .discount-text {
-    color: $color-discount;
+    color: #d00000;
   }
 
   .total-box {

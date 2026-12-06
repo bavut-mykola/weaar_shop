@@ -7,6 +7,7 @@ import "../styles/catalog.scss";
 import "../styles/search.scss";
 
 import { API_URL } from "../api";
+import { useModalFocus } from "../utils/useModalFocus";
 
 const sortOptions = ["More Popular", "More Expensive", "Cheaper"];
 const sizeMap = {
@@ -28,6 +29,17 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
   );
   const itemsPerPage = hasTwoColumns ? 10 : 9;
   const [isLoading, setIsLoading] = useState(true);
+
+  const filterDialogRef = useRef(null);
+  const filterTriggerRef = useRef(null);
+  const filterBackdropRef = useRef(null);
+  useModalFocus(
+    isFilterOpen && !isLoading,
+    filterDialogRef,
+    filterTriggerRef,
+    () => setIsFilterOpen(false),
+    filterBackdropRef,
+  );
   const [selectedSort, setSelectedSort] = useState("More Popular");
   const [isSortOpened, setIsSortOpened] = useState(false);
   const sortRef = useRef(null);
@@ -295,6 +307,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
           <div className="catalog__layout">
             <button
               className="catalog-filter-trigger"
+              ref={filterTriggerRef}
               type="button"
               aria-expanded={isFilterOpen}
               aria-controls="search-filter"
@@ -305,14 +318,20 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
             {isFilterOpen && (
               <button
                 className="catalog-filter-backdrop"
+                ref={filterBackdropRef}
                 type="button"
-                aria-label={text.catalog.closeFilters}
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={() => setIsFilterOpen(false)}
               />
             )}
             <aside
               className={`catalog-filter${isFilterOpen ? " is-open" : ""}`}
               id="search-filter"
+              ref={filterDialogRef}
+              role={isFilterOpen ? "dialog" : undefined}
+              aria-modal={isFilterOpen || undefined}
+              tabIndex={isFilterOpen ? -1 : undefined}
               aria-label={text.search.filterRegion}
             >
               <div className="catalog-filter__mobile-header">

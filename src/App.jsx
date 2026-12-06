@@ -31,6 +31,7 @@ import AdminReviews from "./pages/AdminReviews";
 import { contactInfo } from "./data/contactInfo";
 
 import {
+  matchPath,
   Route,
   Routes,
   useLocation,
@@ -76,6 +77,43 @@ function App() {
     isAdminOrders ||
     isAdminCustomers ||
     isAdminReviews;
+
+  const pathname = location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  const searchQuery = new URLSearchParams(location.search).get("query")?.trim();
+  const pageTitles = {
+    "/": text.home.title,
+    "/about": text.footer.about,
+    "/support": text.footer.support,
+    "/delivery-payment": text.footer.deliveryPayment,
+    "/returns-exchanges": text.footer.returnsExchanges,
+    "/size-guide": text.sizeGuide.title,
+    "/privacy-policy": text.privacyPolicy.title,
+    "/catalog": text.common.catalog,
+    "/search": searchQuery ? text.search.resultsFor(searchQuery) : text.navbar.search,
+    "/cart": text.cart.title,
+    "/checkout": text.checkout.title,
+    "/auth": text.app.pageTitles.auth,
+    "/account": text.navbar.account,
+    "/account-settings": text.accountSettings.title,
+    "/order-history": text.orderHistory.title,
+    "/spotlight": text.spotlight.title,
+    "/admindashboard": text.app.pageTitles.adminDashboard,
+    "/adminproducts": text.app.pageTitles.adminProducts,
+    "/admininventory": text.app.pageTitles.adminInventory,
+    "/adminorders": text.app.pageTitles.adminOrders,
+    "/admincustomers": text.app.pageTitles.adminCustomers,
+    "/adminreviews": text.app.pageTitles.adminReviews,
+  };
+  let pageTitle = pageTitles[pathname] ?? text.common.home;
+  if (matchPath("/catalog/product/:id", pathname)) pageTitle = text.app.pageTitles.product;
+  if (matchPath("/order-confirmation/:orderId?", pathname)) {
+    pageTitle = text.app.pageTitles.orderConfirmation;
+  }
+
+  useEffect(() => {
+    document.title = `${pageTitle} | W.EAR`;
+  }, [pageTitle]);
+
   const navigate = useNavigate();
 
   function handleContactOpen() {
@@ -191,7 +229,7 @@ function App() {
     checkSession();
   }, [setIsAuthenticated, setUserEmail]);
 
-  if (location.pathname === "/auth") {
+  if (pathname === "/auth") {
     return (
       <Auth
         language={language}
@@ -253,7 +291,17 @@ function App() {
           </button>
         </aside>
       )}
-      <main className="app-content" aria-label={text.app.mainContent}>
+      <main
+        className="app-content"
+        lang={isAdminPage ? "en" : undefined}
+        aria-label={isAdminPage ? undefined : text.app.mainContent}
+        aria-labelledby={isAdminPage ? "admin-main-label" : undefined}
+      >
+        {isAdminPage && (
+          <span className="visually-hidden" id="admin-main-label" lang={language}>
+            {text.app.mainContent}
+          </span>
+        )}
         <Routes>
           <Route path="/adminDashboard" element={<AdminDashboard />} />
           <Route

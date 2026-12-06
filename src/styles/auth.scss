@@ -76,7 +76,7 @@
   height: 48px;
   padding: 0 16px;
   box-sizing: border-box;
-  border: 1px solid #a4a4a4;
+  border: 1px solid #929292;
   border-radius: 0;
   outline: none;
   background: #fff;
@@ -85,7 +85,7 @@
   font-size: 14px;
   transition: border-color 0.18s ease;
 
-  &::placeholder { color: #b0b0b0; opacity: 1; }
+  &::placeholder { color: $color-gray-text; opacity: 1; }
   &:focus { border-color: #000; }
 }
 
@@ -191,7 +191,7 @@
   justify-content: center;
   gap: 16px;
   margin-top: 24px;
-  color: #a4a4a4;
+  color: $color-gray-text;
   font-size: 16px;
   line-height: 32px;
   text-decoration: none;

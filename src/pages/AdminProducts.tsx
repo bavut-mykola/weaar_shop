@@ -881,13 +881,13 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
           </div>
         </div>
 
-        <div className="visually-hidden" role="alert">
+        <div className="visually-hidden" role="alert" lang={language}>
           {saveError ? messages.saveError : fieldErrors.colors || (
             Object.values(fieldErrors).some(Boolean) ? messages.checkFields : ""
           )}
         </div>
         {Object.entries(fieldErrors).map(([field, message]) => message && (
-          <p className="visually-hidden" key={field} id={`admin-product-error-${field}`}>
+          <p className="visually-hidden" key={field} id={`admin-product-error-${field}`} lang={language}>
             {message}
           </p>
         ))}

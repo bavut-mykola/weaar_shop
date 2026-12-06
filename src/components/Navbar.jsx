@@ -21,6 +21,7 @@ function Navbar({
   const [isBurgerClicked, setISBurgerClicked] = useState(false);
 
   const [searchterm, setSearchTerm] = useState("");
+  const [isSearchPointerFocused, setIsSearchPointerFocused] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -186,9 +187,12 @@ function Navbar({
             <input
               type="text"
               className="search-input"
+              data-pointer-focus={isSearchPointerFocused || undefined}
               placeholder={text.navbar.searchPlaceholder}
               aria-label={text.navbar.search}
               value={searchterm}
+              onPointerDown={() => setIsSearchPointerFocused(true)}
+              onBlur={() => setIsSearchPointerFocused(false)}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleKeyDown}
             />

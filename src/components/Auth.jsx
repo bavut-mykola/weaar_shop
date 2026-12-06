@@ -8,6 +8,7 @@ import { translations, translateDisplay } from "../locales/translations";
 
 import { API_URL } from "../api";
 import { getGuestId } from "../utils/guestCart";
+import { useModalFocus } from "../utils/useModalFocus";
 
 function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
   const text = translations[language];
@@ -151,6 +152,16 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const googleError = searchParams.get("error");
+  const googleErrorRef = useRef(null);
+  const closeGoogleError = () => setSearchParams({});
+  useModalFocus(Boolean(googleError), googleErrorRef, emailRef, closeGoogleError);
+
+  const emailError = isEmptyField.emptyEmail
+    ? text.auth.emailEmpty
+    : isWrongField.wrongEmail ? text.auth.emailInvalid : "";
+  const passwordError = isEmptyField.emptyPassword
+    ? text.auth.passwordEmpty
+    : isWrongField.wrongPassword ? text.auth.passwordLength : "";
   console.log("Google error:", googleError);
 
   const handleGoogleLogin = async () => {
@@ -193,10 +204,12 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
         {googleError && (
           <div
             className="google-error"
+            ref={googleErrorRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="google-error-title"
             aria-describedby="google-error-description"
+            tabIndex={-1}
           >
             <div className="google-error-menu">
               <h3 id="google-error-title">{text.auth.signInFailed}</h3>
@@ -211,9 +224,7 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
               <button
                 type="button"
                 className="google-error-button"
-                onClick={() => {
-                  setSearchParams({});
-                }}
+                onClick={closeGoogleError}
               >
                 {text.auth.backToAuth}
               </button>
@@ -347,26 +358,22 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
                 {a.type === "email" ? (
                   <div className="errors-form-box">
                     <p className="form-error" id="email-error">
-                      {isEmptyField.emptyEmail
-                        ? text.auth.emailEmpty
-                        : isWrongField.wrongEmail
-                          ? text.auth.emailInvalid
-                          : ""}
+                      {emailError}
                     </p>
                   </div>
                 ) : (
                   <div className="errors-form-box">
                     <p className="form-error" id="password-error">
-                      {isEmptyField.emptyPassword
-                        ? text.auth.passwordEmpty
-                        : isWrongField.wrongPassword
-                          ? text.auth.passwordLength
-                          : ""}
+                      {passwordError}
                     </p>
                   </div>
                 )}
               </div>
             ))}
+
+            <p className="visually-hidden" role="alert">
+              {isCreatingAccount && [emailError, passwordError].filter(Boolean).join(" ")}
+            </p>
 
             {serverError && (
               <p className="form-error" role="alert">

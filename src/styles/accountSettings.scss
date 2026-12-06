@@ -251,6 +251,17 @@
   line-height: 18px;
 }
 
+.account-settings-error {
+  margin: 0;
+  color: #d00000;
+  font-size: 13px;
+  line-height: 18px;
+
+  &:not(:empty) {
+    margin-top: 12px;
+  }
+}
+
 .account-settings-confirmation-actions {
   display: flex;
   justify-content: flex-end;
@@ -312,6 +323,7 @@
   border-radius: 50px;
   outline: none;
   background: #ededed;
+  box-shadow: inset 0 0 0 1px #888;
   color: $color-black;
   font: 12px $font-main;
 }
@@ -325,14 +337,14 @@
   top: 50%;
   left: 14px;
   z-index: 1;
-  color: $color-gray-text;
+  color: #646464;
   font: 12px $font-main;
   pointer-events: none;
   transform: translateY(-50%);
 }
 
 .account-settings-input-wrap input:focus {
-  box-shadow: 0 0 0 1px #d5d5d5;
+  box-shadow: 0 0 0 1px #888;
 }
 
 .account-settings-input-clear {

@@ -7,6 +7,12 @@
     &:hover,
     &:focus-within {
       background: $color-background;
+
+      @media (max-width: 600px) {
+        td:nth-child(n + 4) {
+          color: #646464;
+        }
+      }
     }
   }
 

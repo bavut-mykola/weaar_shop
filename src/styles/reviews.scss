@@ -130,7 +130,7 @@
 
   &__text {
     margin: 40px 0 48px;
-    color: #808080;
+    color: $color-gray-text;
     font-size: clamp(16px, 1.6vw, 18px);
     line-height: 1.65;
     overflow-wrap: anywhere;
@@ -138,7 +138,7 @@
   }
 
   &__date {
-    color: #808080;
+    color: $color-gray-text;
     font-size: 16px;
     // Keep slash-separated dates from becoming fraction glyphs in Coda.
     font-variant-ligatures: none;
