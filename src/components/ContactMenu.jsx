@@ -1,5 +1,5 @@
 import { translations } from "../locales/translations";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import facebookIcon from "../assets/icons/facebook.svg";
 import instagramIcon from "../assets/icons/instagram.svg";
@@ -9,9 +9,15 @@ import ContactCard from "./ContactCard";
 import "../styles/contact-menu.scss";
 
 function ContactMenu({ isOpen, onClose, contactInfo, language }) {
+  const closeBtnRef = useRef();
+
   const text = translations[language];
   useEffect(() => {
     if (!isOpen) return undefined;
+
+    const previousFocusedElement = document.activeElement;
+
+    closeBtnRef.current?.focus();
 
     const previousOverflow = document.body.style.overflow;
     const previousPaddingRight = document.body.style.paddingRight;
@@ -34,6 +40,7 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
       document.body.style.overflow = previousOverflow;
       document.body.style.paddingRight = previousPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocusedElement?.focus();
     };
   }, [isOpen, onClose]);
 
@@ -71,15 +78,14 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
             type="button"
             aria-label={text.contactMenu.close}
             onClick={onClose}
+            ref={closeBtnRef}
           >
             <span className="contact-menu__close-icon" aria-hidden="true" />
           </button>
         </header>
 
         <div className="contact-menu__grid">
-          <ContactCard
-            title={text.contactMenu.phoneNumbers}
-          >
+          <ContactCard title={text.contactMenu.phoneNumbers}>
             <ul className="contact-menu__phone-list">
               {contactInfo.phoneNumbers.map((phoneNumber, index) => (
                 <li key={`${phoneNumber.href}-${phoneNumber.label}-${index}`}>
@@ -95,21 +101,15 @@ function ContactMenu({ isOpen, onClose, contactInfo, language }) {
             </ul>
           </ContactCard>
 
-          <ContactCard
-            title={text.contactMenu.workingHours}
-          >
+          <ContactCard title={text.contactMenu.workingHours}>
             <p className="contact-menu__line">{text.contactMenu.workHours}</p>
           </ContactCard>
 
-          <ContactCard
-            title={text.contactMenu.contactInformation}
-          >
+          <ContactCard title={text.contactMenu.contactInformation}>
             <p className="contact-menu__line">{text.contactMenu.address}</p>
           </ContactCard>
 
-          <ContactCard
-            title={text.contactMenu.socialNetworks}
-          >
+          <ContactCard title={text.contactMenu.socialNetworks}>
             <div
               className="contact-menu__socials"
               role="group"
