@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "image": "/showcase-images/showcase1.jpeg",
+    "title": "Quality in Every Detail",
+    "description": "Thoughtfully designed. Made for everyday life."
+  },
+  {
+    "id": 2,
+    "image": "/showcase-images/showcase2.jpeg",
+    "title": "Simplicity, Refined",
+    "description": "Timeless essentials for a modern wardrobe."
+  },
+  {
+    "id": 3,
+    "image": "/showcase-images/showcase3.jpeg",
+    "title": "Modern Silhouettes",
+    "description": "Versatile pieces for everyday wear."
+  }
+]

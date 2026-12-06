@@ -6,6 +6,7 @@ import { selectHomeProducts } from "../utils/homeProducts.mjs";
 import { categories } from "../../categories";
 import "../styles/home.scss";
 import { translations, translateDisplay } from "../locales/translations";
+import ShowCase from "../components/showcaseSection/ShowCase";
 
 const collectionCards = Array.from({ length: 3 }, (_, index) => index + 1);
 
@@ -61,7 +62,11 @@ function Home({ language }) {
           <Link className="home-button home-hero__button" to="/catalog">
             {text.home.viewCollection}
           </Link>
-          <div className="home-hero__stats" role="group" aria-label={text.home.statistics}>
+          <div
+            className="home-hero__stats"
+            role="group"
+            aria-label={text.home.statistics}
+          >
             {statistics.map(({ value, lines }) => (
               <div className="home-hero__stat" key={value}>
                 <strong>{value}</strong>
@@ -132,7 +137,9 @@ function Home({ language }) {
               className="home-categories__card"
               key={key}
               to={`/catalog?category=${encodeURIComponent(key)}`}
-              aria-label={text.home.shopCategory(translateDisplay(label, language))}
+              aria-label={text.home.shopCategory(
+                translateDisplay(label, language),
+              )}
             >
               <img
                 className={`home-categories__image${key === "hoodies" || key === "outerwear" ? " home-categories__image--contain" : ""}`}
@@ -146,6 +153,8 @@ function Home({ language }) {
           ))}
         </div>
       </section>
+
+      <ShowCase />
 
       <section className="home-editorial" aria-labelledby="editorial-title">
         <header className="home-editorial__header">

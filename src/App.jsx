@@ -30,7 +30,13 @@ import AdminCustomers from "./pages/AdminCustomers";
 import AdminReviews from "./pages/AdminReviews";
 import { contactInfo } from "./data/contactInfo";
 
-import { Route, Routes, useLocation, useMatch, useNavigate } from "react-router-dom";
+import {
+  Route,
+  Routes,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from "react-router-dom";
 import "./App.css";
 
 import { API_URL } from "./api";
@@ -64,8 +70,12 @@ function App() {
   const isAdminCustomers = useMatch("/adminCustomers");
   const isAdminReviews = useMatch("/adminReviews");
   const isAdminPage =
-    isAdminDashboard || isAdminProducts || isAdminInventory ||
-    isAdminOrders || isAdminCustomers || isAdminReviews;
+    isAdminDashboard ||
+    isAdminProducts ||
+    isAdminInventory ||
+    isAdminOrders ||
+    isAdminCustomers ||
+    isAdminReviews;
   const navigate = useNavigate();
 
   function handleContactOpen() {
@@ -246,11 +256,26 @@ function App() {
       <main className="app-content" aria-label={text.app.mainContent}>
         <Routes>
           <Route path="/adminDashboard" element={<AdminDashboard />} />
-          <Route path="/adminProducts" element={<AdminProducts language={language} />} />
-          <Route path="/adminInventory" element={<AdminInventory language={language} />} />
-          <Route path="/adminOrders" element={<AdminOrders language={language} />} />
-          <Route path="/adminCustomers" element={<AdminCustomers language={language} />} />
-          <Route path="/adminReviews" element={<AdminReviews language={language} />} />
+          <Route
+            path="/adminProducts"
+            element={<AdminProducts language={language} />}
+          />
+          <Route
+            path="/adminInventory"
+            element={<AdminInventory language={language} />}
+          />
+          <Route
+            path="/adminOrders"
+            element={<AdminOrders language={language} />}
+          />
+          <Route
+            path="/adminCustomers"
+            element={<AdminCustomers language={language} />}
+          />
+          <Route
+            path="/adminReviews"
+            element={<AdminReviews language={language} />}
+          />
           <Route path="/" element={<Home language={language} />} />
           <Route path="/about" element={<About language={language} />} />
           <Route path="/support" element={<Support language={language} />} />
