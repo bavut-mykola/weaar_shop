@@ -45,7 +45,7 @@ function Navbar({
   const [isScrolling, setIsScrolling] = useState(false);
 
   useEffect(() => {
-    const mobileNavbar = window.matchMedia("(max-width: 760px)");
+    const mobileNavbar = window.matchMedia("(max-width: 960px)");
 
     function updateMobileNavbar() {
       setIsMobile(mobileNavbar.matches);

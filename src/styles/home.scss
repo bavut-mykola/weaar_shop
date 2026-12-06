@@ -561,7 +561,7 @@
     color: $color-black;
   }
 
-  @media (760px < width <= 1024px) {
+  @media (960px < width <= 1024px) {
     --navbar-height: 56px;
     padding-top: var(--navbar-height);
 
@@ -919,24 +919,25 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .app-shell {
-    padding-top: 80px;
+    --navbar-height: 88px;
+    padding-top: var(--navbar-height);
 
     .head {
-      height: 80px;
+      height: var(--navbar-height);
       padding: 0 18px;
     }
     .logo-box {
       gap: 16px;
     }
     .logo {
-      width: 90px;
+      width: 96px;
       height: 40px;
     }
     .burger-btn {
       display: flex;
-      width: 32px;
+      width: 34px;
       height: 24px;
       span {
         height: 3px;
@@ -954,16 +955,16 @@
       gap: 14px;
     }
     .head-btn {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
     }
     .navigation {
       position: absolute;
-      top: 80px;
+      top: var(--navbar-height);
       left: 0;
       z-index: 99;
       width: 100%;
-      height: calc(100dvh - 80px);
+      height: calc(100dvh - var(--navbar-height));
       padding: 36px 24px;
       flex-direction: column;
       align-items: stretch;

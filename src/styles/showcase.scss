@@ -105,3 +105,34 @@
     }
   }
 }
+
+@media (max-width: 520px) {
+  .showcase-slide {
+    height: clamp(360px, 115vw, 480px);
+  }
+
+  .showcase-content {
+    padding: 24px 20px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.92),
+      rgba(255, 255, 255, 0.78) 40%,
+      transparent 68%
+    );
+  }
+
+  .showcase-text {
+    position: static;
+    max-width: 250px;
+    margin-top: 28px;
+
+    h2 {
+      margin-bottom: 8px;
+      font-size: 26px;
+    }
+
+    p {
+      color: #444;
+    }
+  }
+}

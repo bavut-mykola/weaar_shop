@@ -154,7 +154,7 @@ function Home({ language }) {
         </div>
       </section>
 
-      <ShowCase />
+      <ShowCase language={language} />
 
       <section className="home-editorial" aria-labelledby="editorial-title">
         <header className="home-editorial__header">

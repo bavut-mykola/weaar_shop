@@ -2,19 +2,43 @@
   {
     "id": 1,
     "image": "/showcase-images/showcase1.jpeg",
-    "title": "Quality in Every Detail",
-    "description": "Thoughtfully designed. Made for everyday life."
+    "text": {
+      "en": {
+        "title": "Quality in Every Detail",
+        "description": "Thoughtfully designed. Made for everyday life."
+      },
+      "uk": {
+        "title": "Якість у кожній деталі",
+        "description": "Продумано до дрібниць. Створено на щодень."
+      }
+    }
   },
   {
     "id": 2,
     "image": "/showcase-images/showcase2.jpeg",
-    "title": "Simplicity, Refined",
-    "description": "Timeless essentials for a modern wardrobe."
+    "text": {
+      "en": {
+        "title": "Simplicity, Refined",
+        "description": "Timeless essentials for a modern wardrobe."
+      },
+      "uk": {
+        "title": "Витончена простота",
+        "description": "Базові речі поза часом для сучасного гардероба."
+      }
+    }
   },
   {
     "id": 3,
     "image": "/showcase-images/showcase3.jpeg",
-    "title": "Modern Silhouettes",
-    "description": "Versatile pieces for everyday wear."
+    "text": {
+      "en": {
+        "title": "Modern Silhouettes",
+        "description": "Versatile pieces for everyday wear."
+      },
+      "uk": {
+        "title": "Сучасні силуети",
+        "description": "Універсальні речі на щодень."
+      }
+    }
   }
 ]

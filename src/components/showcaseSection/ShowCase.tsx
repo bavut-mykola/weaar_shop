@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import showcase from "./showcase.json";
 import "../../styles/showcase.scss";
 
-function ShowCase() {
+function ShowCase({ language }: { language: "en" | "uk" }) {
   const [currentSlide, setCurrentSlide] = useState<number>(0);
+  const slide = showcase[currentSlide];
+  const { title, description } = slide.text[language];
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -28,7 +30,7 @@ function ShowCase() {
       <div className="showcase-slide" key={currentSlide}>
         <img
           className="showcase-image"
-          src={showcase[currentSlide].image}
+          src={slide.image}
           alt=""
         />
 
@@ -36,8 +38,8 @@ function ShowCase() {
           <span className="showcase-brand">WEAR</span>
 
           <div className="showcase-text">
-            <h2>{showcase[currentSlide].title}</h2>
-            <p>{showcase[currentSlide].description}</p>
+            <h2>{title}</h2>
+            <p>{description}</p>
           </div>
         </div>
       </div>

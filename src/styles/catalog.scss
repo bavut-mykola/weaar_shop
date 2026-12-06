@@ -1042,7 +1042,7 @@ input[type="range"] {
 
 @media (420px < width <= 920px) {
   #catalog {
-    --catalog-drawer-top: 80px;
+    --catalog-drawer-top: var(--navbar-height);
 
     @include catalog-filter-drawer(
       var(--catalog-drawer-top),
@@ -1099,12 +1099,6 @@ input[type="range"] {
   #catalog .products-container,
   #catalog .skeleton-products-box {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (760px < width <= 920px) {
-  #catalog {
-    --catalog-drawer-top: 56px;
   }
 }
 

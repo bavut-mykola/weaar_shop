@@ -173,7 +173,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .navbar-languages--desktop {
     display: none;
   }
@@ -276,7 +276,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   // TOP NAVBAR — залишаємо як було
   .head {
     height: 44px;
@@ -337,7 +337,7 @@
   // Додаткова специфічність перекриває home.scss
   .app-shell .head .navigation {
     position: absolute;
-    top: 80px;
+    top: var(--navbar-height);
     left: 0;
     z-index: 99;
 
