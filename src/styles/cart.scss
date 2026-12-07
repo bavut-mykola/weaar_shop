@@ -261,7 +261,7 @@
   margin: 32px clamp(20px, 6vw, 108px) 40px;
   padding-top: 28px;
   border-top: 1px solid #cecece;
-  font-family: $font-main;
+  font-family: Arial, sans-serif;
 
   h2 {
     margin: 0 0 8px;
@@ -615,6 +615,14 @@
   font-size: $font-size-16;
   font-weight: $font-weight-extra-bold;
   line-height: 1.3;
+}
+
+.cart-title:lang(en),
+.product-cart-name:lang(en),
+.product-cart-price,
+.cart-main-box > .summary-main-container > .summary-title > h2:lang(en) {
+  font-family: Arial, sans-serif;
+  font-weight: 700;
 }
 
 .summary-price-info-boxe {
