@@ -41,7 +41,8 @@ export const translations = {
       loading: "Loading",
       tryAgain: "Try again",
       backHome: "Back to home",
-      continueShopping: "Start Shopping",
+      continueShopping: "Continue Shopping",
+      startShoping: "Start Shopping",
       seeProduct: "See product",
       unavailable: "Unavailable",
       quantity: "Quantity",
@@ -164,7 +165,8 @@ export const translations = {
       editorial: {
         issue: "W.EAR EDIT — 001",
         title: "SIMPLICITY IN EVERY DETAIL.",
-        description: "Familiar shapes. Neutral tones. Everyday pieces that work together.",
+        description:
+          "Familiar shapes. Neutral tones. Everyday pieces that work together.",
         outerwear: "Outerwear",
         essentials: "Everyday essentials",
         outerwearAlt: "Black bomber jacket laid flat",
@@ -306,8 +308,10 @@ export const translations = {
     },
     cart: {
       title: "Your cart",
-      decreaseQuantity: (name, color, size) => `Decrease quantity: ${[name, color, size].filter(Boolean).join(", ")}`,
-      increaseQuantity: (name, color, size) => `Increase quantity: ${[name, color, size].filter(Boolean).join(", ")}`,
+      decreaseQuantity: (name, color, size) =>
+        `Decrease quantity: ${[name, color, size].filter(Boolean).join(", ")}`,
+      increaseQuantity: (name, color, size) =>
+        `Increase quantity: ${[name, color, size].filter(Boolean).join(", ")}`,
       removeProduct: (name) => `Remove ${name} from cart`,
       size: "Size:",
       color: "Color:",
@@ -847,7 +851,8 @@ export const translations = {
       loading: "Завантаження",
       tryAgain: "Спробувати ще раз",
       backHome: "На головну",
-      continueShopping: "Розпочати покупки",
+      continueShopping: "Продовжити покупки",
+      startShoping: "Розпочати Покупки",
       seeProduct: "Переглянути товар",
       unavailable: "Недоступно",
       quantity: "Кількість",
@@ -982,7 +987,8 @@ export const translations = {
       editorial: {
         issue: "ДОБІРКА W.EAR — 001",
         title: "ПРОСТОТА В КОЖНІЙ ДЕТАЛІ.",
-        description: "Знайомі силуети. Нейтральні відтінки. Повсякденні речі, які легко поєднувати.",
+        description:
+          "Знайомі силуети. Нейтральні відтінки. Повсякденні речі, які легко поєднувати.",
         outerwear: "Верхній одяг",
         essentials: "Базові речі на щодень",
         outerwearAlt: "Чорний бомбер на рівній поверхні",
@@ -1123,8 +1129,10 @@ export const translations = {
     },
     cart: {
       title: "Ваш кошик",
-      decreaseQuantity: (name, color, size) => `Зменшити кількість: ${[name, color, size].filter(Boolean).join(", ")}`,
-      increaseQuantity: (name, color, size) => `Збільшити кількість: ${[name, color, size].filter(Boolean).join(", ")}`,
+      decreaseQuantity: (name, color, size) =>
+        `Зменшити кількість: ${[name, color, size].filter(Boolean).join(", ")}`,
+      increaseQuantity: (name, color, size) =>
+        `Збільшити кількість: ${[name, color, size].filter(Boolean).join(", ")}`,
       removeProduct: (name) => `Видалити з кошика: ${name}`,
       size: "Розмір:",
       color: "Колір:",

@@ -286,7 +286,9 @@ function Cart({ refreshCart, language }) {
                       </div>
                       <div className="product-cart-info-box">
                         <div className="product-cart-info-top">
-                          <h2 className="product-cart-name">{translateProductText(p.name, language)}</h2>
+                          <h2 className="product-cart-name">
+                            {translateProductText(p.name, language)}
+                          </h2>
                           <p className="product-cart-size">
                             <span>{text.cart.size}</span>{" "}
                             {sizesVariables[p.size]}
@@ -314,10 +316,16 @@ function Cart({ refreshCart, language }) {
                           <button
                             type="button"
                             className="product-cart-delete-btn"
-                            aria-label={text.cart.removeProduct(translateProductText(p.name, language))}
+                            aria-label={text.cart.removeProduct(
+                              translateProductText(p.name, language),
+                            )}
                             onClick={() => deleteFromCart(p)}
                           >
-                            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 40 40"
+                              fill="none"
+                            >
                               <path
                                 d="M5 10H8.33333M8.33333 10H35M8.33333 10L8.33333 33.3334C8.33333 34.2174 8.68452 35.0653 9.30964 35.6904C9.93477 36.3155 10.7826 36.6667 11.6667 36.6667H28.3333C29.2174 36.6667 30.0652 36.3155 30.6904 35.6904C31.3155 35.0653 31.6667 34.2174 31.6667 33.3334V10M13.3333 10V6.66671C13.3333 5.78265 13.6845 4.93481 14.3096 4.30968C14.9348 3.68456 15.7826 3.33337 16.6667 3.33337H23.3333C24.2174 3.33337 25.0652 3.68456 25.6904 4.30968C26.3155 4.93481 26.6667 5.78265 26.6667 6.66671V10M16.6667 18.3334V28.3334M23.3333 18.3334V28.3334"
                                 stroke="currentColor"
@@ -420,7 +428,7 @@ function Cart({ refreshCart, language }) {
               <h1 className="cart-empty-title">{text.cart.empty}</h1>
               <p className="cart-empty-text">{text.cart.emptyText}</p>
               <Link className="cart-empty-button" to="/catalog">
-                {text.common.continueShopping}
+                {text.common.startShoping}
               </Link>
             </div>
           )}
