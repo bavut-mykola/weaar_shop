@@ -3,6 +3,7 @@ const express = require("express");
 const cloudinary = require("cloudinary").v2;
 const { Client, Pool } = require("pg");
 const dotenv = require("dotenv");
+const helmet = require("helmet");
 const cors = require("cors");
 const argon2 = require("argon2");
 const session = require("express-session");
@@ -49,6 +50,12 @@ const isProduction = process.env.NODE_ENV === "production";
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 
 const PgSession = connectPgSimple(session);
+
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  }),
+);
 
 app.use(
   cors({
