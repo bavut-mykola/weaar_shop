@@ -29,6 +29,7 @@ import AdminOrders from "./pages/AdminOrders";
 import AdminCustomers from "./pages/AdminCustomers";
 import AdminReviews from "./pages/AdminReviews";
 import { contactInfo } from "./data/contactInfo";
+import NotFound from "./pages/NotFound";
 
 import {
   matchPath,
@@ -447,6 +448,7 @@ function App() {
             path="/spotlight"
             element={<Spotlight language={language} />}
           />
+          <Route path="*" element={<NotFound language={language} />} />
         </Routes>
       </main>
       {!isAdminPage && <Footer language={language} />}

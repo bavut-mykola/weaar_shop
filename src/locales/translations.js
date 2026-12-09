@@ -811,6 +811,12 @@ export const translations = {
       updates:
         "This page should be updated when the site’s account, storage, checkout or connected-service features change. Before using a new feature, review the information shown alongside it and the current version of this page.",
     },
+    notFound: {
+      title: "Page not found",
+      description:
+        "The page you're looking for may have been moved, removed, or no longer exists.",
+      backHome: "Back to home",
+    },
   },
   uk: {
     spotlight: {
@@ -1631,6 +1637,12 @@ export const translations = {
       ],
       updates:
         "Цю сторінку слід оновлювати, коли змінюються функції облікового запису, зберігання даних, оформлення замовлення чи підключених сервісів. Перед використанням нової функції перегляньте супровідну інформацію та поточну версію цієї сторінки.",
+    },
+    notFound: {
+      title: "Сторінку не знайдено",
+      description:
+        "Сторінку, яку ви шукаєте, можливо, було переміщено або видалено.",
+      backHome: "На головну",
     },
   },
 };

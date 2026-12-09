@@ -1,0 +1,62 @@
+@use "variables" as *;
+
+.app-shell:has(> .app-content > .not-found) {
+  padding-top: 0;
+
+  > .head,
+  > .footer {
+    display: none;
+  }
+}
+
+.app-content:has(> .not-found) {
+  display: grid;
+  place-items: center;
+}
+
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(32px, 6vw, 96px) clamp(28px, 8vw, 112px);
+  background: $color-white;
+  color: $color-black;
+  font-family: $font-main;
+  text-align: center;
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-family: $font-logo;
+    font-size: clamp(72px, 15vw, 200px);
+    font-weight: $font-weight-regular;
+    line-height: 1;
+  }
+
+  h2 {
+    font-size: clamp($font-size-24, 4vw, $font-size-40);
+    font-weight: $font-weight-regular;
+    line-height: 1.2;
+  }
+
+  p {
+    max-width: 48ch;
+    font-size: $font-size-16;
+    line-height: 1.5;
+  }
+
+  .order-confirmation-button {
+    box-sizing: border-box;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 8px clamp(26px, 5vw, 40px);
+    font-size: $font-size-14;
+    line-height: 1.25;
+  }
+}
