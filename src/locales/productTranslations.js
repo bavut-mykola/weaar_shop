@@ -1208,7 +1208,11 @@ export const productTranslations = {
 };
 
 // Translate display text without changing the product data used by the API.
-export function translateProductText(value, language) {
+export function translateProductText(value, language, ukrainianValue) {
+  if (ukrainianValue?.trim()) {
+    return language === "uk" ? ukrainianValue.trim() : value;
+  }
+
   const dictionary = productTranslations[language];
   return dictionary && Object.hasOwn(dictionary, value)
     ? dictionary[value]

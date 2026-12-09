@@ -76,7 +76,7 @@ function ProductPage({ refreshCart, language }) {
     return () => window.clearTimeout(timeoutId);
   }, [cartAddedNotice]);
 
-  const productName = translateProductText(product?.name, language);
+  const productName = translateProductText(product?.name, language, product?.nameUk);
   const activeColor = selectedColor ?? product?.colors?.[0];
   const frontImage = activeColor?.images?.front;
   const backImage = activeColor?.images?.back;
@@ -87,6 +87,7 @@ function ProductPage({ refreshCart, language }) {
   );
 
   const maxQuantity = selectedInventory?.quantity ?? 0;
+  const fullDescription = translateProductText(product?.description, language, product?.descriptionUk);
   const features = product?.features ?? product?.details?.features ?? [];
 
   const [isMaxQuantity, setisMaxQuantity] = useState(false);
@@ -371,7 +372,7 @@ function ProductPage({ refreshCart, language }) {
                 <p translate="no">${product.price}</p>
               )}
               <p className="product-description">
-                {translateProductText(product.shortDescription, language)}
+                {translateProductText(product.shortDescription, language, product.shortDescriptionUk)}
               </p>
             </div>
           </div>
@@ -505,30 +506,28 @@ function ProductPage({ refreshCart, language }) {
             className="product-details-panel"
             aria-label={text.product.details}
           >
-            {(product.details || product.description) && (
+            {(product.details || fullDescription) && (
               <details
                 className="product-details-content"
                 key={`details-${product.id}`}
               >
                 <summary>{text.product.detailsCare}</summary>
-                {product.description && (
-                  <p>{translateProductText(product.description, language)}</p>
-                )}
+                {fullDescription && <p>{fullDescription}</p>}
                 {product.details && (
                   <dl className="product-specifications">
                     {[
-                      ["Material", product.details.material],
-                      ["Fit", product.details.fit],
-                      ["Gender", product.details.gender],
-                      ["Season", product.details.season],
-                      ["Made in", product.details.country],
-                      ["Care", product.details.care],
+                      ["Material", product.details.material, product.details.materialUk],
+                      ["Fit", product.details.fit, product.details.fitUk],
+                      ["Gender", product.details.gender, product.details.genderUk],
+                      ["Season", product.details.season, product.details.seasonUk],
+                      ["Made in", product.details.country, product.details.countryUk],
+                      ["Care", product.details.care, product.details.careUk],
                     ]
-                      .filter(([, value]) => value)
-                      .map(([label, value]) => (
+                      .filter(([, value, ukrainianValue]) => value || (language === "uk" && ukrainianValue?.trim()))
+                      .map(([label, value, ukrainianValue]) => (
                         <div key={translateDisplay(label, language)}>
                           <dt>{translateDisplay(label, language)}</dt>
-                          <dd>{translateProductText(value, language)}</dd>
+                          <dd>{translateProductText(value, language, ukrainianValue)}</dd>
                         </div>
                       ))}
                   </dl>
@@ -542,9 +541,9 @@ function ProductPage({ refreshCart, language }) {
               >
                 <summary>{text.product.features}</summary>
                 <ul className="product-feature-list">
-                  {features.map((feature) => (
+                  {features.map((feature, index) => (
                     <li key={feature}>
-                      {translateProductText(feature, language)}
+                      {translateProductText(feature, language, product.featuresUk?.[index])}
                     </li>
                   ))}
                 </ul>

@@ -5,6 +5,8 @@ import "../styles/adminProducts.scss";
 import { API_URL } from "../api";
 import { translations } from "../locales/translations";
 
+type Feature = { id: number; en: string; uk: string };
+
 export default function AdminProducts({ language }: { language: "en" | "uk" }) {
   const stockLabels = translations[language].adminStock;
   const messages = translations[language].adminProducts;
@@ -52,17 +54,26 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
   const [category, setCategory] = useState<string>("");
   const [subCategory, setSubCategory] = useState<string>("");
   const [shortDescription, setShortDescription] = useState<string>("");
+  const [shortDescriptionUk, setShortDescriptionUk] = useState<string>("");
   const [fullDescription, setFullDescription] = useState<string>("");
+  const [fullDescriptionUk, setFullDescriptionUk] = useState<string>("");
   const [ukrainianName, setUkrainianName] = useState<string>("");
   const [englishKeywords, setEnglishKeywords] = useState<string>("");
   const [ukrainianKeywords, setUkrainianKeywords] = useState<string>("");
   const [material, setMaterial] = useState<string>("");
+  const [materialUk, setMaterialUk] = useState<string>("");
   const [fit, setFit] = useState<string>("");
+  const [fitUk, setFitUk] = useState<string>("");
   const [gender, setGender] = useState<string>("");
+  const [genderUk, setGenderUk] = useState<string>("");
   const [season, setSeason] = useState<string>("");
+  const [seasonUk, setSeasonUk] = useState<string>("");
   const [care, setCare] = useState<string>("");
+  const [careUk, setCareUk] = useState<string>("");
   const [country, setCountry] = useState<string>("");
-  const [features, setFeatures] = useState<string>("");
+  const [countryUk, setCountryUk] = useState<string>("");
+  const [features, setFeatures] = useState<Feature[]>([{ id: 0, en: "", uk: "" }]);
+  const nextFeatureId = useRef(1);
   const [tags, setTags] = useState<string>("");
   const [styles, setStyles] = useState<string>("");
 
@@ -242,17 +253,28 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
     category,
     subCategory,
     shortDescription,
+    shortDescriptionUk,
     fullDescription,
+    fullDescriptionUk,
     ukrainianName,
     englishKeywords,
     ukrainianKeywords,
     material,
+    materialUk,
     fit,
+    fitUk,
     gender,
+    genderUk,
     season,
+    seasonUk,
     care,
+    careUk,
     country,
-    features,
+    countryUk,
+    ...Object.fromEntries(features.flatMap(({ id, en, uk }) => [
+      [`feature-${id}-en`, en],
+      [`feature-${id}-uk`, uk],
+    ])),
     tags,
     styles,
   };
@@ -273,7 +295,7 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
       return;
     }
 
-    if (Number(oldPrice) <= Number(price)) {
+    if (oldPrice.trim() && Number(oldPrice) <= Number(price)) {
       setFieldErrors({ oldPrice: messages.invalidOldPrice });
       return;
     }
@@ -292,19 +314,27 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
     formData.append("category", category);
     formData.append("subCategory", subCategory);
     formData.append("shortDescription", shortDescription);
+    formData.append("shortDescriptionUk", shortDescriptionUk);
     formData.append("description", fullDescription);
+    formData.append("descriptionUk", fullDescriptionUk);
     formData.append("ukrainianName", ukrainianName);
     formData.append("englishKeywords", englishKeywords);
     formData.append("ukrainianKeywords", ukrainianKeywords);
     formData.append("colors", JSON.stringify(colors));
 
     formData.append("material", material);
+    formData.append("materialUk", materialUk);
     formData.append("fit", fit);
+    formData.append("fitUk", fitUk);
     formData.append("gender", gender);
+    formData.append("genderUk", genderUk);
     formData.append("season", season);
+    formData.append("seasonUk", seasonUk);
     formData.append("care", care);
+    formData.append("careUk", careUk);
     formData.append("country", country);
-    formData.append("features", features);
+    formData.append("countryUk", countryUk);
+    formData.append("features", JSON.stringify(features.map(({ en, uk }) => ({ en, uk }))));
     formData.append("tags", tags);
     formData.append("styles", styles);
 
@@ -334,17 +364,25 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
       setCategory("");
       setSubCategory("");
       setShortDescription("");
+      setShortDescriptionUk("");
       setFullDescription("");
+      setFullDescriptionUk("");
       setUkrainianName("");
       setEnglishKeywords("");
       setUkrainianKeywords("");
       setMaterial("");
+      setMaterialUk("");
       setFit("");
+      setFitUk("");
       setGender("");
+      setGenderUk("");
       setSeason("");
+      setSeasonUk("");
       setCare("");
+      setCareUk("");
       setCountry("");
-      setFeatures("");
+      setCountryUk("");
+      setFeatures([{ id: 0, en: "", uk: "" }]);
       setTags("");
       setStyles("");
       setColors([]);
@@ -599,6 +637,17 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                 />
               </label>
               <label>
+                Ukrainian short description *
+                <textarea
+                  rows={4}
+                  maxLength={160}
+                  lang="uk"
+                  {...fieldErrorProps("shortDescriptionUk")}
+                  value={shortDescriptionUk}
+                  onChange={(e) => setShortDescriptionUk(e.target.value)}
+                />
+              </label>
+              <label>
                 Full description *
                 <textarea
                   rows={5}
@@ -608,6 +657,17 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   onChange={(e) => {
                     setFullDescription(e.target.value);
                   }}
+                />
+              </label>
+              <label>
+                Ukrainian full description *
+                <textarea
+                  rows={5}
+                  maxLength={2000}
+                  lang="uk"
+                  {...fieldErrorProps("fullDescriptionUk")}
+                  value={fullDescriptionUk}
+                  onChange={(e) => setFullDescriptionUk(e.target.value)}
                 />
               </label>
               <label>
@@ -822,6 +882,15 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   value={material}
                   onChange={(e) => setMaterial(e.target.value)}
                 />
+                <input
+                  type="text"
+                  aria-label="Material (Ukrainian)"
+                  lang="uk"
+                  placeholder="Ukrainian *"
+                  {...fieldErrorProps("materialUk")}
+                  value={materialUk}
+                  onChange={(e) => setMaterialUk(e.target.value)}
+                />
               </details>
               <details>
                 <summary id="product-attribute-fit">Fit</summary>
@@ -831,6 +900,15 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   {...fieldErrorProps("fit")}
                   value={fit}
                   onChange={(e) => setFit(e.target.value)}
+                />
+                <input
+                  type="text"
+                  aria-label="Fit (Ukrainian)"
+                  lang="uk"
+                  placeholder="Ukrainian *"
+                  {...fieldErrorProps("fitUk")}
+                  value={fitUk}
+                  onChange={(e) => setFitUk(e.target.value)}
                 />
               </details>
               <details>
@@ -842,6 +920,15 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                 />
+                <input
+                  type="text"
+                  aria-label="Gender (Ukrainian)"
+                  lang="uk"
+                  placeholder="Ukrainian *"
+                  {...fieldErrorProps("genderUk")}
+                  value={genderUk}
+                  onChange={(e) => setGenderUk(e.target.value)}
+                />
               </details>
               <details>
                 <summary id="product-attribute-season">Season</summary>
@@ -851,6 +938,15 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   {...fieldErrorProps("season")}
                   value={season}
                   onChange={(e) => setSeason(e.target.value)}
+                />
+                <input
+                  type="text"
+                  aria-label="Season (Ukrainian)"
+                  lang="uk"
+                  placeholder="Ukrainian *"
+                  {...fieldErrorProps("seasonUk")}
+                  value={seasonUk}
+                  onChange={(e) => setSeasonUk(e.target.value)}
                 />
               </details>
               <details>
@@ -862,6 +958,15 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   value={care}
                   onChange={(e) => setCare(e.target.value)}
                 />
+                <input
+                  type="text"
+                  aria-label="Care (Ukrainian)"
+                  lang="uk"
+                  placeholder="Ukrainian *"
+                  {...fieldErrorProps("careUk")}
+                  value={careUk}
+                  onChange={(e) => setCareUk(e.target.value)}
+                />
               </details>
               <details>
                 <summary id="product-attribute-country">Country</summary>
@@ -872,16 +977,62 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                 />
+                <input
+                  type="text"
+                  aria-label="Country (Ukrainian)"
+                  lang="uk"
+                  placeholder="Ukrainian *"
+                  {...fieldErrorProps("countryUk")}
+                  value={countryUk}
+                  onChange={(e) => setCountryUk(e.target.value)}
+                />
               </details>
               <details>
                 <summary id="product-attribute-features">Features</summary>
-                <input
-                  type="text"
-                  aria-labelledby="product-attribute-features"
-                  {...fieldErrorProps("features")}
-                  value={features}
-                  onChange={(e) => setFeatures(e.target.value)}
-                />
+                {features.map((feature, index) => (
+                  <div key={feature.id}>
+                    {(["en", "uk"] as const).map((locale) => (
+                      <label key={locale}>
+                        {locale === "en" ? "English feature" : "Ukrainian feature"} {index + 1} *
+                        <input
+                          type="text"
+                          lang={locale}
+                          {...fieldErrorProps(`feature-${feature.id}-${locale}`)}
+                          value={feature[locale]}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setFeatures((current) => current.map((item) =>
+                              item.id === feature.id ? { ...item, [locale]: value } : item
+                            ));
+                          }}
+                        />
+                      </label>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={features.length === 1}
+                      onClick={() => {
+                        setFeatures((current) => current.filter(({ id }) => id !== feature.id));
+                        setFieldErrors((current) => ({
+                          ...current,
+                          [`feature-${feature.id}-en`]: "",
+                          [`feature-${feature.id}-uk`]: "",
+                        }));
+                      }}
+                    >
+                      Remove feature {index + 1}
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = nextFeatureId.current++;
+                    setFeatures((current) => [...current, { id, en: "", uk: "" }]);
+                  }}
+                >
+                  Add feature
+                </button>
               </details>
               <details>
                 <summary id="product-attribute-tags">Tags</summary>

@@ -585,11 +585,26 @@ app.get("/api/products/:id", async (req, res) => {
    SELECT
     p.id,
     p.name,
+    (
+      SELECT MAX(NULLIF(BTRIM(t.name), ''))
+      FROM product_translations AS t
+      WHERE t.product_id = p.id AND t.language = 'uk'
+    ) AS "nameUk",
     p.rating,
     p.price,
     p.old_price AS "oldPrice",
     p.short_description AS "shortDescription",
+    (
+      SELECT MAX(NULLIF(BTRIM(t.short_description), ''))
+      FROM product_translations AS t
+      WHERE t.product_id = p.id AND t.language = 'uk'
+    ) AS "shortDescriptionUk",
     p.description,
+    (
+      SELECT MAX(NULLIF(BTRIM(t.description), ''))
+      FROM product_translations AS t
+      WHERE t.product_id = p.id AND t.language = 'uk'
+    ) AS "descriptionUk",
     (
       SELECT json_agg(s.size)
       FROM product_sizes AS s
@@ -624,11 +639,17 @@ app.get("/api/products/:id", async (req, res) => {
            (
           SELECT json_build_object(
               'material', d.material,
+              'materialUk', d.material_uk,
               'fit', d.fit,
+              'fitUk', d.fit_uk,
               'gender', d.gender,
+              'genderUk', d.gender_uk,
               'season', d.season,
+              'seasonUk', d.season_uk,
               'care', d.care,
-              'country', d.country
+              'careUk', d.care_uk,
+              'country', d.country,
+              'countryUk', d.country_uk
               )
               FROM product_details AS d
               WHERE d.product_id = p.id
@@ -638,6 +659,11 @@ app.get("/api/products/:id", async (req, res) => {
                 FROM product_features AS pf
                 WHERE pf.product_id = p.id
             ) AS features,
+            (
+              SELECT json_agg(pf.feature_uk ORDER BY pf.feature_order)
+              FROM product_features AS pf
+              WHERE pf.product_id = p.id
+            ) AS "featuresUk",
              (
               SELECT json_agg(t.name)
                 FROM product_tags AS pt
@@ -2594,16 +2620,24 @@ app.post(
         price,
         oldPrice,
         shortDescription,
+        shortDescriptionUk,
         category,
         subCategory,
         description,
+        descriptionUk,
 
         material,
+        materialUk,
         fit,
+        fitUk,
         gender,
+        genderUk,
         season,
+        seasonUk,
         care,
+        careUk,
         country,
+        countryUk,
         features,
         tags,
         styles,
@@ -2620,14 +2654,21 @@ app.post(
         category,
         subCategory,
         shortDescription,
+        shortDescriptionUk,
         description,
+        descriptionUk,
         material,
+        materialUk,
         fit,
+        fitUk,
         gender,
+        genderUk,
         season,
+        seasonUk,
         care,
+        careUk,
         country,
-        features,
+        countryUk,
         tags,
         styles,
         ukrainianName,
@@ -2635,10 +2676,37 @@ app.post(
         ukrainianKeywords,
       ];
 
-      if (requiredInputs.some((input) => input.trim() === "")) {
+      if (requiredInputs.some((input) => typeof input !== "string" || input.trim() === "")) {
         return res.status(400).json({
           message: "Required product fields cannot be blank",
         });
+      }
+
+      let featurePairs;
+      try {
+        featurePairs = JSON.parse(features);
+      } catch {
+        return res.status(400).json({ message: "Invalid product features" });
+      }
+
+      if (
+        typeof features !== "string" ||
+        !Array.isArray(featurePairs) ||
+        featurePairs.length === 0 ||
+        featurePairs.some((feature) =>
+          typeof feature?.en !== "string" || !feature.en.trim() ||
+          typeof feature?.uk !== "string" || !feature.uk.trim()
+        )
+      ) {
+        return res.status(400).json({ message: "Each feature requires English and Ukrainian text" });
+      }
+
+      if (shortDescriptionUk.length > 160) {
+        return res.status(400).json({ message: "Ukrainian short description must be at most 160 characters" });
+      }
+
+      if (descriptionUk.length > 2000) {
+        return res.status(400).json({ message: "Ukrainian full description must be at most 2000 characters" });
       }
 
       if (Number(price) <= 0) {
@@ -2647,7 +2715,14 @@ app.post(
         });
       }
 
-      if (Number(oldPrice) <= Number(price)) {
+      const hasOldPrice = oldPrice !== undefined &&
+        (typeof oldPrice !== "string" || oldPrice.trim() !== "");
+
+      if (hasOldPrice && (
+        typeof oldPrice !== "string" ||
+        !Number.isFinite(Number(oldPrice)) ||
+        Number(oldPrice) <= Number(price)
+      )) {
         return res.status(400).json({
           message: "Old price must be greater than the current price",
         });
@@ -2711,7 +2786,7 @@ app.post(
         [
           name,
           price,
-          oldPrice,
+          hasOldPrice ? oldPrice : null,
           shortDescription,
           category,
           subCategory,
@@ -2778,8 +2853,9 @@ app.post(
       await client.query(
         `
           INSERT INTO product_details
-          (product_id, material, fit, gender, season, care, country)
-          VALUES ($1, $2, $3, $4, $5, $6, $7)
+          (product_id, material, fit, gender, season, care, country,
+           material_uk, fit_uk, gender_uk, season_uk, care_uk, country_uk)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
       `,
         [
           productResult.rows[0].id,
@@ -2789,21 +2865,22 @@ app.post(
           season,
           care,
           country,
+          materialUk.trim(),
+          fitUk.trim(),
+          genderUk.trim(),
+          seasonUk.trim(),
+          careUk.trim(),
+          countryUk.trim(),
         ],
       );
 
-      const formattedFeatures = features
-        .split(",")
-        .map((f) => f.trim())
-        .filter((f) => f !== "");
-
-      for (let i = 0; i < formattedFeatures.length; i++) {
+      for (const [index, feature] of featurePairs.entries()) {
         await client.query(
           `
-            INSERT INTO product_features (product_id, feature, feature_order)
-            VALUES ($1, $2, $3)
-        `,
-          [productResult.rows[0].id, formattedFeatures[i], i + 1],
+            INSERT INTO product_features (product_id, feature, feature_order, feature_uk)
+            VALUES ($1, $2, $3, $4)
+          `,
+          [productResult.rows[0].id, feature.en.trim(), index + 1, feature.uk.trim()],
         );
       }
 
@@ -2881,31 +2958,38 @@ app.post(
         `,
           [productResult.rows[0].id, styleId],
         );
-
-        const formattedEnKeys = englishKeywords.split(",").map((s) => s.trim());
-
-        const formattedUaKeys = ukrainianKeywords
-          .split(",")
-          .map((s) => s.trim());
-
-        await client.query(
-          `
-              INSERT INTO product_translations
-              (product_id, language, name, search_keywords)
-              VALUES ($1, $2, $3, $4)
-          `,
-          [productResult.rows[0].id, "en", name, formattedEnKeys],
-        );
-
-        await client.query(
-          `
-              INSERT INTO product_translations
-              (product_id, language, name, search_keywords)
-              VALUES ($1, $2, $3, $4)
-          `,
-          [productResult.rows[0].id, "uk", ukrainianName, formattedUaKeys],
-        );
       }
+
+      const formattedEnKeys = englishKeywords.split(",").map((s) => s.trim());
+
+      const formattedUaKeys = ukrainianKeywords
+        .split(",")
+        .map((s) => s.trim());
+
+      await client.query(
+        `
+            INSERT INTO product_translations
+            (product_id, language, name, search_keywords)
+            VALUES ($1, $2, $3, $4)
+        `,
+        [productResult.rows[0].id, "en", name, formattedEnKeys],
+      );
+
+      await client.query(
+        `
+            INSERT INTO product_translations
+            (product_id, language, name, search_keywords, short_description, description)
+            VALUES ($1, $2, $3, $4, $5, $6)
+        `,
+        [
+          productResult.rows[0].id,
+          "uk",
+          ukrainianName,
+          formattedUaKeys,
+          shortDescriptionUk.trim(),
+          descriptionUk.trim(),
+        ],
+      );
 
       await client.query(`COMMIT`);
 
