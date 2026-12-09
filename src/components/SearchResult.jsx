@@ -118,6 +118,10 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
     if (sortParam === "price_desc") return Number(b.price) - Number(a.price);
     return Number(b.rating) - Number(a.rating);
   });
+  const hasNoFilterResults =
+    appliedFilters !== null &&
+    matchingProducts.length > 0 &&
+    filteredProducts.length === 0;
 
   const totalPages = Math.max(
     1,
@@ -236,6 +240,16 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
     );
     setPage(1);
     setIsFilterOpen(false);
+  };
+
+  const resetFilters = () => {
+    setActiveCategory(null);
+    setActiveSizes([]);
+    setActiveStyle(null);
+    setMinPrice("0");
+    setMaxPrice(maxLimit);
+    setAppliedFilters(null);
+    setPage(1);
   };
 
   return (
@@ -536,6 +550,23 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
 
             <div className="catalog__products">
               <div className="products-container">
+                {hasNoFilterResults && (
+                  <div className="catalog-empty-state" role="status">
+                    <p className="catalog-empty-state__title">
+                      {text.catalog.emptyTitle}
+                    </p>
+                    <p className="catalog-empty-state__text">
+                      {text.catalog.emptyText}
+                    </p>
+                    <button
+                      type="button"
+                      className="catalog-empty-state__reset"
+                      onClick={resetFilters}
+                    >
+                      {text.catalog.resetFilter}
+                    </button>
+                  </div>
+                )}
                 {displayedProducts.map((product) => (
                   <div key={product.id} className="product-card">
                     <div className="image-box">
@@ -596,54 +627,56 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   </div>
                 ))}
               </div>
-              {displayedProductResults.length === 0 && (
+              {matchingProducts.length === 0 && (
                 <p className="search-results__empty">{text.search.empty}</p>
               )}
-              <nav
-                className="catalog-pagination"
-                aria-label={text.pagination.label}
-              >
-                <button
-                  className="catalog-pagination__boundary"
-                  type="button"
-                  onClick={() => setPage(1)}
-                  aria-label={text.pagination.first}
+              {!hasNoFilterResults && (
+                <nav
+                  className="catalog-pagination"
+                  aria-label={text.pagination.label}
                 >
-                  «
-                </button>
-                <ol className="catalog-pagination__pages">
-                  {visiblePages.map((pageNumber) => (
-                    <li key={pageNumber}>
-                      <button
-                        type="button"
-                        className={pageNumber === page ? "is-current" : ""}
-                        aria-current={pageNumber === page ? "page" : undefined}
-                        onClick={() => setPage(pageNumber)}
-                      >
-                        {pageNumber}
-                      </button>
-                    </li>
-                  ))}
-                  {startPage + visiblePageCount - 1 < totalPages && (
-                    <li>
-                      <span
-                        className="catalog-pagination__ellipsis"
-                        aria-hidden="true"
-                      >
-                        ...
-                      </span>
-                    </li>
-                  )}
-                </ol>
-                <button
-                  className="catalog-pagination__boundary"
-                  type="button"
-                  onClick={() => setPage(totalPages)}
-                  aria-label={text.pagination.last}
-                >
-                  »
-                </button>
-              </nav>
+                  <button
+                    className="catalog-pagination__boundary"
+                    type="button"
+                    onClick={() => setPage(1)}
+                    aria-label={text.pagination.first}
+                  >
+                    «
+                  </button>
+                  <ol className="catalog-pagination__pages">
+                    {visiblePages.map((pageNumber) => (
+                      <li key={pageNumber}>
+                        <button
+                          type="button"
+                          className={pageNumber === page ? "is-current" : ""}
+                          aria-current={pageNumber === page ? "page" : undefined}
+                          onClick={() => setPage(pageNumber)}
+                        >
+                          {pageNumber}
+                        </button>
+                      </li>
+                    ))}
+                    {startPage + visiblePageCount - 1 < totalPages && (
+                      <li>
+                        <span
+                          className="catalog-pagination__ellipsis"
+                          aria-hidden="true"
+                        >
+                          ...
+                        </span>
+                      </li>
+                    )}
+                  </ol>
+                  <button
+                    className="catalog-pagination__boundary"
+                    type="button"
+                    onClick={() => setPage(totalPages)}
+                    aria-label={text.pagination.last}
+                  >
+                    »
+                  </button>
+                </nav>
+              )}
             </div>
           </div>
         </>

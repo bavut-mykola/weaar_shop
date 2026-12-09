@@ -549,7 +549,13 @@ app.get("/api/products/search-data", async (req, res) => {
           JOIN product_inventory AS i ON i.color_id = c.id
           JOIN product_sizes AS s ON i.size_id = s.id
           WHERE c.product_id = p.id AND i.quantity > 0
-        ) AS sizes
+        ) AS sizes,
+        (
+          SELECT array_agg(DISTINCT s.name)
+          FROM product_styles AS ps
+          JOIN styles AS s ON ps.style_id = s.id
+          WHERE ps.product_id = p.id
+        ) AS styles
       FROM products AS p
       ORDER BY p.id
     `);
