@@ -4,7 +4,7 @@ import cartIcon from "../assets/icons/cart.svg";
 import settingsIcon from "../assets/icons/settings.svg";
 import logoutIcon from "../assets/icons/logout.svg";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import "../styles/account.scss";
 
@@ -26,6 +26,8 @@ function Account({
 
   const [logOutError, setLogOutError] = useState("");
 
+  const navigate = useNavigate();
+
   async function makeLogOut() {
     try {
       const response = await fetch(`${API_URL}/api/accounts/logout`, {
@@ -45,9 +47,9 @@ function Account({
 
       refreshCart();
 
-      setIsAuthenticated(false);
+      localStorage.removeItem("isAuthenticated");
       localStorage.removeItem("userEmail");
-      setUserEmail("");
+      window.location.replace("/");
     } catch {
       console.error("Logging out failed");
       setLogOutError(
@@ -99,10 +101,10 @@ function Account({
           </Link>
         </div>
 
-        <Link to={"/"} className="account-logout" onClick={makeLogOut}>
+        <button type="button" className="account-logout" onClick={makeLogOut}>
           <img src={logoutIcon} alt="" className="account-logout-icon" />
           <span>{text.account.logOut}</span>
-        </Link>
+        </button>
       </div>
 
       <Link to="/" className="account-back-home">
