@@ -57,6 +57,11 @@ app.use(
   }),
 );
 
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+});
+
 app.use(
   cors({
     origin: frontendUrl,
@@ -2306,9 +2311,7 @@ app.post("/api/products/:id/reviews", reviewLimiter, async (req, res) => {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
   if (guestId && !uuidRegex.test(guestId)) {
-    return {
-      error: "Invalid guest ID",
-    };
+    return res.status(400).json({ message: "Invalid guest ID" });
   }
 
   const { id } = req.params;
@@ -2623,19 +2626,27 @@ app.post(
       ];
 
       if (requiredInputs.some((input) => input.trim() === "")) {
-        return;
+        return res.status(400).json({
+          message: "Required product fields cannot be blank",
+        });
       }
 
       if (Number(price) <= 0) {
-        return;
+        return res.status(400).json({
+          message: "Price must be greater than zero",
+        });
       }
 
       if (Number(oldPrice) <= Number(price)) {
-        return;
+        return res.status(400).json({
+          message: "Old price must be greater than the current price",
+        });
       }
 
       if (colors.length < 1) {
-        return;
+        return res.status(400).json({
+          message: "At least one product color is required",
+        });
       }
 
       const { fileTypeFromBuffer } = await import("file-type");
