@@ -168,7 +168,10 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
     if (Object.keys(quantityErrors).length) return;
 
     setColors([...colors, newColor]);
+    resetNewColor();
+  }
 
+  function resetNewColor() {
     setNewColor({
       name: "",
       value: "",
@@ -322,7 +325,32 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
         credentials: "include",
         body: formData,
       });
-      if (!res.ok) setSaveError(true);
+      if (!res.ok) {
+        setSaveError(true);
+        return;
+      }
+
+      setProductName("");
+      setPrice("");
+      setOldPrice("");
+      setCategory("");
+      setSubCategory("");
+      setShortDescription("");
+      setFullDescription("");
+      setUkrainianName("");
+      setEnglishKeywords("");
+      setUkrainianKeywords("");
+      setMaterial("");
+      setFit("");
+      setGender("");
+      setSeason("");
+      setCare("");
+      setCountry("");
+      setFeatures("");
+      setTags("");
+      setStyles("");
+      setColors([]);
+      resetNewColor();
     } catch {
       setSaveError(true);
     }
