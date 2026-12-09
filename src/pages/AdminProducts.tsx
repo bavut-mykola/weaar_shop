@@ -36,8 +36,8 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
           const data = await res.json();
           setIsAdmin(data.isAdmin === true);
         }
-      } catch (error) {
-        console.error(error);
+      } catch {
+        console.error("Loading admin product data failed");
       } finally {
         setIsLoading(false);
       }
@@ -316,8 +316,6 @@ export default function AdminProducts({ language }: { language: "en" | "uk" }) {
         formData.append(`${color.name}_back`, color.back);
       }
     }
-
-    console.log(Array.from(formData.entries()));
 
     try {
       const res = await fetch(`${API_URL}/api/admin/products`, {

@@ -50,8 +50,8 @@ function ProductPage({ refreshCart, language }) {
         setSelectedColor(data.colors?.[0] ?? null);
         setSelectedSize(data.sizes?.[0] ?? null);
         setSelectedImage("front");
-      } catch (error) {
-        console.error("Error fetching product:", error);
+      } catch {
+        console.error("Loading the product failed");
         setIsFailedToLoad(true);
       } finally {
         setIsLoading(false);
@@ -147,8 +147,8 @@ function ProductPage({ refreshCart, language }) {
       if (refreshCart) {
         refreshCart();
       }
-    } catch (error) {
-      console.error("Error adding product to cart:", error);
+    } catch {
+      console.error("Adding the product to the cart failed");
       setAddError(translations.en.product.addError);
     } finally {
       setIsBeingAdded(false);
@@ -180,7 +180,7 @@ function ProductPage({ refreshCart, language }) {
         setRecomendedProducts(result);
       } catch (error) {
         if (error.name !== "AbortError") {
-          console.log(error);
+          console.error("Loading product recommendations failed");
           setRecomendedProducts([]);
         }
       }

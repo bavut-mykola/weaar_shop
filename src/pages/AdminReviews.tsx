@@ -121,8 +121,8 @@ function AdminReviews({ language }: { language: "en" | "uk" }) {
       }
 
       setSelectedReview(null);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Deleting the review failed");
     }
   }
 

@@ -35,8 +35,8 @@ function OrderHistory({ language }: { language: "en" | "uk" }) {
       }
 
       setOrders(result);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Loading order history failed");
     } finally {
       setIsLoading(false);
     }

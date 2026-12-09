@@ -116,8 +116,8 @@ function AdminCustomers({ language }: { language: "en" | "uk" }) {
       const result = await res.json();
 
       setUserOrders(result.userOrders);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Loading customer orders failed");
     }
   }
 
@@ -143,8 +143,8 @@ function AdminCustomers({ language }: { language: "en" | "uk" }) {
       } else {
         await loadCustomers(page);
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Deleting the customer failed");
     }
   }
 

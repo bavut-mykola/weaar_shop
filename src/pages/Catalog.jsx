@@ -137,8 +137,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
       setProducts(data.products);
       setPagination(data.pagination);
-    } catch (error) {
-      console.error("Error fetching products:", error);
+    } catch {
+      console.error("Loading products failed");
       setIsFailedToLoad(true);
     } finally {
       setIsLoading(false);
@@ -234,8 +234,6 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
       limit: productsPerPage,
     };
 
-    console.log("FILTER DATA:", filterData);
-
     try {
       const req = await fetch(`${API_URL}/api/products/filter`, {
         method: "POST",
@@ -249,8 +247,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
       setProducts(res.products);
       setPagination(res.pagination);
       setIsFiltered(true);
-    } catch (error) {
-      console.error("Error applying filters:", error);
+    } catch {
+      console.error("Applying catalog filters failed");
     }
   }
 

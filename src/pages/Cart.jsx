@@ -37,8 +37,8 @@ function Cart({ refreshCart, language }) {
 
       const data = await res.json();
       setProducts(data);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Loading the cart failed");
     } finally {
       setIsLoading(false);
     }
@@ -60,12 +60,10 @@ function Cart({ refreshCart, language }) {
         refreshCart();
       }
       loadProducts();
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Clearing the cart failed");
     }
   }
-
-  console.log("Cart products:", products);
 
   const sizesVariables = {
     S: "Small",
@@ -128,8 +126,8 @@ function Cart({ refreshCart, language }) {
       } else {
         setIsMaxStockId([...isMaxStockId, p.id]);
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Updating the cart failed");
     }
   }
 
@@ -166,8 +164,8 @@ function Cart({ refreshCart, language }) {
           refreshCart();
         }
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Updating the cart failed");
     }
   }
 
@@ -192,8 +190,8 @@ function Cart({ refreshCart, language }) {
       if (refreshCart) {
         refreshCart();
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Removing the cart item failed");
     }
   }
 
@@ -219,7 +217,7 @@ function Cart({ refreshCart, language }) {
         setRecomendedProducts(result);
       } catch (error) {
         if (error.name !== "AbortError") {
-          console.log(error);
+          console.error("Loading cart recommendations failed");
           setRecomendedProducts([]);
         }
       }

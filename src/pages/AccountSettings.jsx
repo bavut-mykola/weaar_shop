@@ -68,8 +68,8 @@ function AccountSettings({
       setPhone(
         (result.phone ?? "").replace(/\D/g, "").replace(/^380/, "").slice(0, 9),
       );
-    } catch (error) {
-      console.error("Error loading profile:", error);
+    } catch {
+      console.error("Loading the profile failed");
       setProfileError("loadError");
     }
   }
@@ -110,8 +110,8 @@ function AccountSettings({
         (result.phone ?? "").replace(/\D/g, "").replace(/^380/, "").slice(0, 9),
       );
 
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Saving the profile failed");
       setProfileError("saveError");
     } finally {
       setIsLoading(false);
@@ -137,8 +137,8 @@ function AccountSettings({
         const result = await res.json().catch(() => null);
         throw new Error(result?.message || "Failed to delete account");
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Deleting the account failed");
       setProfileError("deleteError");
     }
   }

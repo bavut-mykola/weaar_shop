@@ -177,8 +177,8 @@ function App() {
       const data = await res.json();
       const total = data.reduce((sum, item) => sum + item.quantity, 0);
       setCartCount(total);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Refreshing the cart count failed");
     }
   }
 
@@ -218,8 +218,8 @@ function App() {
         setUserEmail(data.account.email);
         localStorage.setItem("userEmail", data.account.email);
         await refreshCart();
-      } catch (error) {
-        console.error("Session check failed:", error);
+      } catch {
+        console.error("Checking the session failed");
         setIsAuthenticated(false);
         setUserEmail("");
         localStorage.removeItem("userEmail");

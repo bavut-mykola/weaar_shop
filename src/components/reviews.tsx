@@ -108,8 +108,8 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
       const data = await response.json();
       setReviews(data.reviews);
       setTotalPages(data.totalPages);
-    } catch (error) {
-      console.error("Error fetching reviews:", error);
+    } catch {
+      console.error("Loading reviews failed");
       setIsFailedToLoad(true);
     } finally {
       setIsLoading(false);
@@ -187,8 +187,8 @@ function Reviews({ productId, language = "en" }: ReviewsProps) {
       } else {
         setReviewError({ message: result.message || "Failed to send your review" });
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Submitting the review failed");
       setReviewError({ message: "Failed to send your review" });
     } finally {
       setIsSubmitting(false);

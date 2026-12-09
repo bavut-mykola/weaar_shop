@@ -117,11 +117,8 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
 
       const result = await response.json();
 
-      console.log("fuckin error:", result);
-
       if (response.status === 409) {
         setServerError(result.message);
-        console.log("Setting serverError:", result.message);
         return;
       }
 
@@ -140,8 +137,8 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
 
       setEmail("");
       setPassword("");
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Submitting the authentication form failed");
       setServerError(translations.en.common.genericError);
     } finally {
       setIsSubmiting(false);
@@ -162,8 +159,6 @@ function Auth({ setIsAuthenticated, setUserEmail, refreshCart, language }) {
   const passwordError = isEmptyField.emptyPassword
     ? text.auth.passwordEmpty
     : isWrongField.wrongPassword ? text.auth.passwordLength : "";
-  console.log("Google error:", googleError);
-
   const handleGoogleLogin = async () => {
     setIsLoadingToGoogle(true);
 

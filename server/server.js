@@ -1063,6 +1063,16 @@ app.post("/api/products/filter", async (req, res) => {
 
   const limitNumber = Number(limit);
   const pageNumber = Number(page) || 1;
+
+  if (
+    (typeof limit !== "number" && typeof limit !== "string") ||
+    !Number.isInteger(limitNumber) ||
+    limitNumber < 1 ||
+    limitNumber > 100
+  ) {
+    return res.status(400).json({ message: "Invalid limit" });
+  }
+
   const offset = (pageNumber - 1) * limitNumber;
 
   const countQuery = `
@@ -1168,7 +1178,7 @@ app.post("/api/products/filter", async (req, res) => {
     maxPrice,
     styles,
     sort,
-    limit,
+    limitNumber,
     offset,
   ]);
 
@@ -1193,7 +1203,7 @@ const registerLimiter = createAuthLimiter({
   secret: process.env.AUTH_RATE_LIMIT_PROXY_SECRET,
 });
 // REGISTRATION
-app.post("/api/accounts/register", registerLimiter, async (req, res) => {
+app.post("/api/accounts/register", requireTrustedOrigin, registerLimiter, async (req, res) => {
   const client = await sessionPool.connect();
 
   let transactionActive = false;
@@ -1315,7 +1325,7 @@ const loginLimiter = createAuthLimiter({
 });
 
 // LOG IN
-app.post("/api/accounts/login", loginLimiter, async (req, res) => {
+app.post("/api/accounts/login", requireTrustedOrigin, loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -1773,7 +1783,7 @@ const orderLimiter = createAuthLimiter({
   useAccountId: true,
 });
 
-app.post("/api/orders", orderLimiter, async (req, res) => {
+app.post("/api/orders", requireTrustedOrigin, orderLimiter, async (req, res) => {
   const {
     email,
     phone,
@@ -2290,7 +2300,7 @@ const reviewLimiter = createAuthLimiter({
   useAccountId: true,
 });
 
-app.post("/api/products/:id/reviews", reviewLimiter, async (req, res) => {
+app.post("/api/products/:id/reviews", requireTrustedOrigin, reviewLimiter, async (req, res) => {
   let accountId = req.session?.accountId;
   let guestId = req.get("X-Guest-ID");
 

@@ -17,30 +17,22 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   async function getadmin() {
-    console.log("fuckin function is running");
-
     try {
       setIsLoading(true);
-      console.log(`${API_URL}/api/admin/check`);
-
       const res = await fetch(`${API_URL}/api/admin/check`, {
         credentials: "include",
       });
-
-      console.log(res.status);
 
       if (!res.ok) {
         throw new Error("fuck u");
       }
 
       const data = await res.json();
-      console.log(data);
-
       if (data.isAdmin) {
         setIsAdmin(data.isAdmin);
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Checking admin access failed");
       setIsAdmin(false);
     } finally {
       setIsLoading(false);
@@ -93,8 +85,6 @@ export default function AdminDashboard() {
 
       const data = await res.json();
 
-      console.log(data);
-
       setSales(data.sales);
       setRecentOrders(data.recentOrders);
       setLowStock(data.lowStock);
@@ -103,8 +93,8 @@ export default function AdminDashboard() {
       setAccounts(data.accountsCount);
       setProducts(data.productsCount);
       setReviews(data.reviewsCount);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Loading the admin dashboard failed");
     }
   }
 

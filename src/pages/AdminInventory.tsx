@@ -193,8 +193,8 @@ function AdminInventory({ language }: { language: "en" | "uk" }) {
           }
         }),
       );
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Saving inventory failed");
       setSaveError({ productId, invalidQuantities: [] });
     } finally {
       setIsSending(false);

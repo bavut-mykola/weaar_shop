@@ -27,9 +27,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
       const result = await res.json();
 
       setCartData(result);
-      console.log(cartData);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Loading the checkout cart failed");
     }
   }
 
@@ -268,8 +267,8 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
 
       refreshCart();
       navigate(`/order-confirmation/${result.orderId}`);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Submitting the order failed");
       setSubmitError("Something went wrong. Please try again.");
     } finally {
       setSubmitLoading(false);

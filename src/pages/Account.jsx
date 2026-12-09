@@ -48,8 +48,8 @@ function Account({
       setIsAuthenticated(false);
       localStorage.removeItem("userEmail");
       setUserEmail("");
-    } catch (error) {
-      console.log(error);
+    } catch {
+      console.error("Logging out failed");
       setLogOutError(result.message);
     }
   }
