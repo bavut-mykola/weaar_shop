@@ -394,7 +394,7 @@ app.get("/api/products", async (req, res) => {
   const pageNumber = Number(page);
   const limitNumber = Number(limit);
 
-  if (Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 100) {
+  if (!Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 100) {
     return res.status(400).json({ message: "Invalid limit" });
   }
 
