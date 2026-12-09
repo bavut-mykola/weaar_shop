@@ -385,6 +385,11 @@ app.get("/api/products", async (req, res) => {
 
   const pageNumber = Number(page);
   const limitNumber = Number(limit);
+
+  if (Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 100) {
+    return res.status(400).json({ message: "Invalid limit" });
+  }
+
   const offset = (pageNumber - 1) * limitNumber;
 
   const result = await db.query(
@@ -1244,9 +1249,16 @@ app.post("/api/accounts/register", registerLimiter, async (req, res) => {
     await client.query(`COMMIT`);
     transactionActive = false;
 
-    req.session.accountId = account.id;
-
     try {
+      await new Promise((resolve, reject) => {
+        req.session.regenerate((error) => {
+          if (error) return reject(error);
+          resolve();
+        });
+      });
+
+      req.session.accountId = account.id;
+
       await new Promise((resolve, reject) => {
         req.session.save((error) => {
           if (error) return reject(error);
@@ -1341,24 +1353,28 @@ app.post("/api/accounts/login", loginLimiter, async (req, res) => {
 
     await mergeGuestCart(guestId, account.id);
 
-    req.session.accountId = account.id;
-    console.log("Login session ID:", req.sessionID);
-    console.log("Login account ID:", req.session.accountId);
-
-    return req.session.save((error) => {
+    return req.session.regenerate((error) => {
       if (error) {
-        console.error("Login session save failed:", error);
-        return res.status(500).json({
-          message: "Login failed",
-        });
+        return res.status(500).json({ message: "Login failed" });
       }
 
-      return res.status(200).json({
-        message: "Login successful",
-        account: {
-          id: account.id,
-          email: account.email,
-        },
+      req.session.accountId = account.id;
+
+      return req.session.save((error) => {
+        if (error) {
+          console.error("Login session save failed:", error);
+          return res.status(500).json({
+            message: "Login failed",
+          });
+        }
+
+        return res.status(200).json({
+          message: "Login successful",
+          account: {
+            id: account.id,
+            email: account.email,
+          },
+        });
       });
     });
   } catch (error) {
@@ -1411,7 +1427,7 @@ app.get("/api/accounts/me", async (req, res) => {
   }
 });
 
-app.post("/api/accounts/logout", (req, res) => {
+app.post("/api/accounts/logout", requireTrustedOrigin, (req, res) => {
   req.session.destroy((error) => {
     if (error) {
       return res.status(500).json({
@@ -2540,9 +2556,22 @@ app.get("/api/admin/dashboard", async (req, res) => {
   }
 });
 
+function requireTrustedOrigin(req, res, next) {
+  const origin = req.get("Origin");
+
+  if (origin !== frontendUrl) {
+    return res.status(403).json({
+      message: "Forbidden origin",
+    });
+  }
+
+  next();
+}
+
 app.post(
   "/api/admin/products",
   requireAdmin,
+  requireTrustedOrigin,
   productUpload.any(),
   async (req, res) => {
     let client;
