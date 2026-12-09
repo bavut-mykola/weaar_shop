@@ -79,8 +79,6 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
   const [isTryingAgain, setIsTryingAgain] = useState(false);
 
-  const timeRef = useRef(null);
-
   const [selectedSort, setSelectedSort] = useState("More Popular");
   const [isSortOpened, setIsSortOpened] = useState(false);
   const sortRef = useRef(null);
@@ -132,31 +130,51 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
   );
 
   async function getProducts(targetPage = page) {
+    let hasTimedOut = false;
+    const timeout = setTimeout(() => {
+      hasTimedOut = true;
+      setIsFailedToLoad(true);
+      setIsLoading(false);
+      setIsTryingAgain(false);
+    }, 8000);
+
     try {
       setIsLoading(true);
       setIsFailedToLoad(false);
-
-      timeRef.current = setTimeout(() => {
-        setIsFailedToLoad(true);
-        setIsLoading(false);
-      }, 8000);
 
       const response = await fetch(
         `${API_URL}/api/products?page=${targetPage}&sort=${sortParam}&limit=${productsPerPage}`,
       );
 
-      clearTimeout(timeRef.current);
+      if (!response.ok) {
+        throw new Error(`Catalog request failed: ${response.status}`);
+      }
 
       const data = await response.json();
+      if (hasTimedOut) return;
+
+      if (
+        !Array.isArray(data?.products) ||
+        data.products.some((product) => !product || typeof product !== "object") ||
+        !Number.isSafeInteger(data.pagination?.totalPages) ||
+        data.pagination.totalPages < 0
+      ) {
+        throw new Error("Invalid catalog response");
+      }
 
       setProducts(data.products);
       setPagination(data.pagination);
     } catch {
-      console.error("Loading products failed");
-      setIsFailedToLoad(true);
+      if (!hasTimedOut) {
+        console.error("Loading products failed");
+        setIsFailedToLoad(true);
+      }
     } finally {
-      setIsLoading(false);
-      setIsTryingAgain(false);
+      clearTimeout(timeout);
+      if (!hasTimedOut) {
+        setIsLoading(false);
+        setIsTryingAgain(false);
+      }
     }
   }
 

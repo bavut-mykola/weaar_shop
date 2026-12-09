@@ -19,8 +19,10 @@ type Order = {
     size: string;
     color: string;
   }[];
-  address: string;
-  city: string;
+  address: string | null;
+  city: string | null;
+  delivery_method: string | null;
+  branch_number: string | number | null;
   phone: string;
 };
 
@@ -53,6 +55,23 @@ function AdminOrders({ language }: { language: "en" | "uk" }) {
   const [totalPages, setTotalPages] = useState<number>(0);
 
   const [selectedOrder, setSelectedOrder] = useState<null | Order>(null);
+
+  const text = translations[language];
+  const isPostOffice = selectedOrder?.delivery_method === "post_office";
+  const deliveryMethod = isPostOffice
+    ? text.checkout.postOffice
+    : selectedOrder?.delivery_method === "home_delivery"
+      ? text.checkout.homeDelivery
+      : text.common.unavailable;
+  const branchNumber = selectedOrder?.branch_number?.toString().trim();
+  const destination = [
+    selectedOrder?.city?.trim(),
+    isPostOffice
+      ? branchNumber && text.orderConfirmation.branch(branchNumber)
+      : selectedOrder?.address?.trim(),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   async function loadOrders() {
     try {
@@ -322,16 +341,15 @@ function AdminOrders({ language }: { language: "en" | "uk" }) {
                       </div>
                     )}
 
-                    {(selectedOrder.address || selectedOrder.city) && (
-                      <div className="admin-orders__customer-field">
-                        <span>Delivery address</span>
-                        <p>
-                          {[selectedOrder.address, selectedOrder.city]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </p>
-                      </div>
-                    )}
+                    <div className="admin-orders__customer-field">
+                      <span>{text.checkout.deliveryMethod}</span>
+                      <p>{deliveryMethod}</p>
+                    </div>
+
+                    <div className="admin-orders__customer-field">
+                      <span>Delivery address</span>
+                      <p>{destination || text.common.unavailable}</p>
+                    </div>
                   </section>
 
                   <section className="admin-orders__items">

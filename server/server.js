@@ -543,7 +543,13 @@ app.get("/api/products/search-data", async (req, res) => {
           )
           FROM product_translations AS t
           WHERE t.product_id = p.id
-        ) AS translations
+        ) AS translations,
+        (
+          SELECT array_agg(DISTINCT s.size) FROM product_colors AS c
+          JOIN product_inventory AS i ON i.color_id = c.id
+          JOIN product_sizes AS s ON i.size_id = s.id
+          WHERE c.product_id = p.id AND i.quantity > 0
+        ) AS sizes
       FROM products AS p
       ORDER BY p.id
     `);
@@ -1909,13 +1915,27 @@ app.post(
         return res.status(400).json({ message: "Your cart is empty" });
       }
 
-      let totalPrice = 0;
+      let subtotal = 0;
 
       for (const item of cartResult.rows) {
         const price = Number(item.price);
         const totalProductPrice = price * item.quantity;
-        totalPrice += totalProductPrice;
+        subtotal += totalProductPrice;
       }
+
+      const cartLineCount = cartResult.rows.length;
+      const deliveryFee =
+        cartLineCount <= 3 ? 30 : cartLineCount <= 6 ? 50 : 75;
+      const discountPercent =
+        subtotal >= 30000
+          ? 15
+          : subtotal >= 2100
+            ? 10
+            : subtotal >= 1600
+              ? 5
+              : 0;
+      const discount = (subtotal * discountPercent) / 100;
+      const totalPrice = subtotal - discount + deliveryFee;
 
       const userId = cartOwnerColumn === "account_id" ? cartOwnerId : null;
       const guestId = cartOwnerColumn === "guest_id" ? cartOwnerId : null;
@@ -3290,7 +3310,7 @@ app.get("/api/admin/orders", async (req, res) => {
           SELECT 
           o.id, o.total_price, o.created_at, item.quantity, o.email, 
           o.phone, o.address, o.city, item.product_name, item.color,
-          item.size, item.unit_price, i.image_url
+          item.size, item.unit_price, i.image_url, o.delivery_method, o.branch_number
           FROM
           (
             SELECT * FROM orders
@@ -3337,6 +3357,8 @@ app.get("/api/admin/orders", async (req, res) => {
           phone: o.phone,
           address: o.address,
           city: o.city,
+          delivery_method: o.delivery_method,
+          branch_number: o.branch_number,
           items: [],
         };
         groupedOrders.push(existingOrder);

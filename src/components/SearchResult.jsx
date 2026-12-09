@@ -10,13 +10,6 @@ import { API_URL } from "../api";
 import { useModalFocus } from "../utils/useModalFocus";
 
 const sortOptions = ["More Popular", "More Expensive", "Cheaper"];
-const sizeMap = {
-  Small: "S",
-  Medium: "M",
-  Large: "L",
-  "X-Large": "XL",
-  "XX-Large": "XXL",
-};
 const categories = ["Pants", "Hoodies", "Jeans", "T-Shirts", "Outerwear"];
 const styles = ["Casual", "Formal", "Gym", "Party"];
 const maxLimit = 6000;
@@ -51,7 +44,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
   const [page, setPage] = useState(1);
   const [minPrice, setMinPrice] = useState("0");
   const [maxPrice, setMaxPrice] = useState(maxLimit);
-  const [activeSize, setActiveSize] = useState(null);
+  const [activeSizes, setActiveSizes] = useState([]);
   const [activeCategory, setActiveCategory] = useState(null);
   const [activeStyle, setActiveStyle] = useState(null);
   const [appliedFilters, setAppliedFilters] = useState(null);
@@ -95,6 +88,10 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
     ? fuse.search(normalizedQuery).map((result) => result.item)
     : searchProducts;
 
+  console.log(matchingProducts[0]);
+
+  console.log(appliedFilters);
+
   const filteredProducts = matchingProducts.filter((product) => {
     if (!appliedFilters) return true;
 
@@ -102,7 +99,8 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
       !appliedFilters.category ||
       product.category?.toLowerCase() === appliedFilters.category.toLowerCase();
     const sizeMatches =
-      !appliedFilters.size || product.sizes?.includes(appliedFilters.size);
+      appliedFilters.sizes.length === 0 ||
+      appliedFilters.sizes.some((size) => product.sizes?.includes(size));
     const styleMatches =
       !appliedFilters.style ||
       product.styles?.some(
@@ -131,7 +129,10 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
     startIndex + itemsPerPage,
   );
   const visiblePageCount = isMobile ? 3 : 5;
-  const startPage = Math.min(page, Math.max(totalPages - visiblePageCount + 1, 1));
+  const startPage = Math.min(
+    page,
+    Math.max(totalPages - visiblePageCount + 1, 1),
+  );
   const visiblePages = Array.from(
     { length: Math.min(visiblePageCount, totalPages) },
     (_, index) => startPage + index,
@@ -217,7 +218,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
   const applyFilters = () => {
     const hasActiveFilters =
       activeCategory ||
-      activeSize ||
+      activeSizes.length > 0 ||
       activeStyle ||
       Number(minPrice) !== 0 ||
       Number(maxPrice) !== maxLimit;
@@ -226,7 +227,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
       hasActiveFilters
         ? {
             category: activeCategory,
-            size: activeSize,
+            sizes: activeSizes,
             style: activeStyle,
             minPrice: Number(minPrice),
             maxPrice: Number(maxPrice),
@@ -278,7 +279,9 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   className={`catalog__sort${isSortOpened ? " is-open" : ""}`}
                   type="button"
                   aria-expanded={isSortOpened}
-                  aria-controls={isSortOpened ? "search-sort-options" : undefined}
+                  aria-controls={
+                    isSortOpened ? "search-sort-options" : undefined
+                  }
                   onClick={() => setIsSortOpened((open) => !open)}
                 >
                   <span className="catalog__sort-label">
@@ -478,19 +481,22 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
               <section className="catalog-filter__section">
                 <h2 className="catalog-filter__title">{text.common.size}</h2>
                 <div className="catalog-filter__sizes">
-                  {Object.entries(sizeMap).map(([label, size]) => (
+                  {["S", "M", "L", "XL", "XXL"].map((size) => (
                     <button
-                      key={translateDisplay(label, language)}
-                      className={`catalog-filter__size-btn${activeSize === size ? " active" : ""}`}
+                      key={size}
+                      className={`catalog-filter__size-btn ${activeSizes.includes(size) ? "active" : ""}`}
                       type="button"
-                      aria-pressed={activeSize === size}
+                      translate="no"
+                      aria-pressed={activeSizes.includes(size)}
                       onClick={() =>
-                        setActiveSize((current) =>
-                          current === size ? null : size,
+                        setActiveSizes((current) =>
+                          current.includes(size)
+                            ? current.filter((selectedSize) => selectedSize !== size)
+                            : [...current, size],
                         )
                       }
                     >
-                      {translateDisplay(label, language)}
+                      {size}
                     </button>
                   ))}
                 </div>
@@ -553,7 +559,11 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                       <h2 className="product-name">
                         {translateProductText(product.name, language)}
                       </h2>
-                      <div className="rating-box" role="img" aria-label={text.common.rating(product.rating)}>
+                      <div
+                        className="rating-box"
+                        role="img"
+                        aria-label={text.common.rating(product.rating)}
+                      >
                         <div className="rating-stars">
                           {[0, 1, 2, 3, 4].map((index) => {
                             const fill = Math.min(
@@ -616,7 +626,12 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                   ))}
                   {startPage + visiblePageCount - 1 < totalPages && (
                     <li>
-                      <span className="catalog-pagination__ellipsis" aria-hidden="true">...</span>
+                      <span
+                        className="catalog-pagination__ellipsis"
+                        aria-hidden="true"
+                      >
+                        ...
+                      </span>
                     </li>
                   )}
                 </ol>
