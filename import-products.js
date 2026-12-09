@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const fs = require("fs");
 
@@ -13,7 +13,6 @@ const seenIds = new Set();
 
 for (const product of products) {
   if (seenIds.has(product.id)) {
-    console.log(`Skipping duplicate product ID: ${product.id}`);
     continue;
   }
 
@@ -244,8 +243,8 @@ async function importProducts() {
     }
 
     console.log(`Imported ${uniqueProducts.length} unique products`);
-  } catch (error) {
-    console.error("Import failed:", error);
+  } catch {
+    console.error("Import failed");
   } finally {
     await client.end();
   }

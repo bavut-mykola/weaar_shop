@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const fs = require("fs");
 const { Client } = require("pg");
@@ -37,9 +37,9 @@ async function updateReviewsCount() {
 
     await client.query("COMMIT");
     console.log("Reviews counts updated successfully");
-  } catch (error) {
+  } catch {
     await client.query("ROLLBACK").catch(() => {});
-    console.error("Update failed:", error);
+    console.error("Update failed");
   } finally {
     await client.end();
   }

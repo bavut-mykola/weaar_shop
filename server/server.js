@@ -15,7 +15,7 @@ const cluster = require("cluster");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const { createAuthLimiter } = require("./auth-rate-limit");
 
-dotenv.config({ path: "../.env" });
+dotenv.config({ path: "../.env", quiet: true });
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -40,8 +40,8 @@ db.connect()
   .then(() => {
     console.log("Connected to PostgreSQL");
   })
-  .catch((error) => {
-    console.error("Database connection failed:", error);
+  .catch(() => {
+    console.error("Database connection failed");
   });
 
 const app = express();
@@ -70,6 +70,9 @@ app.use(
     store: new PgSession({
       pool: sessionPool,
       createTableIfMissing: true,
+      errorLog: () => {
+        console.error("Session store error");
+      },
     }),
     secret: process.env.SESSION_SECRET,
     proxy: isProduction,
@@ -146,7 +149,7 @@ async function requireAdmin(req, res, next) {
 
     next();
   } catch (error) {
-    console.error(error);
+    console.error("Admin authorization check failed");
 
     return res.status(500).json({
       message: "Internal server error",
@@ -303,7 +306,7 @@ async function mergeGuestCart(guestId, accountId, existingClient = null) {
     if (ownsConnection) {
       await client.query("ROLLBACK");
     }
-    console.error("Cart merge failed:", error);
+    console.error("Cart merge failed");
     throw error;
   } finally {
     if (ownsConnection) {
@@ -358,7 +361,7 @@ async function removeExpiredCartItems() {
     if (client) {
       await client.query(`ROLLBACK`);
     }
-    console.error(error);
+    console.error("Failed to remove expired cart items");
   } finally {
     if (client) {
       client.release();
@@ -541,7 +544,7 @@ app.get("/api/products/search-data", async (req, res) => {
 
     res.json(result.rows);
   } catch (error) {
-    console.error("Error fetching search data:", error);
+    console.error("Error fetching search data");
     res.status(500).json({ error: "Failed to fetch search data" });
   }
 });
@@ -560,7 +563,7 @@ app.get("/api/products/price-range", async (req, res) => {
       maxPrice: result.rows[0].max_price,
     });
   } catch (error) {
-    console.error("Error fetching price range:", error);
+    console.error("Error fetching price range");
     res.status(500).json({ error: "Failed to fetch price range" });
   }
 });
@@ -736,7 +739,7 @@ app.post("/api/cart", async (req, res) => {
     res.status(201).json({ message: "Товар успішно додано до кошика" });
   } catch (error) {
     await client.query(`ROLLBACK`);
-    console.error("Failed to add product to cart:", error);
+    console.error("Failed to add product to cart");
     res.status(500).json({ error: "Помилка сервера" });
   } finally {
     client.release();
@@ -783,7 +786,7 @@ app.get("/api/cart", async (req, res) => {
 
     res.json(result.rows);
   } catch (error) {
-    console.log(error);
+    console.error("Failed to fetch cart");
     res.status(500).json({ error: "Помилка сервера" });
   }
 });
@@ -845,7 +848,7 @@ app.delete("/api/cart", async (req, res) => {
     });
   } catch (error) {
     await client.query("ROLLBACK");
-    console.error("Failed to clear cart:", error);
+    console.error("Failed to clear cart");
 
     return res.status(500).json({ error: "Помилка сервера" });
   } finally {
@@ -952,7 +955,7 @@ app.patch("/api/cart/:id", async (req, res) => {
     return res.json(result.rows[0]);
   } catch (error) {
     await client.query("ROLLBACK");
-    console.error("Error updating cart quantity:", error);
+    console.error("Error updating cart quantity");
 
     return res.status(500).json({
       error: "Internal server error",
@@ -1030,7 +1033,7 @@ app.delete("/api/cart/:id", async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
 
-    console.error("Error deleting product from cart:", error);
+    console.error("Error deleting product from cart");
 
     return res.status(500).json({
       error: "Internal server error",
@@ -1266,7 +1269,7 @@ app.post("/api/accounts/register", registerLimiter, async (req, res) => {
         });
       });
     } catch (error) {
-      console.error("Session save failed:", error);
+      console.error("Session save failed");
 
       return res.status(500).json({
         message:
@@ -1288,7 +1291,7 @@ app.post("/api/accounts/register", registerLimiter, async (req, res) => {
       });
     }
 
-    console.error("Registration error:", error);
+    console.error("Registration error");
 
     return res.status(500).json({
       message: "Помилка сервера. Спробуйте пізніше",
@@ -1362,7 +1365,7 @@ app.post("/api/accounts/login", loginLimiter, async (req, res) => {
 
       return req.session.save((error) => {
         if (error) {
-          console.error("Login session save failed:", error);
+          console.error("Login session save failed");
           return res.status(500).json({
             message: "Login failed",
           });
@@ -1378,7 +1381,7 @@ app.post("/api/accounts/login", loginLimiter, async (req, res) => {
       });
     });
   } catch (error) {
-    console.error("Login error:", error);
+    console.error("Login error");
 
     return res.status(500).json({
       message: "Server error. Please try again later.",
@@ -1420,7 +1423,7 @@ app.get("/api/accounts/me", async (req, res) => {
       },
     });
   } catch (error) {
-    console.log(error);
+    console.error("Failed to fetch current account");
     return res.status(500).json({
       message: "Internal server error",
     });
@@ -1469,7 +1472,7 @@ app.get("/api/accounts/profile", async (req, res) => {
       return res.json(result.rows[0]);
     }
   } catch (error) {
-    console.error("Error fetching profile:", error);
+    console.error("Error fetching profile");
 
     return res.status(500).json({
       message: "Internal server error",
@@ -1501,7 +1504,7 @@ app.patch("/api/accounts/profile", requireAuth, async (req, res) => {
 
     return res.status(200).json(result.rows[0]);
   } catch (error) {
-    console.error("Error updating profile:", error);
+    console.error("Error updating profile");
 
     return res.status(500).json({
       message: "Internal server error",
@@ -1510,11 +1513,7 @@ app.patch("/api/accounts/profile", requireAuth, async (req, res) => {
 });
 
 app.delete("/api/accounts/me", async (req, res) => {
-  console.log("Session:", req.session);
   const accountId = req.session.accountId;
-
-  console.log("Delete session ID:", req.sessionID);
-  console.log("Delete account ID:", req.session.accountId);
 
   if (!accountId) {
     return res.status(401).json({
@@ -1590,7 +1589,7 @@ app.delete("/api/accounts/me", async (req, res) => {
 
     req.session.destroy((error) => {
       if (error) {
-        console.error("Failed to destroy session:", error);
+        console.error("Failed to destroy session");
         return res.status(500).json({
           error: "Account deleted, but session destruction failed",
         });
@@ -1604,7 +1603,7 @@ app.delete("/api/accounts/me", async (req, res) => {
     if (transactionActive) {
       await client.query("ROLLBACK");
     }
-    console.error("Failed to delete account:", error);
+    console.error("Failed to delete account");
     return res.status(500).json({
       error: "Failed to delete account",
     });
@@ -1686,7 +1685,7 @@ app.get(
 
       return await completeGoogleLogin(req, res, result.rows[0].id);
     } catch (error) {
-      console.error("Google callback error:", error);
+      console.error("Google callback error");
       return res.status(500).send("Google login failed");
     }
   },
@@ -1719,7 +1718,7 @@ app.post("/api/auth/google/prepare", (req, res) => {
   res.set("Cache-Control", "no-store");
   return req.session.save((error) => {
     if (error) {
-      console.error("Google preparation session error:", error);
+      console.error("Google preparation session error");
       return res
         .status(500)
         .json({ message: "Unable to start Google sign-in" });
@@ -1940,7 +1939,7 @@ app.post("/api/orders", orderLimiter, async (req, res) => {
     if (client !== null) {
       await client.query(`ROLLBACK`);
     }
-    console.error(error);
+    console.error("Failed to place order");
     return res.status(500).json({ message: "Failed to place order" });
   } finally {
     if (client !== null) {
@@ -1991,7 +1990,7 @@ app.get("/api/orders/:id", async (req, res) => {
       .status(200)
       .json({ order: orderResult.rows[0], items: orderItemsResult.rows });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to retrieve order");
     return res.status(500).json({ message: "Failed to retrieve order" });
   }
 });
@@ -2035,7 +2034,7 @@ app.get("/api/order/history", async (req, res) => {
 
     return res.json(orderHistoryResult.rows);
   } catch (error) {
-    console.error("Error retrieving order history:", error);
+    console.error("Error retrieving order history");
     return res
       .status(500)
       .json({ message: "Failed to retrieve order history" });
@@ -2121,7 +2120,7 @@ app.get("/api/cart/recommendations", async (req, res) => {
 
     return res.status(200).json(productsResult.rows);
   } catch (error) {
-    console.error("Error fetching recommendations:", error);
+    console.error("Error fetching recommendations");
 
     return res.status(500).json({
       error: "Failed to fetch recommendations",
@@ -2192,7 +2191,7 @@ app.get("/api/products/:id/recommendations", async (req, res) => {
 
     return res.status(200).json(productsResult.rows);
   } catch (error) {
-    console.error("Error fetching recommendations:", error);
+    console.error("Error fetching recommendations");
 
     return res.status(500).json({
       error: "Failed to fetch recommendations",
@@ -2271,7 +2270,7 @@ app.get("/api/products/:id/reviews", async (req, res) => {
       limit,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to fetch reviews");
     return res.status(500).json({ message: "Failed to fetch reviews" });
   }
 });
@@ -2396,7 +2395,7 @@ app.post("/api/products/:id/reviews", reviewLimiter, async (req, res) => {
     if (client) {
       await client.query(`ROLLBACK`);
     }
-    console.error(error);
+    console.error("Failed to submit review");
     if (
       error.code === "23505" &&
       (error.constraint === "unique_account_review" ||
@@ -2436,7 +2435,7 @@ app.get("/api/admin/check", async (req, res) => {
 
     return res.status(200).json({ isAdmin: true });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to check admin status");
     return res.status(500).json({ message: "пішов нахуй" });
   }
 });
@@ -2551,7 +2550,7 @@ app.get("/api/admin/dashboard", async (req, res) => {
       lowStock,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to fetch admin dashboard");
     return res.status(500).json({ message: "fuck u" });
   }
 });
@@ -2676,10 +2675,6 @@ app.post(
           url: uploadResult.secure_url,
         });
       }
-
-      console.log(colors);
-      console.log(req.body);
-      console.log(req.files);
 
       client = await sessionPool.connect();
 
@@ -2900,7 +2895,7 @@ app.post(
       if (client) {
         await client.query(`ROLLBACK`);
       }
-      console.error(error);
+      console.error("Failed to create product");
       return res.status(500).json({ message: "failed to load product" });
     } finally {
       if (client) {
@@ -2989,7 +2984,7 @@ app.get("/api/admin/inventory", async (req, res) => {
 
     return res.json(groupedProducts);
   } catch (error) {
-    console.error(error);
+    console.error("Failed to fetch inventory");
     return res.status(500).json({ message: "Failed to fetch inventory" });
   }
 });
@@ -3178,8 +3173,6 @@ app.get("/api/admin/orders", async (req, res) => {
           SELECT COUNT(*) FROM orders
       `,
     );
-
-    console.log(orderCountResult.rows);
 
     const totalOrders = Number(orderCountResult.rows[0].count);
     const totalPages = Math.ceil(totalOrders / limit);

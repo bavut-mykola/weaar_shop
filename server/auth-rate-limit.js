@@ -97,7 +97,7 @@ function createAuthLimiter({
 
     return limiter(req, res, (error) => {
       if (!error) return next();
-      console.error("Auth rate limit check failed", error.code || error.name);
+      console.error("Auth rate limit check failed");
       return res
         .status(503)
         .json({ message: "Authentication temporarily unavailable" });
