@@ -270,7 +270,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
   function resetFilters() {
     setActiveCategory(null);
-    setActiveSize(null);
+    setActiveSize([]);
     setActiveStyle("Casual");
     setMinPrice("0");
     setMaxPrice(maxLimit);
