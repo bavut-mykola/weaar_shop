@@ -324,53 +324,70 @@ async function mergeGuestCart(guestId, accountId, existingClient = null) {
 let isRunning = false;
 
 async function removeExpiredCartItems() {
+  console.log("Checking expired cart items", isRunning);
+
   if (isRunning) return;
   isRunning = true;
 
   let client;
+
   try {
     client = await sessionPool.connect();
 
-    await client.query(`BEGIN`);
+    await client.query("BEGIN");
 
-    const cartItemsResult = await client.query(
-      `
-          SELECT * FROM cart
-          WHERE expires_at <= NOW()
-          FOR UPDATE
-      `,
-    );
+    const cartItemsResult = await client.query(`
+      SELECT
+        cart.*,
+        c.id AS color_id,
+        s.id AS size_id
+      FROM cart
+      LEFT JOIN product_colors AS c
+        ON c.product_id = cart.product_id
+        AND c.name = cart.color
+      LEFT JOIN product_sizes AS s
+        ON s.product_id = cart.product_id
+        AND s.size = cart.size
+      WHERE cart.expires_at <= NOW()
+      FOR UPDATE OF cart
+    `);
 
     for (const item of cartItemsResult.rows) {
       const updatedQuantityResult = await client.query(
         `
-            UPDATE product_inventory
-            SET quantity = quantity + $1
-            WHERE product_id = $2
-            AND color_id = $3
-            AND size_id = $4
+          UPDATE product_inventory
+          SET quantity = quantity + $1
+          WHERE color_id = $2
+          AND size_id = $3
         `,
-        [item.quantity, item.product_id, item.color_id, item.size_id],
+        [item.quantity, item.color_id, item.size_id],
       );
 
-      const deleteQuery = await client.query(
+      if (updatedQuantityResult.rowCount !== 1) {
+        throw new Error(`Failed to restore stock for cart item ${item.id}`);
+      }
+
+      await client.query(
         `
-            DELETE FROM cart
-            WHERE id = $1
+          DELETE FROM cart
+          WHERE id = $1
         `,
         [item.id],
       );
     }
 
-    await client.query(`COMMIT`);
+    await client.query("COMMIT");
   } catch (error) {
     if (client) {
-      await client.query(`ROLLBACK`);
+      await client.query("ROLLBACK");
     }
+
+    console.error("Failed to remove expired cart items", error);
   } finally {
     if (client) {
       client.release();
     }
+
     isRunning = false;
   }
 }
