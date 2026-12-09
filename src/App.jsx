@@ -37,6 +37,7 @@ import {
   useLocation,
   useMatch,
   useNavigate,
+  Navigate,
 } from "react-router-dom";
 import "./App.css";
 
@@ -89,7 +90,9 @@ function App() {
     "/size-guide": text.sizeGuide.title,
     "/privacy-policy": text.privacyPolicy.title,
     "/catalog": text.common.catalog,
-    "/search": searchQuery ? text.search.resultsFor(searchQuery) : text.navbar.search,
+    "/search": searchQuery
+      ? text.search.resultsFor(searchQuery)
+      : text.navbar.search,
     "/cart": text.cart.title,
     "/checkout": text.checkout.title,
     "/auth": text.app.pageTitles.auth,
@@ -105,7 +108,8 @@ function App() {
     "/adminreviews": text.app.pageTitles.adminReviews,
   };
   let pageTitle = pageTitles[pathname] ?? text.common.home;
-  if (matchPath("/catalog/product/:id", pathname)) pageTitle = text.app.pageTitles.product;
+  if (matchPath("/catalog/product/:id", pathname))
+    pageTitle = text.app.pageTitles.product;
   if (matchPath("/order-confirmation/:orderId?", pathname)) {
     pageTitle = text.app.pageTitles.orderConfirmation;
   }
@@ -190,6 +194,8 @@ function App() {
     () => localStorage.getItem("isAuthenticated") === "true",
   );
 
+  const [isSessionLoading, setIsSessionLoading] = useState(true);
+
   const [userEmail, setUserEmail] = useState(
     () => localStorage.getItem("userEmail") || "",
   );
@@ -223,6 +229,8 @@ function App() {
         setIsAuthenticated(false);
         setUserEmail("");
         localStorage.removeItem("userEmail");
+      } finally {
+        setIsSessionLoading(false);
       }
     }
 
@@ -298,7 +306,11 @@ function App() {
         aria-labelledby={isAdminPage ? "admin-main-label" : undefined}
       >
         {isAdminPage && (
-          <span className="visually-hidden" id="admin-main-label" lang={language}>
+          <span
+            className="visually-hidden"
+            id="admin-main-label"
+            lang={language}
+          >
             {text.app.mainContent}
           </span>
         )}
@@ -392,30 +404,44 @@ function App() {
           <Route
             path="/account"
             element={
-              <Account
-                setIsAuthenticated={setIsAuthenticated}
-                userEmail={userEmail}
-                setUserEmail={setUserEmail}
-                refreshCart={refreshCart}
-                language={language}
-              />
+              isSessionLoading ? null : isAuthenticated ? (
+                <Account
+                  setIsAuthenticated={setIsAuthenticated}
+                  userEmail={userEmail}
+                  setUserEmail={setUserEmail}
+                  refreshCart={refreshCart}
+                  language={language}
+                />
+              ) : (
+                <Navigate to="/auth" replace />
+              )
             }
           />
           <Route
             path="/account-settings"
             element={
-              <AccountSettings
-                userEmail={userEmail}
-                setIsAuthenticated={setIsAuthenticated}
-                setUserEmail={setUserEmail}
-                refreshCart={refreshCart}
-                language={language}
-              />
+              isSessionLoading ? null : isAuthenticated ? (
+                <AccountSettings
+                  userEmail={userEmail}
+                  setIsAuthenticated={setIsAuthenticated}
+                  setUserEmail={setUserEmail}
+                  refreshCart={refreshCart}
+                  language={language}
+                />
+              ) : (
+                <Navigate to="/auth" replace />
+              )
             }
           />
           <Route
             path="/order-history"
-            element={<OrderHistory language={language} />}
+            element={
+              isSessionLoading ? null : isAuthenticated ? (
+                <OrderHistory language={language} />
+              ) : (
+                <Navigate to="/auth" replace />
+              )
+            }
           />
           <Route
             path="/spotlight"
