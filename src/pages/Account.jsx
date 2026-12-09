@@ -50,7 +50,11 @@ function Account({
       setUserEmail("");
     } catch {
       console.error("Logging out failed");
-      setLogOutError(result.message);
+      setLogOutError(
+        language === "uk"
+          ? "Не вдалося вийти з акаунта. Спробуйте ще раз."
+          : "Failed to log out. Please try again.",
+      );
     }
   }
 

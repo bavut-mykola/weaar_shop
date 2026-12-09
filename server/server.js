@@ -1584,6 +1584,21 @@ app.patch("/api/accounts/profile", requireAuth, async (req, res) => {
   const accountId = req.session.accountId;
   const { name, phone } = req.body;
 
+  if (typeof name !== "string" || name.trim().length > 100) {
+    return res.status(400).json({
+      message: "Invalid name",
+    });
+  }
+
+  if (
+    typeof phone !== "string" ||
+    (phone.trim() !== "" && !/^\+?[0-9]{10,15}$/.test(phone.trim()))
+  ) {
+    return res.status(400).json({
+      message: "Invalid phone number",
+    });
+  }
+
   try {
     const result = await db.query(
       `
@@ -1593,7 +1608,7 @@ app.patch("/api/accounts/profile", requireAuth, async (req, res) => {
         WHERE id = $1
         RETURNING name, phone
       `,
-      [accountId, name, phone],
+      [accountId, name.trim(), phone.trim()],
     );
 
     if (result.rows.length === 0) {
