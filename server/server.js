@@ -367,7 +367,6 @@ async function removeExpiredCartItems() {
     if (client) {
       await client.query(`ROLLBACK`);
     }
-    console.error("Failed to remove expired cart items");
   } finally {
     if (client) {
       client.release();
@@ -395,8 +394,31 @@ app.get("/api/products", async (req, res) => {
   const pageNumber = Number(page);
   const limitNumber = Number(limit);
 
-  if (!Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 100) {
-    return res.status(400).json({ message: "Invalid limit" });
+  if (
+    !Number.isInteger(limitNumber) ||
+    !Number.isInteger(pageNumber) ||
+    limitNumber < 1 ||
+    pageNumber < 1 ||
+    limitNumber > 100
+  ) {
+    return res.status(400).json({ message: "Invalid pagination parameters" });
+  }
+
+  const minPriceNumber = Number(minPrice);
+  const maxPriceNumber = Number(maxPrice);
+
+  if (
+    minPrice !== undefined &&
+    (!Number.isFinite(minPriceNumber) || minPriceNumber < 0)
+  ) {
+    return res.status(400).json({ message: "Invalid minPrice" });
+  }
+
+  if (
+    maxPrice !== undefined &&
+    (!Number.isFinite(maxPriceNumber) || maxPriceNumber < 0)
+  ) {
+    return res.status(400).json({ message: "Invalid maxPrice" });
   }
 
   const offset = (pageNumber - 1) * limitNumber;
@@ -412,6 +434,12 @@ app.get("/api/products", async (req, res) => {
       is_featured,
       category,
       subcategory,
+      (
+        SELECT t.name
+        FROM product_translations AS t
+        WHERE t.product_id = p.id
+          AND t.language = 'uk'
+      ) AS translated_name,
         (
           SELECT json_object_agg(i.side, i.image_url)
           FROM product_images AS i
@@ -588,8 +616,9 @@ app.get("/api/products/price-range", async (req, res) => {
 
 app.get("/api/products/:id", async (req, res) => {
   const { id } = req.params;
+  const idNumber = Number(id);
 
-  if (isNaN(id)) {
+  if (!Number.isInteger(idNumber) || idNumber < 1) {
     return res.status(400).json({ message: "Invalid product id" });
   }
 
@@ -1106,9 +1135,11 @@ app.post("/api/products/filter", async (req, res) => {
     (typeof limit !== "number" && typeof limit !== "string") ||
     !Number.isInteger(limitNumber) ||
     limitNumber < 1 ||
-    limitNumber > 100
+    limitNumber > 100 ||
+    !Number.isInteger(pageNumber) ||
+    pageNumber < 1
   ) {
-    return res.status(400).json({ message: "Invalid limit" });
+    return res.status(400).json({ message: "Invalid pagination parameters" });
   }
 
   const offset = (pageNumber - 1) * limitNumber;
@@ -1163,6 +1194,12 @@ app.post("/api/products/filter", async (req, res) => {
       p.is_featured,
       p.category,
       p.subcategory,
+      (
+        SELECT t.name
+        FROM product_translations AS t
+        WHERE t.product_id = p.id
+          AND t.language = 'uk'
+      ) AS translated_name,
       (
         SELECT json_object_agg(i.side, i.image_url)
         FROM product_images AS i

@@ -1,5 +1,12 @@
 import { translateProductText } from "../locales/productTranslations";
-import { useState, useEffect, useLayoutEffect, useRef, useEffectEvent, act } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useEffectEvent,
+  act,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
 import { homeCategories } from "../utils/homeProducts.mjs";
@@ -35,6 +42,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
   const isFiltered = appliedFilters !== null;
   const appliedStyle = appliedFilters ? appliedFilters.style : "Casual";
   const filterRequestId = useRef(0);
+  const [failedFilter, setFailedFilter] = useState(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isFailedToLoad, setIsFailedToLoad] = useState(false);
@@ -155,7 +163,9 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
       if (
         !Array.isArray(data?.products) ||
-        data.products.some((product) => !product || typeof product !== "object") ||
+        data.products.some(
+          (product) => !product || typeof product !== "object",
+        ) ||
         !Number.isSafeInteger(data.pagination?.totalPages) ||
         data.pagination.totalPages < 0
       ) {
@@ -239,6 +249,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
   async function applyFilter(filters, targetPage, restoreDrawerFocus = false) {
     const requestId = ++filterRequestId.current;
+    setFailedFilter(null);
     const isEverythingDefault =
       !filters.category &&
       !filters.size &&
@@ -282,6 +293,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
       setAppliedFilters(filters);
       if (targetPage !== page) setPage(targetPage);
     } catch {
+      if (requestId !== filterRequestId.current) return;
+      setFailedFilter({ filters, targetPage });
       console.error("Applying catalog filters failed");
     }
   }
@@ -293,6 +306,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
     setMinPrice("0");
     setMaxPrice(maxLimit);
     filterRequestId.current += 1;
+    setFailedFilter(null);
     setAppliedFilters(null);
     setPage(1);
     getProducts(1);
@@ -386,7 +400,9 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                       {appliedStyle ? (
                         translateDisplay(appliedStyle, language)
                       ) : (
-                        <span className="visually-hidden">{text.catalog.title}</span>
+                        <span className="visually-hidden">
+                          {text.catalog.title}
+                        </span>
                       )}
                     </h1>
                     <div className="catalog__sort-wrap" ref={sortRef}>
@@ -394,7 +410,9 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                         className={`catalog__sort${isSortOpened ? " is-open" : ""}`}
                         type="button"
                         aria-expanded={isSortOpened}
-                        aria-controls={isSortOpened ? "catalog-sort-options" : undefined}
+                        aria-controls={
+                          isSortOpened ? "catalog-sort-options" : undefined
+                        }
                         onClick={() => setIsSortOpened((open) => !open)}
                       >
                         <span className="catalog__sort-label">
@@ -686,6 +704,27 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                 </aside>
 
                 <div className="catalog__products">
+                  {failedFilter && (
+                    <div
+                      className="catalog-empty-state"
+                      style={{ minHeight: 0, padding: "16px 20px", marginBottom: 12 }}
+                    >
+                      <p className="catalog-empty-state__title" role="alert">
+                        {language === "uk"
+                          ? "Не вдалося застосувати фільтри."
+                          : "Couldn’t apply the filters."}
+                      </p>
+                      <button
+                        type="button"
+                        className="catalog-empty-state__reset"
+                        onClick={() =>
+                          applyFilter(failedFilter.filters, failedFilter.targetPage)
+                        }
+                      >
+                        {text.common.tryAgain}
+                      </button>
+                    </div>
+                  )}
                   <div className="products-container">
                     {products.length === 0 ? (
                       <div className="catalog-empty-state" role="status">
@@ -719,7 +758,12 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                             >
                               <img
                                 src={p.images.front}
-                                alt={translateProductText(p.name, language)}
+                                alt={
+                                  language === "uk"
+                                    ? (p.translated_name ??
+                                      translateProductText(p.name, language))
+                                    : p.name
+                                }
                                 className="front-img"
                               />
                               <img
@@ -731,8 +775,17 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                           </div>
 
                           <div className="product-inf">
-                            <h2 className="product-name">{translateProductText(p.name, language)}</h2>
-                            <div className="rating-box" role="img" aria-label={text.common.rating(p.rating)}>
+                            <h2 className="product-name">
+                              {language === "uk"
+                                ? (p.translated_name ??
+                                  translateProductText(p.name, language))
+                                : p.name}
+                            </h2>
+                            <div
+                              className="rating-box"
+                              role="img"
+                              aria-label={text.common.rating(p.rating)}
+                            >
                               <div className="rating-stars">
                                 {[0, 1, 2, 3, 4].map((index) => {
                                   const fill = Math.min(
@@ -794,7 +847,9 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                                 pageNumber === page ? "is-current" : ""
                               }
                               type="button"
-                              aria-current={pageNumber === page ? "page" : undefined}
+                              aria-current={
+                                pageNumber === page ? "page" : undefined
+                              }
                               onClick={() => setPage(pageNumber)}
                             >
                               {pageNumber}
@@ -804,7 +859,12 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
                         {startPage + (visiblePageCount - 1) < totalPages && (
                           <li>
-                            <span className="catalog-pagination__ellipsis" aria-hidden="true">...</span>
+                            <span
+                              className="catalog-pagination__ellipsis"
+                              aria-hidden="true"
+                            >
+                              ...
+                            </span>
                           </li>
                         )}
                       </ol>

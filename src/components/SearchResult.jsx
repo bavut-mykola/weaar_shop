@@ -505,7 +505,9 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                       onClick={() =>
                         setActiveSizes((current) =>
                           current.includes(size)
-                            ? current.filter((selectedSize) => selectedSize !== size)
+                            ? current.filter(
+                                (selectedSize) => selectedSize !== size,
+                              )
                             : [...current, size],
                         )
                       }
@@ -567,65 +569,78 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                     </button>
                   </div>
                 )}
-                {displayedProducts.map((product) => (
-                  <div key={product.id} className="product-card">
-                    <div className="image-box">
-                      <Link
-                        to={`/catalog/product/${product.id}`}
-                        className="product-images"
-                      >
-                        <img
-                          src={product.images?.front || ""}
-                          alt={translateProductText(product.name, language)}
-                          className="front-img"
-                        />
-                        <img
-                          src={product.images?.back || ""}
-                          alt=""
-                          className="back-img"
-                        />
-                      </Link>
-                    </div>
-                    <div className="product-inf">
-                      <h2 className="product-name">
-                        {translateProductText(product.name, language)}
-                      </h2>
-                      <div
-                        className="rating-box"
-                        role="img"
-                        aria-label={text.common.rating(product.rating)}
-                      >
-                        <div className="rating-stars">
-                          {[0, 1, 2, 3, 4].map((index) => {
-                            const fill = Math.min(
-                              Math.max(product.rating - index, 0),
-                              1,
-                            );
-                            return (
-                              <span
-                                key={index}
-                                className="rating-star"
-                                style={{ "--fill": `${fill * 100}%` }}
-                              >
-                                ★
-                              </span>
-                            );
-                          })}
-                        </div>
-                        <p className="rating">{product.rating} / 5</p>
+                {displayedProducts.map((product) => {
+                  const translatedName = product.translations.find(
+                    (translation) => translation.language === "uk",
+                  );
+                  return (
+                    <div key={product.id} className="product-card">
+                      <div className="image-box">
+                        <Link
+                          to={`/catalog/product/${product.id}`}
+                          className="product-images"
+                        >
+                          <img
+                            src={product.images?.front || ""}
+                            alt={
+                              language === "uk"
+                                ? (translatedName?.name ??
+                                  translateProductText(product.name, language))
+                                : product.name
+                            }
+                            className="front-img"
+                          />
+                          <img
+                            src={product.images?.back || ""}
+                            alt=""
+                            className="back-img"
+                          />
+                        </Link>
                       </div>
-                      <p className="product-price" translate="no">
-                        ${product.price}
-                      </p>
-                      <Link
-                        to={`/catalog/product/${product.id}`}
-                        className="product-card-button"
-                      >
-                        {text.common.seeProduct}
-                      </Link>
+                      <div className="product-inf">
+                        <h2 className="product-name">
+                          {language === "uk"
+                            ? (translatedName?.name ??
+                              translateProductText(product.name, language))
+                            : product.name}
+                        </h2>
+                        <div
+                          className="rating-box"
+                          role="img"
+                          aria-label={text.common.rating(product.rating)}
+                        >
+                          <div className="rating-stars">
+                            {[0, 1, 2, 3, 4].map((index) => {
+                              const fill = Math.min(
+                                Math.max(product.rating - index, 0),
+                                1,
+                              );
+                              return (
+                                <span
+                                  key={index}
+                                  className="rating-star"
+                                  style={{ "--fill": `${fill * 100}%` }}
+                                >
+                                  ★
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <p className="rating">{product.rating} / 5</p>
+                        </div>
+                        <p className="product-price" translate="no">
+                          ${product.price}
+                        </p>
+                        <Link
+                          to={`/catalog/product/${product.id}`}
+                          className="product-card-button"
+                        >
+                          {text.common.seeProduct}
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               {matchingProducts.length === 0 && (
                 <p className="search-results__empty">{text.search.empty}</p>
@@ -649,7 +664,9 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                         <button
                           type="button"
                           className={pageNumber === page ? "is-current" : ""}
-                          aria-current={pageNumber === page ? "page" : undefined}
+                          aria-current={
+                            pageNumber === page ? "page" : undefined
+                          }
                           onClick={() => setPage(pageNumber)}
                         >
                           {pageNumber}
