@@ -21,11 +21,15 @@ const categories = ["Pants", "Hoodies", "Jeans", "T-Shirts", "Outerwear"];
 const styles = ["Casual", "Formal", "Gym", "Party"];
 const maxLimit = 6000;
 const twoColumnViewport = "(max-width: 520px)";
+const mobileViewport = "(width <= 768px)";
 
 function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
   const text = translations[language];
   const [hasTwoColumns, setHasTwoColumns] = useState(
     () => window.matchMedia(twoColumnViewport).matches,
+  );
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia(mobileViewport).matches,
   );
   const itemsPerPage = hasTwoColumns ? 10 : 9;
   const [isLoading, setIsLoading] = useState(true);
@@ -126,9 +130,10 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
     startIndex,
     startIndex + itemsPerPage,
   );
-  const startPage = Math.min(page, Math.max(totalPages - 4, 1));
+  const visiblePageCount = isMobile ? 3 : 5;
+  const startPage = Math.min(page, Math.max(totalPages - visiblePageCount + 1, 1));
   const visiblePages = Array.from(
-    { length: Math.min(5, totalPages) },
+    { length: Math.min(visiblePageCount, totalPages) },
     (_, index) => startPage + index,
   );
 
@@ -167,6 +172,15 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
     updateColumns();
     viewport.addEventListener("change", updateColumns);
     return () => viewport.removeEventListener("change", updateColumns);
+  }, []);
+
+  useEffect(() => {
+    const viewport = window.matchMedia(mobileViewport);
+    const updateIsMobile = () => setIsMobile(viewport.matches);
+
+    updateIsMobile();
+    viewport.addEventListener("change", updateIsMobile);
+    return () => viewport.removeEventListener("change", updateIsMobile);
   }, []);
 
   useEffect(() => {
@@ -600,7 +614,7 @@ function SearchResult({ language, isFilterOpen, setIsFilterOpen }) {
                       </button>
                     </li>
                   ))}
-                  {startPage + 4 < totalPages && (
+                  {startPage + visiblePageCount - 1 < totalPages && (
                     <li>
                       <span className="catalog-pagination__ellipsis" aria-hidden="true">...</span>
                     </li>
