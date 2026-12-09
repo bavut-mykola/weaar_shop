@@ -11,6 +11,7 @@ import { useModalFocus } from "../utils/useModalFocus";
 import { translations, translateDisplay } from "../locales/translations";
 
 const sortOptions = ["More Popular", "More Expensive", "Cheaper"];
+const maxLimit = 6000;
 
 function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
   const text = translations[language];
@@ -20,7 +21,20 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
       (category) => category.key === searchParams.get("category"),
     )?.label ?? null;
 
-  const [isFiltered, setIsFiltered] = useState(Boolean(initialCategory));
+  const [appliedFilters, setAppliedFilters] = useState(() =>
+    initialCategory
+      ? {
+          category: initialCategory,
+          size: [],
+          style: null,
+          minPrice: 0,
+          maxPrice: maxLimit,
+        }
+      : null,
+  );
+  const isFiltered = appliedFilters !== null;
+  const appliedStyle = appliedFilters ? appliedFilters.style : "Casual";
+  const filterRequestId = useRef(0);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isFailedToLoad, setIsFailedToLoad] = useState(false);
@@ -148,7 +162,7 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
 
   useEffect(() => {
     if (isFiltered) {
-      applyFilter(page);
+      applyFilter(appliedFilters, page);
     } else {
       getProducts();
     }
@@ -188,8 +202,6 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
     };
   }, []);
 
-  const maxLimit = 6000;
-
   const [minPrice, setMinPrice] = useState("0");
   const [maxPrice, setMaxPrice] = useState(maxLimit);
   const [activeSize, setActiveSize] = useState([]);
@@ -207,28 +219,29 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
     return "translateX(-50%)";
   };
 
-  async function applyFilter(targetPage = 1, restoreDrawerFocus = false) {
+  async function applyFilter(filters, targetPage, restoreDrawerFocus = false) {
+    const requestId = ++filterRequestId.current;
     const isEverythingDefault =
-      !activeCategory &&
-      !activeSize &&
-      !activeStyle &&
-      Number(minPrice) === 0 &&
-      Number(maxPrice) === maxLimit;
+      !filters.category &&
+      !filters.size &&
+      !filters.style &&
+      filters.minPrice === 0 &&
+      filters.maxPrice === maxLimit;
 
     if (isEverythingDefault) {
       if (restoreDrawerFocus) restoreFilterFocusAfterLoading.current = true;
-      setIsFiltered(false);
+      setAppliedFilters(null);
       setPage(1);
-      getProducts();
+      getProducts(1);
       return;
     }
 
     const filterData = {
-      category: activeCategory ? activeCategory.toLowerCase() : null,
-      size: activeSize,
-      styles: activeStyle ? activeStyle.toLowerCase() : null,
-      minPrice: Number(minPrice),
-      maxPrice: Number(maxPrice),
+      category: filters.category ? filters.category.toLowerCase() : null,
+      size: filters.size,
+      styles: filters.style ? filters.style.toLowerCase() : null,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
       page: targetPage,
       sort: sortParam,
       limit: productsPerPage,
@@ -243,10 +256,13 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
         body: JSON.stringify(filterData),
       });
 
+      if (!req.ok) throw new Error(`Filter request failed: ${req.status}`);
       const res = await req.json();
+      if (requestId !== filterRequestId.current) return;
       setProducts(res.products);
       setPagination(res.pagination);
-      setIsFiltered(true);
+      setAppliedFilters(filters);
+      if (targetPage !== page) setPage(targetPage);
     } catch {
       console.error("Applying catalog filters failed");
     }
@@ -258,7 +274,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
     setActiveStyle("Casual");
     setMinPrice("0");
     setMaxPrice(maxLimit);
-    setIsFiltered(false);
+    filterRequestId.current += 1;
+    setAppliedFilters(null);
     setPage(1);
     getProducts(1);
   }
@@ -348,8 +365,8 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                   <p className="catalog__eyebrow">{text.catalog.title}</p>
                   <div className="catalog__heading-main">
                     <h1 className="catalog__title" id="catalog-title">
-                      {activeStyle ? (
-                        translateDisplay(activeStyle, language)
+                      {appliedStyle ? (
+                        translateDisplay(appliedStyle, language)
                       ) : (
                         <span className="visually-hidden">{text.catalog.title}</span>
                       )}
@@ -633,8 +650,17 @@ function Catalog({ language, setIsFilterOpen, isFilterOpen }) {
                       if (isFilterOpen) {
                         setIsFilterOpen(false);
                       }
-                      setPage(1);
-                      applyFilter(1, isFilterOpen);
+                      applyFilter(
+                        {
+                          category: activeCategory,
+                          size: activeSize,
+                          style: activeStyle,
+                          minPrice: Number(minPrice),
+                          maxPrice: Number(maxPrice),
+                        },
+                        1,
+                        isFilterOpen,
+                      );
                     }}
                   >
                     {text.catalog.applyFilter}
