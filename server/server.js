@@ -1609,6 +1609,7 @@ app.patch("/api/accounts/profile", requireAuth, async (req, res) => {
         RETURNING name, phone
       `,
       [accountId, name.trim(), phone.trim()],
+      g,
     );
 
     if (result.rows.length === 0) {

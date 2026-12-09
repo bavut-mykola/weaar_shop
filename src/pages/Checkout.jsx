@@ -2,6 +2,7 @@ import { translateProductText } from "../locales/productTranslations";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "../styles/checkout.scss";
+import "../styles/cart.scss";
 import { API_URL } from "../api";
 import { getGuestId } from "../utils/guestCart";
 import { validateExpiration } from "../utils/validateExpiration";
@@ -11,10 +12,17 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
   const text = translations[language];
   const navigate = useNavigate();
   const [cartData, setCartData] = useState([]);
-  async function loadCartData() {
+  const [isCartLoading, setIsCartLoading] = useState(true);
+  const [cartError, setCartError] = useState(false);
+
+  async function loadCartData(signal) {
+    setIsCartLoading(true);
+    setCartError(false);
+
     try {
       const res = await fetch(`${API_URL}/api/cart`, {
         credentials: "include",
+        signal,
         headers: {
           "X-Guest-ID": getGuestId(),
         },
@@ -25,15 +33,24 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
       }
 
       const result = await res.json();
+      if (!Array.isArray(result)) {
+        throw new Error("Invalid checkout cart response");
+      }
 
-      setCartData(result);
+      if (!signal?.aborted) setCartData(result);
     } catch {
+      if (signal?.aborted) return;
       console.error("Loading the checkout cart failed");
+      setCartError(true);
+    } finally {
+      if (!signal?.aborted) setIsCartLoading(false);
     }
   }
 
   useEffect(() => {
-    loadCartData();
+    const controller = new AbortController();
+    loadCartData(controller.signal);
+    return () => controller.abort();
   }, []);
 
   const subTotal = cartData.reduce(
@@ -56,18 +73,18 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
     localStorage.getItem("closedWarning") === "true",
   );
 
-  function closeWarning() {
-    if (!isWarningClosed) {
-      setTimeout(() => {
-        setIsWarningClosed(true);
-        localStorage.setItem("closedWarning", "true");
-      }, 4000);
-    }
-  }
-
+  const showWarning =
+    !isCartLoading && !cartError && cartData.length > 0 && !isWarningClosed;
   useEffect(() => {
-    closeWarning();
-  }, []);
+    if (!showWarning) return;
+
+    const timeout = setTimeout(() => {
+      setIsWarningClosed(true);
+      localStorage.setItem("closedWarning", "true");
+    }, 4000);
+
+    return () => clearTimeout(timeout);
+  }, [showWarning]);
 
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -261,7 +278,11 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
       const result = await res.json();
 
       if (!res.ok) {
-        setSubmitError(result.message || result.error || "Something went wrong. Please try again.");
+        setSubmitError(
+          result.message ||
+            result.error ||
+            "Something went wrong. Please try again.",
+        );
         return;
       }
 
@@ -273,6 +294,49 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
     } finally {
       setSubmitLoading(false);
     }
+  }
+
+  if (isCartLoading) {
+    return (
+      <div className="cart-skeleton" role="status">
+        <span className="visually-hidden">{text.common.loading}</span>
+        <div className="skeleton-cart-title"></div>
+        <div className="skeleton-cart-content">
+          <div className="skeleton-cart-products"></div>
+          <div className="skeleton-cart-summary"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cartError) {
+    return (
+      <div className="cart-empty-state">
+        <h1 className="cart-empty-title">{text.checkout.title}</h1>
+        <p className="cart-empty-text" role="alert">
+          {text.checkout.loadCart}
+        </p>
+        <button
+          className="cart-empty-button"
+          type="button"
+          onClick={() => loadCartData()}
+        >
+          {text.common.tryAgain}
+        </button>
+      </div>
+    );
+  }
+
+  if (cartData.length === 0) {
+    return (
+      <div className="cart-empty-state">
+        <h1 className="cart-empty-title">{text.cart.empty}</h1>
+        <p className="cart-empty-text">{text.cart.emptyText}</p>
+        <Link className="cart-empty-button" to="/catalog">
+          {text.common.startShoping}
+        </Link>
+      </div>
+    );
   }
 
   return (
@@ -301,7 +365,9 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     <input
                       id="checkout-email"
                       aria-invalid={Boolean(errors.email)}
-                      aria-describedby={errors.email ? "checkout-email-error" : undefined}
+                      aria-describedby={
+                        errors.email ? "checkout-email-error" : undefined
+                      }
                       name="email"
                       type="email"
                       autoComplete="email"
@@ -335,7 +401,9 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <input
                     id="checkout-phone"
                     aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={errors.phone ? "checkout-phone-error" : undefined}
+                    aria-describedby={
+                      errors.phone ? "checkout-phone-error" : undefined
+                    }
                     name="phone"
                     type="tel"
                     autoComplete="tel"
@@ -420,7 +488,9 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <input
                     id="checkout-city"
                     aria-invalid={Boolean(errors.city)}
-                    aria-describedby={errors.city ? "checkout-city-error" : undefined}
+                    aria-describedby={
+                      errors.city ? "checkout-city-error" : undefined
+                    }
                     name="city"
                     type="text"
                     autoComplete="address-level2"
@@ -459,7 +529,9 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <input
                     id="checkout-branch"
                     aria-invalid={Boolean(errors.branch)}
-                    aria-describedby={errors.branch ? "checkout-branch-error" : undefined}
+                    aria-describedby={
+                      errors.branch ? "checkout-branch-error" : undefined
+                    }
                     name="branch"
                     type="text"
                     placeholder={text.checkout.branchPlaceholder}
@@ -494,7 +566,9 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                 <input
                   id="checkout-address"
                   aria-invalid={Boolean(errors.address)}
-                  aria-describedby={errors.address ? "checkout-address-error" : undefined}
+                  aria-describedby={
+                    errors.address ? "checkout-address-error" : undefined
+                  }
                   name="address"
                   type="text"
                   autoComplete="street-address"
@@ -593,7 +667,11 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <input
                     id="checkout-card-number"
                     aria-invalid={Boolean(errors.cardNumber)}
-                    aria-describedby={errors.cardNumber ? "checkout-card-number-error" : undefined}
+                    aria-describedby={
+                      errors.cardNumber
+                        ? "checkout-card-number-error"
+                        : undefined
+                    }
                     name="cardNumber"
                     type="text"
                     inputMode="numeric"
@@ -621,7 +699,10 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     }}
                   />
                   {errors.cardNumber ? (
-                    <p className="checkout-error" id="checkout-card-number-error">
+                    <p
+                      className="checkout-error"
+                      id="checkout-card-number-error"
+                    >
                       {translateDisplay(errors.cardNumber, language)}
                     </p>
                   ) : (
@@ -635,7 +716,11 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   <input
                     id="checkout-card-name"
                     aria-invalid={Boolean(errors.cardholderName)}
-                    aria-describedby={errors.cardholderName ? "checkout-card-name-error" : undefined}
+                    aria-describedby={
+                      errors.cardholderName
+                        ? "checkout-card-name-error"
+                        : undefined
+                    }
                     name="cardName"
                     type="text"
                     autoComplete="cc-name"
@@ -673,7 +758,11 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     <input
                       id="checkout-card-expiry"
                       aria-invalid={Boolean(errors.expiration)}
-                      aria-describedby={errors.expiration ? "checkout-card-expiry-error" : undefined}
+                      aria-describedby={
+                        errors.expiration
+                          ? "checkout-card-expiry-error"
+                          : undefined
+                      }
                       name="cardExpiry"
                       type="text"
                       inputMode="numeric"
@@ -717,7 +806,10 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                       }}
                     />
                     {errors.expiration ? (
-                      <p className="checkout-error" id="checkout-card-expiry-error">
+                      <p
+                        className="checkout-error"
+                        id="checkout-card-expiry-error"
+                      >
                         {translateDisplay(errors.expiration, language)}
                       </p>
                     ) : (
@@ -731,7 +823,9 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                     <input
                       id="checkout-card-cvv"
                       aria-invalid={Boolean(errors.cvv)}
-                      aria-describedby={errors.cvv ? "checkout-card-cvv-error" : undefined}
+                      aria-describedby={
+                        errors.cvv ? "checkout-card-cvv-error" : undefined
+                      }
                       name="cardCvv"
                       type="password"
                       inputMode="numeric"
@@ -752,7 +846,10 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                       }}
                     />
                     {errors.cvv ? (
-                      <p className="checkout-error" id="checkout-card-cvv-error">
+                      <p
+                        className="checkout-error"
+                        id="checkout-card-cvv-error"
+                      >
                         {translateDisplay(errors.cvv, language)}
                       </p>
                     ) : (
@@ -773,7 +870,10 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
             <p className="checkout-error" role="alert">
               {translateDisplay(submitError, language)}
               {isAuthenticated && errors.email && (
-                <span className="visually-hidden"> {translateDisplay(errors.email, language)}</span>
+                <span className="visually-hidden">
+                  {" "}
+                  {translateDisplay(errors.email, language)}
+                </span>
               )}
             </p>
           </form>
@@ -809,10 +909,14 @@ function Checkout({ userEmail, isAuthenticated, refreshCart, language }) {
                   />
                 </div>
                 <div className="checkout-product-details">
-                  <h3 className="checkout-product-name">{translateProductText(p.name, language)}</h3>
+                  <h3 className="checkout-product-name">
+                    {translateProductText(p.name, language)}
+                  </h3>
                   <p className="checkout-product-variant">{`${translateProductText(p.color, language)} - ${p.size}`}</p>
                 </div>
-                <span className="checkout-product-quantity">{text.checkout.itemQuantity(p.quantity)}</span>
+                <span className="checkout-product-quantity">
+                  {text.checkout.itemQuantity(p.quantity)}
+                </span>
                 <span
                   className="checkout-product-price"
                   translate="no"
