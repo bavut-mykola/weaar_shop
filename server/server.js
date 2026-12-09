@@ -2250,7 +2250,17 @@ app.get("/api/products/:id/reviews", async (req, res) => {
   }
 });
 
-app.post("/api/products/:id/reviews", async (req, res) => {
+const reviewLimiter = createAuthLimiter({
+  path: "/api/products/:id/reviews",
+  windowMs: 15 * 60 * 1000,
+  pool: sessionPool,
+  isProduction,
+  secret: process.env.AUTH_RATE_LIMIT_PROXY_SECRET,
+  bucketKey: "reviews",
+  useAccountId: true,
+});
+
+app.post("/api/products/:id/reviews", reviewLimiter, async (req, res) => {
   let accountId = req.session?.accountId;
   let guestId = req.get("X-Guest-ID");
 

@@ -1,7 +1,11 @@
 {
   "proxy": {
     "entrypoint": "auth-proxy.ts",
-    "matcher": ["/api/accounts/login", "/api/accounts/register"]
+    "matcher": [
+      "/api/accounts/login",
+      "/api/accounts/register",
+      "/api/products/:id/reviews"
+    ]
   },
   "rewrites": [
     {
