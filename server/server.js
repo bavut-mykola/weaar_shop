@@ -1743,7 +1743,17 @@ app.get("/api/auth/google", requireGoogleAuth, (req, res, next) => {
   })(req, res, next);
 });
 
-app.post("/api/orders", async (req, res) => {
+const orderLimiter = createAuthLimiter({
+  path: "/api/orders",
+  windowMs: 15 * 60 * 1000,
+  pool: sessionPool,
+  isProduction,
+  secret: process.env.AUTH_RATE_LIMIT_PROXY_SECRET,
+  bucketKey: "orders",
+  useAccountId: true,
+});
+
+app.post("/api/orders", orderLimiter, async (req, res) => {
   const {
     email,
     phone,

@@ -4,7 +4,8 @@
     "matcher": [
       "/api/accounts/login",
       "/api/accounts/register",
-      "/api/products/:id/reviews"
+      "/api/products/:id/reviews",
+      "/api/orders"
     ]
   },
   "rewrites": [
