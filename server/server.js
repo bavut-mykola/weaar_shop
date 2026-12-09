@@ -83,6 +83,7 @@ app.use(
     proxy: isProduction,
     resave: false,
     saveUninitialized: false,
+    // Configure session cookies for production and local development.
     cookie: {
       httpOnly: true,
       secure: isProduction,
@@ -887,7 +888,6 @@ app.delete("/api/cart", async (req, res) => {
   }
 });
 
-// for - button
 app.patch("/api/cart/:id", async (req, res) => {
   const { id } = req.params;
   const { quantity } = req.body;
@@ -1229,118 +1229,123 @@ const registerLimiter = createAuthLimiter({
   secret: process.env.AUTH_RATE_LIMIT_PROXY_SECRET,
 });
 // REGISTRATION
-app.post("/api/accounts/register", requireTrustedOrigin, registerLimiter, async (req, res) => {
-  const client = await sessionPool.connect();
+app.post(
+  "/api/accounts/register",
+  requireTrustedOrigin,
+  registerLimiter,
+  async (req, res) => {
+    const client = await sessionPool.connect();
 
-  let transactionActive = false;
-
-  try {
-    const { email, password } = req.body;
-
-    if (typeof email !== "string" || typeof password !== "string") {
-      return res.status(400).json({
-        message: "Введіть email і пароль",
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (
-      normalizedEmail.length > 255 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
-    ) {
-      return res.status(400).json({
-        message: "Введіть коректний email",
-      });
-    }
-
-    if (password.length < 8 || password.length > 128) {
-      return res.status(400).json({
-        message: "Пароль має містити від 8 до 128 символів",
-      });
-    }
-
-    const existingAccount = await db.query(
-      "SELECT id FROM accounts WHERE email = $1",
-      [normalizedEmail],
-    );
-
-    if (existingAccount.rows.length > 0) {
-      return res.status(409).json({
-        message: "An account with this email already exists.",
-      });
-    }
-
-    const passwordHash = await argon2.hash(password, {
-      type: argon2.argon2id,
-    });
-
-    await client.query(`BEGIN`);
-    transactionActive = true;
-
-    const result = await client.query(
-      `INSERT INTO accounts (email, password_hash)
-       VALUES ($1, $2)
-       RETURNING id, email, created_at`,
-      [normalizedEmail, passwordHash],
-    );
-
-    const account = result.rows[0];
-    const guestId = req.get("X-Guest-ID");
-
-    await mergeGuestCart(guestId, account.id, client);
-
-    await client.query(`COMMIT`);
-    transactionActive = false;
+    let transactionActive = false;
 
     try {
-      await new Promise((resolve, reject) => {
-        req.session.regenerate((error) => {
-          if (error) return reject(error);
-          resolve();
+      const { email, password } = req.body;
+
+      if (typeof email !== "string" || typeof password !== "string") {
+        return res.status(400).json({
+          message: "Введіть email і пароль",
         });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (
+        normalizedEmail.length > 255 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+      ) {
+        return res.status(400).json({
+          message: "Введіть коректний email",
+        });
+      }
+
+      if (password.length < 8 || password.length > 128) {
+        return res.status(400).json({
+          message: "Пароль має містити від 8 до 128 символів",
+        });
+      }
+
+      const existingAccount = await db.query(
+        "SELECT id FROM accounts WHERE email = $1",
+        [normalizedEmail],
+      );
+
+      if (existingAccount.rows.length > 0) {
+        return res.status(409).json({
+          message: "An account with this email already exists.",
+        });
+      }
+
+      const passwordHash = await argon2.hash(password, {
+        type: argon2.argon2id,
       });
 
-      req.session.accountId = account.id;
+      await client.query(`BEGIN`);
+      transactionActive = true;
 
-      await new Promise((resolve, reject) => {
-        req.session.save((error) => {
-          if (error) return reject(error);
-          resolve();
+      const result = await client.query(
+        `INSERT INTO accounts (email, password_hash)
+       VALUES ($1, $2)
+       RETURNING id, email, created_at`,
+        [normalizedEmail, passwordHash],
+      );
+
+      const account = result.rows[0];
+      const guestId = req.get("X-Guest-ID");
+
+      await mergeGuestCart(guestId, account.id, client);
+
+      await client.query(`COMMIT`);
+      transactionActive = false;
+
+      try {
+        await new Promise((resolve, reject) => {
+          req.session.regenerate((error) => {
+            if (error) return reject(error);
+            resolve();
+          });
         });
+
+        req.session.accountId = account.id;
+
+        await new Promise((resolve, reject) => {
+          req.session.save((error) => {
+            if (error) return reject(error);
+            resolve();
+          });
+        });
+      } catch (error) {
+        console.error("Session save failed");
+
+        return res.status(500).json({
+          message:
+            "Account created successfully, but automatic login failed. Please log in manually.",
+        });
+      }
+
+      return res.status(201).json({
+        message: "Акаунт успішно створено",
+        account: result.rows[0],
       });
     } catch (error) {
-      console.error("Session save failed");
+      if (transactionActive) {
+        await client.query(`ROLLBACK`);
+      }
+      if (error.code === "23505") {
+        return res.status(409).json({
+          message: "Акаунт із таким email уже існує",
+        });
+      }
+
+      console.error("Registration error");
 
       return res.status(500).json({
-        message:
-          "Account created successfully, but automatic login failed. Please log in manually.",
+        message: "Помилка сервера. Спробуйте пізніше",
       });
+    } finally {
+      client.release();
     }
-
-    return res.status(201).json({
-      message: "Акаунт успішно створено",
-      account: result.rows[0],
-    });
-  } catch (error) {
-    if (transactionActive) {
-      await client.query(`ROLLBACK`);
-    }
-    if (error.code === "23505") {
-      return res.status(409).json({
-        message: "Акаунт із таким email уже існує",
-      });
-    }
-
-    console.error("Registration error");
-
-    return res.status(500).json({
-      message: "Помилка сервера. Спробуйте пізніше",
-    });
-  } finally {
-    client.release();
-  }
-});
+  },
+);
 
 const loginLimiter = createAuthLimiter({
   path: "/api/accounts/login",
@@ -1351,84 +1356,89 @@ const loginLimiter = createAuthLimiter({
 });
 
 // LOG IN
-app.post("/api/accounts/login", requireTrustedOrigin, loginLimiter, async (req, res) => {
-  try {
-    const { email, password } = req.body;
+app.post(
+  "/api/accounts/login",
+  requireTrustedOrigin,
+  loginLimiter,
+  async (req, res) => {
+    try {
+      const { email, password } = req.body;
 
-    if (typeof email !== "string" || typeof password !== "string") {
-      return res.status(400).json({
-        message: "Enter your email and password",
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const result = await db.query(
-      "SELECT id, email, password_hash FROM accounts WHERE email = $1",
-      [normalizedEmail],
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const account = result.rows[0];
-
-    if (!account.password_hash) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const passwordIsValid = await argon2.verify(
-      account.password_hash,
-      password,
-    );
-
-    if (!passwordIsValid) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const guestId = req.get("X-Guest-ID");
-
-    await mergeGuestCart(guestId, account.id);
-
-    return req.session.regenerate((error) => {
-      if (error) {
-        return res.status(500).json({ message: "Login failed" });
+      if (typeof email !== "string" || typeof password !== "string") {
+        return res.status(400).json({
+          message: "Enter your email and password",
+        });
       }
 
-      req.session.accountId = account.id;
+      const normalizedEmail = email.trim().toLowerCase();
 
-      return req.session.save((error) => {
+      const result = await db.query(
+        "SELECT id, email, password_hash FROM accounts WHERE email = $1",
+        [normalizedEmail],
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(401).json({
+          message: "Invalid email or password",
+        });
+      }
+
+      const account = result.rows[0];
+
+      if (!account.password_hash) {
+        return res.status(401).json({
+          message: "Invalid email or password",
+        });
+      }
+
+      const passwordIsValid = await argon2.verify(
+        account.password_hash,
+        password,
+      );
+
+      if (!passwordIsValid) {
+        return res.status(401).json({
+          message: "Invalid email or password",
+        });
+      }
+
+      const guestId = req.get("X-Guest-ID");
+
+      await mergeGuestCart(guestId, account.id);
+
+      return req.session.regenerate((error) => {
         if (error) {
-          console.error("Login session save failed");
-          return res.status(500).json({
-            message: "Login failed",
-          });
+          return res.status(500).json({ message: "Login failed" });
         }
 
-        return res.status(200).json({
-          message: "Login successful",
-          account: {
-            id: account.id,
-            email: account.email,
-          },
+        req.session.accountId = account.id;
+
+        return req.session.save((error) => {
+          if (error) {
+            console.error("Login session save failed");
+            return res.status(500).json({
+              message: "Login failed",
+            });
+          }
+
+          return res.status(200).json({
+            message: "Login successful",
+            account: {
+              id: account.id,
+              email: account.email,
+            },
+          });
         });
       });
-    });
-  } catch (error) {
-    console.error("Login error");
+    } catch (error) {
+      console.error("Login error");
 
-    return res.status(500).json({
-      message: "Server error. Please try again later.",
-    });
-  }
-});
+      return res.status(500).json({
+        message: "Server error. Please try again later.",
+      });
+    }
+  },
+);
 
 app.get("/api/accounts/me", async (req, res) => {
   const accountId = req.session.accountId;
@@ -1809,102 +1819,109 @@ const orderLimiter = createAuthLimiter({
   useAccountId: true,
 });
 
-app.post("/api/orders", requireTrustedOrigin, orderLimiter, async (req, res) => {
-  const {
-    email,
-    phone,
-    deliveryMethod,
-    city,
-    branchNumber,
-    address,
-    paymentMethod,
-  } = req.body;
+app.post(
+  "/api/orders",
+  requireTrustedOrigin,
+  orderLimiter,
+  async (req, res) => {
+    const {
+      email,
+      phone,
+      deliveryMethod,
+      city,
+      branchNumber,
+      address,
+      paymentMethod,
+    } = req.body;
 
-  const { cartOwnerId, cartOwnerColumn, error } = getCartOwner(req);
+    const { cartOwnerId, cartOwnerColumn, error } = getCartOwner(req);
 
-  if (error) {
-    return res.status(400).json({ error });
-  }
+    if (error) {
+      return res.status(400).json({ error });
+    }
 
-  if (typeof email !== "string" || !email.trim()) {
-    return res.status(400).json({ message: "Email is required" });
-  }
+    if (typeof email !== "string" || !email.trim()) {
+      return res.status(400).json({ message: "Email is required" });
+    }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res
-      .status(400)
-      .json({ message: "Please enter a valid email address" });
-  }
-
-  if (phone !== undefined && phone !== null && phone !== "") {
-    if (typeof phone !== "string" || !/^\+380\d{9}$/.test(phone)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res
         .status(400)
-        .json({ message: "Please enter a valid phone number" });
+        .json({ message: "Please enter a valid email address" });
     }
-  }
 
-  if (deliveryMethod !== "post_office" && deliveryMethod !== "home_delivery") {
-    return res.status(400).json({ message: "Invalid delivery method" });
-  }
-
-  if (typeof city !== "string" || !city.trim()) {
-    return res.status(400).json({ message: "City is required" });
-  }
-
-  if (deliveryMethod === "post_office") {
-    if (typeof branchNumber !== "string" || !branchNumber.trim()) {
-      return res.status(400).json({ message: "Branch number is required" });
+    if (phone !== undefined && phone !== null && phone !== "") {
+      if (typeof phone !== "string" || !/^\+380\d{9}$/.test(phone)) {
+        return res
+          .status(400)
+          .json({ message: "Please enter a valid phone number" });
+      }
     }
-  }
 
-  if (deliveryMethod === "home_delivery") {
-    if (typeof address !== "string" || !address.trim()) {
-      return res.status(400).json({ message: "address is required" });
+    if (
+      deliveryMethod !== "post_office" &&
+      deliveryMethod !== "home_delivery"
+    ) {
+      return res.status(400).json({ message: "Invalid delivery method" });
     }
-  }
 
-  if (paymentMethod !== "card" && paymentMethod !== "cash") {
-    return res.status(400).json({
-      message: "Invalid payment method",
-    });
-  }
+    if (typeof city !== "string" || !city.trim()) {
+      return res.status(400).json({ message: "City is required" });
+    }
 
-  let client = null;
+    if (deliveryMethod === "post_office") {
+      if (typeof branchNumber !== "string" || !branchNumber.trim()) {
+        return res.status(400).json({ message: "Branch number is required" });
+      }
+    }
 
-  try {
-    client = await sessionPool.connect();
+    if (deliveryMethod === "home_delivery") {
+      if (typeof address !== "string" || !address.trim()) {
+        return res.status(400).json({ message: "address is required" });
+      }
+    }
 
-    await client.query(`BEGIN`);
+    if (paymentMethod !== "card" && paymentMethod !== "cash") {
+      return res.status(400).json({
+        message: "Invalid payment method",
+      });
+    }
 
-    const cartResult = await client.query(
-      `
+    let client = null;
+
+    try {
+      client = await sessionPool.connect();
+
+      await client.query(`BEGIN`);
+
+      const cartResult = await client.query(
+        `
           SELECT cart.*, products.name, products.price FROM cart
           JOIN products ON cart.product_id = products.id
           WHERE cart.${cartOwnerColumn} = $1
           FOR UPDATE OF cart
       `,
-      [cartOwnerId],
-    );
+        [cartOwnerId],
+      );
 
-    if (cartResult.rows.length === 0) {
-      await client.query(`ROLLBACK`);
-      return res.status(400).json({ message: "Your cart is empty" });
-    }
+      if (cartResult.rows.length === 0) {
+        await client.query(`ROLLBACK`);
+        return res.status(400).json({ message: "Your cart is empty" });
+      }
 
-    let totalPrice = 0;
+      let totalPrice = 0;
 
-    for (const item of cartResult.rows) {
-      const price = Number(item.price);
-      const totalProductPrice = price * item.quantity;
-      totalPrice += totalProductPrice;
-    }
+      for (const item of cartResult.rows) {
+        const price = Number(item.price);
+        const totalProductPrice = price * item.quantity;
+        totalPrice += totalProductPrice;
+      }
 
-    const userId = cartOwnerColumn === "account_id" ? cartOwnerId : null;
-    const guestId = cartOwnerColumn === "guest_id" ? cartOwnerId : null;
+      const userId = cartOwnerColumn === "account_id" ? cartOwnerId : null;
+      const guestId = cartOwnerColumn === "guest_id" ? cartOwnerId : null;
 
-    const orderResult = await client.query(
-      `
+      const orderResult = await client.query(
+        `
           INSERT INTO orders
            (user_id,
             email, 
@@ -1919,25 +1936,25 @@ app.post("/api/orders", requireTrustedOrigin, orderLimiter, async (req, res) => 
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING id
       `,
-      [
-        userId,
-        email,
-        phone,
-        deliveryMethod,
-        city,
-        deliveryMethod === "post_office" ? branchNumber : null,
-        deliveryMethod === "home_delivery" ? address : null,
-        paymentMethod,
-        totalPrice,
-        guestId,
-      ],
-    );
+        [
+          userId,
+          email,
+          phone,
+          deliveryMethod,
+          city,
+          deliveryMethod === "post_office" ? branchNumber : null,
+          deliveryMethod === "home_delivery" ? address : null,
+          paymentMethod,
+          totalPrice,
+          guestId,
+        ],
+      );
 
-    const orderId = orderResult.rows[0].id;
+      const orderId = orderResult.rows[0].id;
 
-    for (const item of cartResult.rows) {
-      await client.query(
-        `
+      for (const item of cartResult.rows) {
+        await client.query(
+          `
             INSERT INTO order_items
              (order_id,
               product_id, 
@@ -1948,46 +1965,47 @@ app.post("/api/orders", requireTrustedOrigin, orderLimiter, async (req, res) => 
               unit_price)
             VALUES ($1, $2, $3, $4, $5, $6, $7)
         `,
-        [
-          orderId,
-          item.product_id,
-          item.name,
-          item.color,
-          item.size,
-          item.quantity,
-          item.price,
-        ],
-      );
-    }
+          [
+            orderId,
+            item.product_id,
+            item.name,
+            item.color,
+            item.size,
+            item.quantity,
+            item.price,
+          ],
+        );
+      }
 
-    const cartIds = cartResult.rows.map((item) => item.id);
+      const cartIds = cartResult.rows.map((item) => item.id);
 
-    await client.query(
-      `
+      await client.query(
+        `
           DELETE FROM cart
           WHERE cart.${cartOwnerColumn} = $1
           AND id = ANY($2)
       `,
-      [cartOwnerId, cartIds],
-    );
+        [cartOwnerId, cartIds],
+      );
 
-    await client.query(`COMMIT`);
+      await client.query(`COMMIT`);
 
-    return res
-      .status(201)
-      .json({ message: "Order placed successfully", orderId });
-  } catch (error) {
-    if (client !== null) {
-      await client.query(`ROLLBACK`);
+      return res
+        .status(201)
+        .json({ message: "Order placed successfully", orderId });
+    } catch (error) {
+      if (client !== null) {
+        await client.query(`ROLLBACK`);
+      }
+      console.error("Failed to place order");
+      return res.status(500).json({ message: "Failed to place order" });
+    } finally {
+      if (client !== null) {
+        client.release();
+      }
     }
-    console.error("Failed to place order");
-    return res.status(500).json({ message: "Failed to place order" });
-  } finally {
-    if (client !== null) {
-      client.release();
-    }
-  }
-});
+  },
+);
 
 app.get("/api/orders/:id", async (req, res) => {
   const orderId = Number(req.params.id);
@@ -2326,131 +2344,136 @@ const reviewLimiter = createAuthLimiter({
   useAccountId: true,
 });
 
-app.post("/api/products/:id/reviews", requireTrustedOrigin, reviewLimiter, async (req, res) => {
-  let accountId = req.session?.accountId;
-  let guestId = req.get("X-Guest-ID");
+app.post(
+  "/api/products/:id/reviews",
+  requireTrustedOrigin,
+  reviewLimiter,
+  async (req, res) => {
+    let accountId = req.session?.accountId;
+    let guestId = req.get("X-Guest-ID");
 
-  if (accountId) {
-    guestId = null;
-  }
-  if (guestId) {
-    accountId = null;
-  }
+    if (accountId) {
+      guestId = null;
+    }
+    if (guestId) {
+      accountId = null;
+    }
 
-  if (!accountId && !guestId) {
-    return res
-      .status(400)
-      .json({ message: "User or guest identification is missing" });
-  }
+    if (!accountId && !guestId) {
+      return res
+        .status(400)
+        .json({ message: "User or guest identification is missing" });
+    }
 
-  const uuidRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-  if (guestId && !uuidRegex.test(guestId)) {
-    return res.status(400).json({ message: "Invalid guest ID" });
-  }
+    if (guestId && !uuidRegex.test(guestId)) {
+      return res.status(400).json({ message: "Invalid guest ID" });
+    }
 
-  const { id } = req.params;
+    const { id } = req.params;
 
-  const { userName, reviewText, rating } = req.body;
+    const { userName, reviewText, rating } = req.body;
 
-  const productId = Number(id);
+    const productId = Number(id);
 
-  if (productId <= 0 || !Number.isInteger(productId)) {
-    return res.status(400).json({ message: "Invalid id" });
-  }
+    if (productId <= 0 || !Number.isInteger(productId)) {
+      return res.status(400).json({ message: "Invalid id" });
+    }
 
-  if (
-    typeof userName !== "string" ||
-    !userName.trim() ||
-    userName.length > 50
-  ) {
-    return res.status(400).json({ message: "invalid user name" });
-  }
+    if (
+      typeof userName !== "string" ||
+      !userName.trim() ||
+      userName.length > 50
+    ) {
+      return res.status(400).json({ message: "invalid user name" });
+    }
 
-  if (typeof reviewText !== "string" || !reviewText.trim()) {
-    return res.status(400).json({ message: "invalid review text" });
-  }
+    if (typeof reviewText !== "string" || !reviewText.trim()) {
+      return res.status(400).json({ message: "invalid review text" });
+    }
 
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return res.status(400).json({ message: "invalid rating" });
-  }
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ message: "invalid rating" });
+    }
 
-  let client;
-  try {
-    client = await sessionPool.connect();
+    let client;
+    try {
+      client = await sessionPool.connect();
 
-    await client.query(`BEGIN`);
+      await client.query(`BEGIN`);
 
-    const productResult = await client.query(
-      `
+      const productResult = await client.query(
+        `
           SELECT * FROM products
           WHERE id = $1
           FOR UPDATE
       `,
-      [productId],
-    );
+        [productId],
+      );
 
-    if (productResult.rows.length === 0) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ message: "no product found" });
-    }
-    const reviewResult = await client.query(
-      `
+      if (productResult.rows.length === 0) {
+        await client.query("ROLLBACK");
+        return res.status(404).json({ message: "no product found" });
+      }
+      const reviewResult = await client.query(
+        `
           INSERT INTO product_reviews (product_id, author_name, review_text, rating, account_id, guest_id)
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING *
       `,
-      [productId, userName, reviewText, rating, accountId, guestId],
-    );
+        [productId, userName, reviewText, rating, accountId, guestId],
+      );
 
-    const averageReviewResult = await client.query(
-      `
+      const averageReviewResult = await client.query(
+        `
           SELECT COUNT(*) AS total_reviews, AVG(rating) AS average_rating
           FROM product_reviews
           WHERE product_id = $1
       `,
-      [productId],
-    );
+        [productId],
+      );
 
-    const averageRating = Number(
-      Number(averageReviewResult.rows[0].average_rating).toFixed(1),
-    );
-    const totalReviews = Number(averageReviewResult.rows[0].total_reviews);
+      const averageRating = Number(
+        Number(averageReviewResult.rows[0].average_rating).toFixed(1),
+      );
+      const totalReviews = Number(averageReviewResult.rows[0].total_reviews);
 
-    const finallRatingResult = await client.query(
-      `
+      const finallRatingResult = await client.query(
+        `
           UPDATE products
           SET rating = $1, reviews_count = $2
           WHERE id = $3
       `,
-      [averageRating, totalReviews, productId],
-    );
+        [averageRating, totalReviews, productId],
+      );
 
-    await client.query(`COMMIT`);
+      await client.query(`COMMIT`);
 
-    return res.status(201).json({ review: reviewResult.rows[0] });
-  } catch (error) {
-    if (client) {
-      await client.query(`ROLLBACK`);
+      return res.status(201).json({ review: reviewResult.rows[0] });
+    } catch (error) {
+      if (client) {
+        await client.query(`ROLLBACK`);
+      }
+      console.error("Failed to submit review");
+      if (
+        error.code === "23505" &&
+        (error.constraint === "unique_account_review" ||
+          error.constraint === "unique_guest_review")
+      ) {
+        return res
+          .status(409)
+          .json({ message: "You have already reviewed this product" });
+      }
+      return res.status(500).json({ message: "Failed to leave a review" });
+    } finally {
+      if (client) {
+        client.release();
+      }
     }
-    console.error("Failed to submit review");
-    if (
-      error.code === "23505" &&
-      (error.constraint === "unique_account_review" ||
-        error.constraint === "unique_guest_review")
-    ) {
-      return res
-        .status(409)
-        .json({ message: "You have already reviewed this product" });
-    }
-    return res.status(500).json({ message: "Failed to leave a review" });
-  } finally {
-    if (client) {
-      client.release();
-    }
-  }
-});
+  },
+);
 
 app.get("/api/admin/check", async (req, res) => {
   const accountId = req.session?.accountId;
@@ -2676,7 +2699,11 @@ app.post(
         ukrainianKeywords,
       ];
 
-      if (requiredInputs.some((input) => typeof input !== "string" || input.trim() === "")) {
+      if (
+        requiredInputs.some(
+          (input) => typeof input !== "string" || input.trim() === "",
+        )
+      ) {
         return res.status(400).json({
           message: "Required product fields cannot be blank",
         });
@@ -2693,20 +2720,29 @@ app.post(
         typeof features !== "string" ||
         !Array.isArray(featurePairs) ||
         featurePairs.length === 0 ||
-        featurePairs.some((feature) =>
-          typeof feature?.en !== "string" || !feature.en.trim() ||
-          typeof feature?.uk !== "string" || !feature.uk.trim()
+        featurePairs.some(
+          (feature) =>
+            typeof feature?.en !== "string" ||
+            !feature.en.trim() ||
+            typeof feature?.uk !== "string" ||
+            !feature.uk.trim(),
         )
       ) {
-        return res.status(400).json({ message: "Each feature requires English and Ukrainian text" });
+        return res.status(400).json({
+          message: "Each feature requires English and Ukrainian text",
+        });
       }
 
       if (shortDescriptionUk.length > 160) {
-        return res.status(400).json({ message: "Ukrainian short description must be at most 160 characters" });
+        return res.status(400).json({
+          message: "Ukrainian short description must be at most 160 characters",
+        });
       }
 
       if (descriptionUk.length > 2000) {
-        return res.status(400).json({ message: "Ukrainian full description must be at most 2000 characters" });
+        return res.status(400).json({
+          message: "Ukrainian full description must be at most 2000 characters",
+        });
       }
 
       if (Number(price) <= 0) {
@@ -2715,14 +2751,16 @@ app.post(
         });
       }
 
-      const hasOldPrice = oldPrice !== undefined &&
+      const hasOldPrice =
+        oldPrice !== undefined &&
         (typeof oldPrice !== "string" || oldPrice.trim() !== "");
 
-      if (hasOldPrice && (
-        typeof oldPrice !== "string" ||
-        !Number.isFinite(Number(oldPrice)) ||
-        Number(oldPrice) <= Number(price)
-      )) {
+      if (
+        hasOldPrice &&
+        (typeof oldPrice !== "string" ||
+          !Number.isFinite(Number(oldPrice)) ||
+          Number(oldPrice) <= Number(price))
+      ) {
         return res.status(400).json({
           message: "Old price must be greater than the current price",
         });
@@ -2880,7 +2918,12 @@ app.post(
             INSERT INTO product_features (product_id, feature, feature_order, feature_uk)
             VALUES ($1, $2, $3, $4)
           `,
-          [productResult.rows[0].id, feature.en.trim(), index + 1, feature.uk.trim()],
+          [
+            productResult.rows[0].id,
+            feature.en.trim(),
+            index + 1,
+            feature.uk.trim(),
+          ],
         );
       }
 
@@ -2962,9 +3005,7 @@ app.post(
 
       const formattedEnKeys = englishKeywords.split(",").map((s) => s.trim());
 
-      const formattedUaKeys = ukrainianKeywords
-        .split(",")
-        .map((s) => s.trim());
+      const formattedUaKeys = ukrainianKeywords.split(",").map((s) => s.trim());
 
       await client.query(
         `
