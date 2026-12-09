@@ -235,6 +235,11 @@ $product-skeleton-color: #e5e5e5;
     font-size: clamp(20px, 2.1vw, 30px);
     font-weight: $font-weight-extra-bold;
     line-height: 1.12;
+
+    &:lang(en) {
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+    }
   }
 
   .rating-box {
