@@ -1991,6 +1991,17 @@ app.post(
         return res.status(400).json({ message: "Your cart is empty" });
       }
 
+      const hasExpiredItems = cartResult.rows.some(
+        (p) => new Date(p.expires_at).getTime() <= Date.now(),
+      );
+
+      if (hasExpiredItems) {
+        await client.query(`ROLLBACK`);
+        return res
+          .status(409)
+          .json({ message: "Cart reservation has expired" });
+      }
+
       let subtotal = 0;
 
       for (const item of cartResult.rows) {
@@ -3574,7 +3585,9 @@ app.delete("/api/admin/customers", async (req, res) => {
   const { accountId } = req.query;
   const user_id = req.session.accountId;
 
-  if (!accountId) return res.status(400).json({ message: "no user found" });
+  if (!accountId) {
+    return res.status(400).json({ message: "No user found" });
+  }
 
   let client;
 
@@ -3584,47 +3597,110 @@ app.delete("/api/admin/customers", async (req, res) => {
         SELECT id FROM accounts
         WHERE id = $1
         AND role = 'admin'
-    `,
+      `,
       [user_id],
     );
 
     if (adminResult.rows.length === 0) {
-      return res
-        .status(403)
-        .json({ message: "You do not have permission to delete accounts" });
+      return res.status(403).json({
+        message: "You do not have permission to delete accounts",
+      });
     }
 
     client = await sessionPool.connect();
 
     await client.query(`BEGIN`);
 
+    const accountResult = await client.query(
+      `
+        SELECT id FROM accounts
+        WHERE id = $1
+        AND role != 'admin'
+        FOR UPDATE
+      `,
+      [accountId],
+    );
+
+    if (accountResult.rows.length === 0) {
+      await client.query(`ROLLBACK`);
+      return res.status(404).json({
+        message: "Could not delete account",
+      });
+    }
+
+    const cartItems = await client.query(
+      `
+        SELECT * FROM cart
+        WHERE account_id = $1
+        FOR UPDATE
+      `,
+      [accountId],
+    );
+
+    for (const cartItem of cartItems.rows) {
+      const inventoryResult = await client.query(
+        `
+          UPDATE product_inventory pi
+          SET quantity = pi.quantity + $1
+          FROM product_colors c, product_sizes s
+          WHERE pi.color_id = c.id
+            AND pi.size_id = s.id
+            AND c.product_id = $2
+            AND s.product_id = $2
+            AND c.name = $3
+            AND s.size = $4
+        `,
+        [cartItem.quantity, cartItem.product_id, cartItem.color, cartItem.size],
+      );
+
+      if (inventoryResult.rowCount !== 1) {
+        throw new Error(
+          `Inventory variant not found for cart item ${cartItem.id}`,
+        );
+      }
+    }
+
+    await client.query(
+      `
+        DELETE FROM cart
+        WHERE account_id = $1
+      `,
+      [accountId],
+    );
+
     const deleteResult = await client.query(
       `
-          DELETE FROM accounts
-          WHERE id = $1
-          AND role != 'admin'
-          RETURNING id
+        DELETE FROM accounts
+        WHERE id = $1
+        AND role != 'admin'
+        RETURNING id
       `,
       [accountId],
     );
 
     if (deleteResult.rowCount === 0) {
       await client.query(`ROLLBACK`);
-      return res.status(404).json({ message: "could not delete account" });
+      return res.status(404).json({
+        message: "Could not delete account",
+      });
     }
 
     await client.query(
       `
-          DELETE FROM session
-          WHERE sess->>'accountId' = $1
+        DELETE FROM session
+        WHERE sess->>'accountId' = $1
       `,
       [deleteResult.rows[0].id],
     );
 
     await client.query(`COMMIT`);
 
-    return res.status(200).json({ message: "succesfully deleted account" });
+    return res.status(200).json({
+      message: "Successfully deleted account",
+    });
   } catch (error) {
+    console.error("Failed to delete account:", error);
+
     if (client) {
       try {
         await client.query(`ROLLBACK`);
@@ -3633,7 +3709,10 @@ app.delete("/api/admin/customers", async (req, res) => {
         client = undefined;
       }
     }
-    return res.status(500).json({ message: "Failed to delete account" });
+
+    return res.status(500).json({
+      message: "Failed to delete account",
+    });
   } finally {
     if (client) client.release();
   }
