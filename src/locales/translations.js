@@ -812,10 +812,11 @@ export const translations = {
         "This page should be updated when the site’s account, storage, checkout or connected-service features change. Before using a new feature, review the information shown alongside it and the current version of this page.",
     },
     notFound: {
-      title: "Page not found",
+      title: "Looks like this page went out of stock.",
       description:
-        "The page you're looking for may have been moved, removed, or no longer exists.",
-      backHome: "Back to home",
+        "The page you’re looking for doesn’t exist or has been moved.",
+      backHome: "Back to Home",
+      exploreCollection: "Explore Collection",
     },
   },
   uk: {
@@ -1639,10 +1640,11 @@ export const translations = {
         "Цю сторінку слід оновлювати, коли змінюються функції облікового запису, зберігання даних, оформлення замовлення чи підключених сервісів. Перед використанням нової функції перегляньте супровідну інформацію та поточну версію цієї сторінки.",
     },
     notFound: {
-      title: "Сторінку не знайдено",
+      title: "Схоже, ця сторінка закінчилася на складі.",
       description:
-        "Сторінку, яку ви шукаєте, можливо, було переміщено або видалено.",
+        "Сторінка, яку ви шукаєте, не існує або її перемістили.",
       backHome: "На головну",
+      exploreCollection: "Переглянути колекцію",
     },
   },
 };
